@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
-        with: { go-version: "1.25", cache-dependency-path: inventory-api/go.sum }
+        with: { go-version: "1.27", cache-dependency-path: inventory-api/go.sum }
       - run: go vet ./... && go test ./...
 
   sca:
