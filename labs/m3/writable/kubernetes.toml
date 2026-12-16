@@ -1,0 +1,4 @@
+# DELIBERATELY BAD: the "Where it bites" setup of Module 3. Every tool is registered,
+# including pods_delete, and the server runs as cluster admin (see mcp.json).
+# Never copy this into a real repository.
+read_only = false

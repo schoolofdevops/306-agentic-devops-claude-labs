@@ -1,0 +1,30 @@
+# A tiny shopper that browses the catalogue once a second, so inventory-api has traffic to measure.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shopper
+  namespace: northstar
+  labels: {app: shopper}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shopper}
+  template:
+    metadata:
+      labels: {app: shopper}
+    spec:
+      containers:
+        - name: shopper
+          image: alpine:3.21
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                wget -q -O /dev/null http://inventory-api:8081/api/v1/products || true
+                wget -q -O /dev/null http://inventory-api:8081/api/v1/products/PROD-00$(( $(date +%s) % 3 + 1 )) || true
+                sleep 1
+              done
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+            limits: {cpu: 50m, memory: 16Mi}

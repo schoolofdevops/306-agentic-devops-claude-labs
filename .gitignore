@@ -46,3 +46,6 @@ platform/kubeconfigs/agent-*.yaml
 
 # Agent worktrees (local isolation, never committed)
 .worktrees/
+
+# Module 3: credential files written by labs/m3/setup.sh
+labs/m3/.secrets/
