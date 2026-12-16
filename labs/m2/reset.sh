@@ -20,18 +20,25 @@ ref() {  # prefer the remote branch, so your own commits on main never become th
 case "${1:-}" in
   "")
     git checkout "$(ref main)" -- app/orders-api/src/health.py
+    git reset -q -- app/orders-api/src/health.py
     echo "fault back: app/orders-api/src/health.py as on $(ref main)"
     ;;
   --all)
     START="$(ref main)"
     git checkout "$START" -- app/orders-api/src/health.py app/orders-api/tests/test_health.py CLAUDE.md .claude/settings.json
-    git ls-files --others --exclude-standard -- .claude/rules | while read -r f; do rm -f "$f"; echo "removed $f"; done
+    find .claude/rules -type f 2>/dev/null | while read -r f; do
+      if ! git cat-file -e "$START:$f" 2>/dev/null; then
+        git rm -q --cached --ignore-unmatch -- "$f"; rm -f "$f"; echo "removed $f"
+      fi
+    done
     git ls-tree -r --name-only "$START" -- .claude/rules | while read -r f; do git checkout "$START" -- "$f"; done
+    git reset -q -- app/orders-api CLAUDE.md .claude/settings.json
     echo "fault back; CLAUDE.md, .claude/settings.json and .claude/rules as on $START"
     ;;
   answer)
     SOL="$(ref solution/m2)"
     git checkout "$SOL" -- app/orders-api/src/health.py app/orders-api/tests/test_health.py CLAUDE.md .claude/settings.json .claude/rules
+    git reset -q -- app/orders-api CLAUDE.md .claude/settings.json .claude/rules   # in your working tree, not staged
     echo "reference answer from $SOL: health.py and its tests, CLAUDE.md, .claude/settings.json, .claude/rules/"
     ;;
   wrong-fix)
