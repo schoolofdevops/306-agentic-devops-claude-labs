@@ -4,7 +4,10 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 FROM python:3.13-slim
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+# Security updates for the base image's packages, and no pip, setuptools or ensurepip at run time.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
+ && python -m pip uninstall -y pip setuptools 2>/dev/null; rm -rf /usr/local/lib/python3.13/ensurepip \
+ && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 COPY --from=builder /install /usr/local
 COPY src/ src/
