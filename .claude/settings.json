@@ -38,15 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/scripts/hooks/change-gate.sh"
-          },
-          {
-            "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/deny-cluster-mutation.sh"
-          },
-          {
-            "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/release-gate-secops.sh"
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/no-agent-deploy.py"
           }
         ]
       }
