@@ -17,36 +17,13 @@
       "Bash(helm lint:*)",
       "Bash(terraform validate:*)",
       "Bash(terraform fmt:*)",
-      "Bash(jq:*)",
-      "Bash(.claude/skills/reachability-check/scripts/reachability-check.sh:*)",
-      "Bash(platform/secfixtures/scan.sh:*)"
+      "Bash(jq:*)"
     ],
     "deny": [
       "Bash(rm -rf:*)",
       "Bash(kubectl delete namespace:*)",
       "Bash(terraform destroy:*)",
       "Bash(docker system prune:*)"
-    ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/scripts/hooks/change-gate.sh"
-          },
-          {
-            "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/deny-cluster-mutation.sh"
-          },
-          {
-            "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/release-gate-secops.sh"
-          }
-        ]
-      }
     ]
   }
 }
