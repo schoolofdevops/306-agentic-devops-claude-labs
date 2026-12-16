@@ -74,7 +74,7 @@ jobs:
         run: docker run --rm -v "$PWD:/src" -w /src $TRIVY_IMAGE fs --scanners secret --exit-code 1 --no-progress .
 
   images:
-    name: build and scan images
+    name: build images
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -86,15 +86,27 @@ jobs:
             u=$(docker image inspect northstar/$i:ci --format '{{.Config.User}}')
             echo "$i user=$u"; [ -n "$u" ] && [ "$u" != "root" ] && [ "$u" != "0" ]
           done
-      - name: trivy, HIGH and CRITICAL in images
-        run: |
-          for i in orders-api inventory-api; do
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/src" -w /src $TRIVY_IMAGE \
-              image --severity HIGH,CRITICAL --ignore-unfixed --ignorefile .trivyignore --exit-code 1 --no-progress northstar/$i:ci
-          done
       - run: docker save northstar/orders-api:ci northstar/inventory-api:ci -o images.tar
       - uses: actions/upload-artifact@v4
         with: { name: images, path: images.tar, retention-days: 1 }
+
+  image-scan:
+    name: image scan
+    needs: [images]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: images }
+      - run: docker load -i images.tar
+      - name: trivy, HIGH and CRITICAL in images
+        run: |
+          rc=0
+          for i in orders-api inventory-api; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/src" -w /src $TRIVY_IMAGE \
+              image --severity HIGH,CRITICAL --ignore-unfixed --ignorefile .trivyignore --exit-code 1 --no-progress northstar/$i:ci || rc=1
+          done
+          exit $rc
 
   integration:
     name: integration tests
@@ -154,7 +166,7 @@ jobs:
   release-gate:
     name: release gate
     if: always()
-    needs: [unit-orders, unit-inventory, sca, sast, secrets, images, integration, dast]
+    needs: [unit-orders, unit-inventory, sca, sast, secrets, images, image-scan, integration, dast]
     runs-on: ubuntu-latest
     steps:
       - name: every stage must pass
