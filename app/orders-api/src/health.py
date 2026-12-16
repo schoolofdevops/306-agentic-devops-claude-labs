@@ -2,6 +2,7 @@ import os
 import socket
 from pathlib import Path
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 from src.config import Settings
 
 router = APIRouter()
@@ -20,16 +21,19 @@ async def readyz():
 
     try:
         async with httpx.AsyncClient(timeout=2.0) as client:
-            resp = await client.get(f"{settings.inventory_api_url}/health")
+            # inventory-api serves its health check at /healthz (app/inventory-api/internal/handler/handler.go)
+            resp = await client.get(f"{settings.inventory_api_url}/healthz")
             checks["inventory_api"] = resp.status_code == 200
     except Exception:
         checks["inventory_api"] = False
 
     all_ready = all(checks.values())
-    return {
+    body = {
         "status": "ready" if all_ready else "not ready",
         "checks": checks,
     }
+    # A readiness probe reads the HTTP status, not the body: say "not ready" with 503.
+    return JSONResponse(body, status_code=200 if all_ready else 503)
 
 
 @router.get("/api/v1/info")

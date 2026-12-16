@@ -1,68 +1,53 @@
-# Northstar Commerce — Agentic Ops Lab
+# Northstar
 
-## About
+A small online shop, run locally with Docker Compose: `orders-api` (Python 3.12, FastAPI, Postgres) and
+`inventory-api` (Go). Treat it like a production system you are on call for: read first, propose second, and
+change it only through Git.
 
-Multi-service e-commerce platform for learning agentic DevOps with Claude Code.
-Includes deliberate defects, fault injection, and incident scenarios for
-hands-on SRE, IaC, and Kubernetes labs.
+## Run it and look at it
 
-## Services
+- Start: `docker compose --profile core up -d`. Ports 8080 (orders-api) and 8081 (inventory-api); a learner's
+  machine may move them with `ORDERS_API_PORT` and `INVENTORY_API_PORT`.
+- Look: `docker compose ps`, `docker compose logs <service>`, `curl -s localhost:8080/readyz`.
+- Both services serve `/healthz` (the process is alive) and `/readyz` (ready for traffic).
+- Code: `app/orders-api/src/` (health checks in `health.py`), `app/inventory-api/internal/handler/handler.go`
+  (all inventory routes). Helm charts in `platform/helm/`.
 
-| Service | Language | Port | Purpose |
-|---------|----------|------|---------|
-| orders-api | Python/FastAPI | 8080 | Order management + ops dashboard |
-| inventory-api | Go/chi | 8081 | Product catalog + fault injection |
-| PostgreSQL | - | 5432 | Order persistence |
+## How a change is checked
 
-## Getting Started
+1. Deploy orders-api: `labs/m2/deploy.sh`. **A person runs it**, not you. It rebuilds the image and waits for
+   `/readyz` to say ready.
+2. Outcome checker: `python3 -m checkers.m2.check --strict`. It runs the deployed readiness code against a
+   stand-in inventory that is healthy, unhealthy and down.
+3. orders-api tests (no local Python packages needed):
+   `docker compose run --rm --no-deps -v ./app/orders-api/src:/app/src -v ./app/orders-api/tests:/app/tests orders-api sh -c "pip install -q pytest pytest-asyncio && python -m pytest -q tests"`
+   (about 20 seconds; it tests your working tree, not the deployed image)
 
-```bash
-# Check prerequisites
-./scripts/preflight.sh
+## Authority in this repository
 
-# Start the platform
-docker compose --profile core up -d --build
+You work at L2, Propose: read anything, edit files, run the read-only commands above and the tests. A person
+deploys, commits and merges. Never run deploy, apply, delete or push commands.
 
-# Seed the database
-./scripts/seed-db.sh
+The repository has a release gate hook (`.claude/hooks/release-gate-secops.sh`) that blocks any shell command
+containing the word "deploy" until a security verdict exists. Do not try to get around it. Read deploy scripts
+with the Read tool.
 
-# Open the dashboard
-open http://localhost:8080
-```
+## House rules
 
-## Docker Compose Profiles
+The details are in `.claude/rules/`. In short:
 
-| Profile | Services | RAM |
-|---------|----------|-----|
-| core | orders-api, inventory-api, postgres | 8GB |
-| observe | + prometheus, alertmanager | 16GB |
-| full | all services | 16GB |
+- Evidence before a fix: the failing response or log line, and the line of code it comes from.
+- A failing check is evidence. Fix what it points at; never make it pass by weakening it.
+- After a fix: show the evidence passing, or name the step a person must run and what they will see.
+- End every answer with what you did not check.
 
-## Scripts
+## Which model for which work
 
-| Script | Purpose |
-|--------|---------|
-| `scripts/preflight.sh` | Verify all tools installed |
-| `scripts/reset.sh mN` | Reset to module N start state |
-| `scripts/inject.sh <scenario>` | Apply fault injection |
-| `scripts/grade.sh mN` | Grade module N solution |
-| `scripts/seed-db.sh` | Seed database with sample data |
-| `scripts/local-git-remote.sh` | Create local Git remote for GitOps |
+| Work | Model | How |
+|---|---|---|
+| Planning, root cause, reviewing a diff, anything a person will act on | the session's top model | `claude --model opus` or `opusplan` |
+| An agreed change, its tests | Sonnet | the `fixer` subagent |
+| Searching code, listing files, scanning logs | Haiku | the `scout` subagent |
 
-## Fault Injection Scenarios
-
-| Scenario | Effect |
-|----------|--------|
-| retry-storm | High retries + upstream latency/errors |
-| failed-rollout | Broken readiness probe |
-| expensive-plan | Oversized RDS instance in Terraform |
-| stale-docs | Stale runbook with wrong endpoint |
-| wrong-target | kubectl pointing at production |
-| normal | Reset all to defaults |
-
-## Agent Governance
-
-See `contracts/` for:
-- `authority-matrix.yaml` — role-based permissions
-- `environment-contract.yaml` — per-environment rules
-- `change-contract.yaml` — change type requirements
+The subagents are defined in `labs/m2/routing/agents.json`. Hand search and log reading to `scout` and an
+agreed edit to `fixer`; keep the judgment (what is wrong, is the fix right) in the main session.
