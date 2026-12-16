@@ -2,7 +2,7 @@
   "uid": "claude-cost",
   "title": "Claude Code cost by model",
   "schemaVersion": 41,
-  "version": 1,
+  "version": 3,
   "editable": true,
   "time": {
     "from": "now-6h",
@@ -97,7 +97,7 @@
     },
     {
       "id": 3,
-      "type": "barchart",
+      "type": "bargauge",
       "title": "Cost by model (USD)",
       "gridPos": {
         "h": 6,
@@ -126,17 +126,24 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 3
+          "decimals": 3,
+          "min": 0
         },
         "overrides": []
       },
       "options": {
         "orientation": "horizontal",
-        "xField": "model",
-        "showValue": "always",
-        "legend": {
-          "showLegend": false
-        }
+        "displayMode": "basic",
+        "valueMode": "text",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "namePlacement": "left"
       }
     },
     {
