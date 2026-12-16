@@ -1,0 +1,30 @@
+# Optional M2 demo: the open-source LiteLLM gateway with Postgres (needed for virtual keys and budgets).
+#   export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"     # the gateway's admin key, yours to keep
+#   export ANTHROPIC_API_KEY=...                               # only for requests; billed to your API account
+#   docker compose -f labs/m2/litellm/docker-compose.yaml up -d
+name: m2-litellm
+services:
+  litellm:
+    image: docker.litellm.ai/berriai/litellm:v1.112.1
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set LITELLM_MASTER_KEY first}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DATABASE_URL: postgresql://litellm:litellm@db:5432/litellm
+    ports:
+      - "${LITELLM_PORT:-4000}:4000"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: litellm
+      POSTGRES_DB: litellm
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm"]
+      interval: 5s
+      retries: 10

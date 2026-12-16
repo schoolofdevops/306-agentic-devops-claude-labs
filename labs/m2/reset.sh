@@ -24,15 +24,15 @@ case "${1:-}" in
     ;;
   --all)
     START="$(ref main)"
-    git checkout "$START" -- app/orders-api/src/health.py CLAUDE.md .claude/settings.json
+    git checkout "$START" -- app/orders-api/src/health.py app/orders-api/tests/test_health.py CLAUDE.md .claude/settings.json
     git ls-files --others --exclude-standard -- .claude/rules | while read -r f; do rm -f "$f"; echo "removed $f"; done
     git ls-tree -r --name-only "$START" -- .claude/rules | while read -r f; do git checkout "$START" -- "$f"; done
     echo "fault back; CLAUDE.md, .claude/settings.json and .claude/rules as on $START"
     ;;
   answer)
     SOL="$(ref solution/m2)"
-    git checkout "$SOL" -- app/orders-api/src/health.py CLAUDE.md .claude/settings.json .claude/rules
-    echo "reference answer from $SOL: health.py, CLAUDE.md, .claude/settings.json, .claude/rules/"
+    git checkout "$SOL" -- app/orders-api/src/health.py app/orders-api/tests/test_health.py CLAUDE.md .claude/settings.json .claude/rules
+    echo "reference answer from $SOL: health.py and its tests, CLAUDE.md, .claude/settings.json, .claude/rules/"
     ;;
   wrong-fix)
     git checkout "$(ref main)" -- app/orders-api/src/health.py

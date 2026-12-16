@@ -1,0 +1,36 @@
+# LiteLLM gateway (open source) in front of Claude Code, for a TEAM. Optional demo for M2; nothing in the core
+# path depends on it. It needs an Anthropic API key: traffic through a gateway is billed to that key, pay as you go,
+# separate from any Pro, Max or Team subscription. Never route a subscription sign-in through a shared gateway.
+#
+# The model names below are the names Claude Code sends, passed through unchanged. Rewriting them (sending a
+# "sonnet" request to another model) is possible in a gateway and is shown in the course as a risk: it can break
+# prompt caching, thinking and tool search.
+model_list:
+  - model_name: claude-opus-5-5
+    litellm_params:
+      model: anthropic/claude-opus-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: claude-sonnet-5-5
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: claude-haiku-5-5
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+router_settings:
+  # if Opus is overloaded, try Sonnet: a fallback the team chose, visible in the gateway's logs
+  fallbacks:
+    - claude-opus-5-5: ["claude-sonnet-5-5"]
+  num_retries: 2
+
+general_settings:
+  # the gateway's own admin key; people and agents get virtual keys (with budgets), never the Anthropic key
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+
+litellm_settings:
+  # a hard ceiling for the whole gateway, in USD; per-key budgets are set when a key is issued
+  max_budget: 20
+  budget_duration: 30d
