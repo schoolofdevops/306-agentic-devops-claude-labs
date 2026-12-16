@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "kubernetes": {
+      "command": "npx",
+      "args": ["-y", "kubernetes-mcp-server@0.2.0", "--config", "${CLAUDE_PROJECT_DIR:-.}/mcp/kubernetes.toml"],
+      "env": { "KUBECONFIG": "${CLAUDE_PROJECT_DIR:-.}/labs/m3/.secrets/claude-readonly.kubeconfig" }
+    },
+    "grafana": {
+      "command": "uvx",
+      "args": ["mcp-grafana@2.7.0", "--disable-write"],
+      "env": {
+        "GRAFANA_URL": "http://localhost:${GRAFANA_PORT:-30300}",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE": "${CLAUDE_PROJECT_DIR:-.}/labs/m3/.secrets/grafana-viewer.token"
+      }
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "headers": { "Authorization": "Bearer ${NORTHSTAR_GITHUB_PAT}" }
+    }
+  }
+}

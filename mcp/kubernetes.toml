@@ -1,0 +1,9 @@
+# Only tools annotated read-only are offered to Claude.
+read_only = true
+# Pods, events, resources and namespaces. Leave out "config": it can show the kubeconfig itself.
+toolsets = ["core"]
+# Refuse Secret requests even if the identity could read them.
+[[denied_resources]]
+group = ""
+version = "v1"
+kind = "Secret"
