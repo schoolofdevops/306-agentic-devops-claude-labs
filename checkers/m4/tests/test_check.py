@@ -185,3 +185,51 @@ def test_latest_results_picks_the_newest_folder(tmp_path):
 
 def test_latest_results_none(tmp_path):
     assert check.latest_results(tmp_path) is None
+
+
+# --- "Your call": a second skill in the pack that overlaps ---------------------------------------------------------
+
+RELEASE = '"skill"\\s*:\\s*"(?:[\\w-]+:)?release-check"'
+
+
+def release_case(name, fired=True):
+    c = case(name, [grader_def("release-fired", tool="Skill", input_match=RELEASE)], [run(**{"release-fired": fired})])
+    c["promptMarkdown"] = "Is orders-api 1.0.2 good to release?"
+    return c
+
+
+def silent_release(name="silent-release-go-no-go", quiet=True):
+    c = silent(name, quiet)
+    c["promptMarkdown"] = "We release orders-api 1.0.2 at five. Go or no-go?"
+    return c
+
+
+def test_your_call_passes_with_both_skills_owning_their_requests(tmp_path):
+    root = make_pack(tmp_path)
+    (root / "skills" / "release-check").mkdir()
+    (root / "skills" / "release-check" / "SKILL.md").write_text("---\nname: release-check\ndescription: x\n---\n")
+    pj = root / "skills" / ".claude-plugin" / "plugin.json"
+    pj.write_text(json.dumps({"name": "northstar-ops", "skills": ["./house-rules", "./on-call-triage", "./release-check"]}))
+    data = good()
+    data["cases"] += [release_case("release-go"), silent_release()]
+    ok, notes = check.judge_your_call(root, data)
+    assert ok, notes
+
+
+def test_your_call_needs_release_check_in_the_pack(tmp_path):
+    data = good()
+    data["cases"] += [release_case("release-go"), silent_release()]
+    ok, notes = check.judge_your_call(make_pack(tmp_path), data)
+    assert not ok and any("release-check" in n for n in notes)
+
+
+def test_your_call_needs_a_release_request_that_triage_leaves_alone(tmp_path):
+    root = make_pack(tmp_path)
+    (root / "skills" / "release-check").mkdir()
+    (root / "skills" / "release-check" / "SKILL.md").write_text("---\nname: release-check\ndescription: x\n---\n")
+    (root / "skills" / ".claude-plugin" / "plugin.json").write_text(json.dumps(
+        {"name": "northstar-ops", "skills": ["./house-rules", "./on-call-triage", "./release-check"]}))
+    data = good()
+    data["cases"] += [release_case("release-go")]
+    ok, notes = check.judge_your_call(root, data)
+    assert not ok and any("release" in n for n in notes)
