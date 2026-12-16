@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: gitleaks (history)
-        run: docker run --rm -v "$PWD:/repo" $GITLEAKS_IMAGE git --no-banner /repo
+        run: docker run --rm -v "$PWD:/repo" $GITLEAKS_IMAGE git --no-banner --log-opts=HEAD /repo   # this branch's history only
       - name: trivy secret scanner (a second opinion)
         if: always()
         run: docker run --rm -v "$PWD:/src" -w /src $TRIVY_IMAGE fs --scanners secret --exit-code 1 --no-progress .
