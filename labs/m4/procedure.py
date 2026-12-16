@@ -50,7 +50,7 @@ def labels(name, inp):
         return ["errors:script"]
     if name == "Bash" and re.search(r"python3?\s+(-c|-\s|<<)|\bawk\b|\bbc\b", inp.get("command", "")):
         return ["errors:own-code"]
-    if name == "Bash" and re.search(r"(^|[\s/])\*(\s|$)", inp.get("command", "")):
+    if name == "Bash" and re.search(r"\b(cat|head|tail|less|more)\b[^|;&]*(^|[\s/])\*(\s|$)", inp.get("command", "")):
         return ["read-everything"]
     found = []
     for kind, pattern in KINDS:

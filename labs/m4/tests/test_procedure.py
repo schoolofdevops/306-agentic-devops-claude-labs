@@ -62,3 +62,8 @@ def test_glob_over_the_evidence_is_read_everything():
 def test_section_with_a_parenthesis_keeps_its_name():
     r = dict(RESULT, result="2. Errors in the window (30 s, from the script): x")
     assert procedure.summarise([r])["sections"] == ["2. Errors in the window"]
+
+
+def test_counting_bytes_of_every_file_is_not_reading_them():
+    events = [tool("Bash", command="cd evidence && ls -la && wc -c *"), RESULT]
+    assert procedure.summarise(events)["steps"] == ["other:Bash"]
