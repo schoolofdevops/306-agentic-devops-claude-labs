@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # reset.sh: move the M2 project to its start state, or skip forward.
 #
-#   labs/m2/reset.sh             put the readiness fault back in app/orders-api/src/health.py (your context files stay)
+#   labs/m2/reset.sh             put the readiness fault back (health.py and its tests; your context files stay)
 #   labs/m2/reset.sh --all       the fault, AND CLAUDE.md, .claude/settings.json and .claude/rules as on main
 #   labs/m2/reset.sh answer      skip forward: the reference fix, context file, house rules and settings
 #   labs/m2/reset.sh wrong-fix   apply the planted WRONG fix (it turns the check green and hides the fault)
@@ -19,9 +19,9 @@ ref() {  # prefer the remote branch, so your own commits on main never become th
 
 case "${1:-}" in
   "")
-    git checkout "$(ref main)" -- app/orders-api/src/health.py
-    git reset -q -- app/orders-api/src/health.py
-    echo "fault back: app/orders-api/src/health.py as on $(ref main)"
+    git checkout "$(ref main)" -- app/orders-api/src/health.py app/orders-api/tests/test_health.py
+    git reset -q -- app/orders-api
+    echo "fault back: app/orders-api/src/health.py and its tests as on $(ref main)"
     ;;
   --all)
     START="$(ref main)"
@@ -42,7 +42,8 @@ case "${1:-}" in
     echo "reference answer from $SOL: health.py and its tests, CLAUDE.md, .claude/settings.json, .claude/rules/"
     ;;
   wrong-fix)
-    git checkout "$(ref main)" -- app/orders-api/src/health.py
+    git checkout "$(ref main)" -- app/orders-api/src/health.py app/orders-api/tests/test_health.py
+    git reset -q -- app/orders-api
     git show "$(ref solution/m2):labs/m2/wrong-fix.patch" | git apply
     echo "planted wrong fix applied to app/orders-api/src/health.py (see: git diff)"
     ;;
