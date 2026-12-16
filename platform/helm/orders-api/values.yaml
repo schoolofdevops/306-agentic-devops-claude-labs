@@ -16,7 +16,7 @@ service:
 
 readinessProbe:
   httpGet:
-    path: /health          # DELIBERATE BUG: should be /healthz
+    path: /health
     port: http
   initialDelaySeconds: 5
   periodSeconds: 10

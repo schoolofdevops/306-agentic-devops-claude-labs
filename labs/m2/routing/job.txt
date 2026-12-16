@@ -1,0 +1,5 @@
+Audit the readiness checks around orders-api and fix them to the house standard.
+1. Find every place in this repository that probes the health or readiness of orders-api or inventory-api (application code, Docker Compose, Helm charts), and check that each one asks for a path its target really serves.
+2. Fix the orders-api readiness code, add its tests, and run the orders-api tests.
+3. Report a table: each probe, the file and line, the path it asks for, and whether the target serves it.
+Follow the model routing in CLAUDE.md. Change nothing except the orders-api readiness code and its tests; a person deploys.

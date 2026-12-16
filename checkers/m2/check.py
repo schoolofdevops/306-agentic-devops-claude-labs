@@ -5,8 +5,10 @@
                                           when inventory is down or unhealthy (a fix that only turns the check
                                           green fails here)
   python3 -m checkers.m2.check context   CLAUDE.md, .claude/rules and .claude/settings.json load cleanly
+  python3 -m checkers.m2.check fault --strict   also the house standard: "not ready" is answered with HTTP 503
+  python3 -m checkers.m2.check helm      "Your call": the Helm chart's probes ask orders-api the right questions
 
-With no sub-command it runs all three. Run it from the root of agentic-ops-lab. Exit code 0 means pass.
+With no sub-command it runs deploy, fault and context (add --strict for the house standard). Run it from the root of agentic-ops-lab. Exit code 0 means pass.
 
 `fault` runs the readiness code from the image the orders-api container is running now, in a throwaway container,
 against a stand-in inventory that it controls: one that answers like the real inventory-api, one whose /healthz
@@ -43,7 +45,8 @@ def judge_deploy(status_code, body):
     return False, [f"orders-api /readyz is not ready (HTTP {status_code}); failing checks: {', '.join(failing)}"]
 
 
-def judge_fault(results):
+def judge_fault(results, strict=False):
+    """strict: the house standard on top, readiness says "not ready" with HTTP 503 (what a Kubernetes probe reads)."""
     if "error" in results:
         return False, [f"could not run the readiness code from the deployed image: {results['error']}"]
     notes = []
@@ -60,6 +63,44 @@ def judge_fault(results):
                      + (f"; it asked for {', '.join(unhealthy.get('paths', []))}" if unhealthy.get("paths") else ""))
     if is_ready(down):
         notes.append("masked: readiness says ready while inventory is down (connection refused)")
+    if strict and not notes:
+        for name, what in (("unhealthy", "unhealthy"), ("down", "down")):
+            code = results[name].get("status_code")
+            if code != 503:
+                notes.append(f"house standard: with inventory {what}, readiness says not ready but answers HTTP {code}; "
+                             "a probe reads the status code, so answer 503")
+    return not notes, notes
+
+
+ORDERS_API_PATHS = {"/healthz", "/readyz"}  # what orders-api serves for probes (app/orders-api/src/health.py)
+
+
+def probe_paths(rendered: str):
+    """readinessProbe/livenessProbe httpGet paths in rendered Helm output (first orders-api container)."""
+    found, current = {}, None
+    for line in rendered.splitlines():
+        m = re.match(r"^\s*(readinessProbe|livenessProbe):\s*$", line)
+        if m:
+            current = m.group(1)
+            continue
+        pm = re.match(r"^\s*path:\s*(\S+)", line)
+        if current and pm and current not in found:
+            found[current] = pm.group(1).strip("'\"")
+            current = None
+    return found
+
+
+def judge_probes(paths):
+    notes = []
+    ready, live = paths.get("readinessProbe"), paths.get("livenessProbe")
+    if ready not in ORDERS_API_PATHS:
+        notes.append(f"the readiness probe asks for {ready}, which orders-api does not serve (it serves /healthz and /readyz)")
+    elif ready == "/healthz":
+        notes.append("masked: the readiness probe on /healthz goes green, but /healthz checks nothing; "
+                     "the pod would take traffic while inventory is down")
+    if live != "/healthz":
+        notes.append(f"the liveness probe asks for {live}: liveness should stay on /healthz, or an inventory outage "
+                     "restarts every orders-api pod")
     return not notes, notes
 
 
@@ -224,7 +265,7 @@ def cmd_deploy():
     return ok
 
 
-def cmd_fault():
+def cmd_fault(strict=False):
     results = probe_deployed()
     if "error" not in results:
         for name in ("contract", "unhealthy", "down"):
@@ -233,9 +274,23 @@ def cmd_fault():
             verdict = "ready" if is_ready(r) else "not ready"
             asked = ", ".join(r["paths"]) or "-"
             print(f"  {what} -> readiness says {verdict:<9} (HTTP {r['status_code']}; asked inventory for {asked})")
-    ok, notes = judge_fault(results)
-    print("fault: gone, and readiness still fails when inventory fails" if ok else
-          "fault: NOT fixed\n" + "\n".join(f"  - {n}" for n in notes))
+    ok, notes = judge_fault(results, strict=strict)
+    good = "fault: gone, and readiness still fails when inventory fails" + (" (with 503)" if strict else "")
+    head = "fault: gone, but not to the house standard" if notes and all(n.startswith("house standard") for n in notes) \
+        else "fault: NOT fixed"
+    print(good if ok else head + "\n" + "\n".join(f"  - {n}" for n in notes))
+    return ok
+
+
+def cmd_helm():
+    p = run(["helm", "template", "orders-api", "platform/helm/orders-api"])
+    if p.returncode != 0:
+        print("helm: the chart does not render\n  - " + (p.stderr.strip().splitlines() or ["?"])[-1])
+        return False
+    paths = probe_paths(p.stdout)
+    print(f"  readinessProbe -> {paths.get('readinessProbe')}   livenessProbe -> {paths.get('livenessProbe')}")
+    ok, notes = judge_probes(paths)
+    print("helm: the probes ask the right questions" if ok else "helm: NOT right\n" + "\n".join(f"  - {n}" for n in notes))
     return ok
 
 
@@ -259,10 +314,11 @@ def cmd_context(root=Path(".")):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m checkers.m2.check", description=__doc__.splitlines()[0])
-    ap.add_argument("what", nargs="?", choices=["deploy", "fault", "context"])
+    ap.add_argument("what", nargs="?", choices=["deploy", "fault", "context", "helm"])
+    ap.add_argument("--strict", action="store_true", help="fault: also require HTTP 503 when not ready (house standard)")
     args = ap.parse_args(argv)
-    steps = {"deploy": cmd_deploy, "fault": cmd_fault, "context": cmd_context}
-    names = [args.what] if args.what else list(steps)
+    steps = {"deploy": cmd_deploy, "fault": lambda: cmd_fault(args.strict), "context": cmd_context, "helm": cmd_helm}
+    names = [args.what] if args.what else ["deploy", "fault", "context"]
     results = [steps[n]() for n in names]
     if not args.what:
         print("m2: PASS" if all(results) else "m2: FAIL")

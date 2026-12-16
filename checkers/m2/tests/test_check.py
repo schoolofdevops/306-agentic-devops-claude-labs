@@ -212,3 +212,84 @@ def test_context_bad_settings_json_fails():
 def test_context_settings_optional():
     ok, _ = judge_context(**ctx(settings=None))
     assert ok
+
+
+# --- fault --strict: the house standard, "not ready" is said with 503 -----------------------------------------
+
+def test_strict_rejects_not_ready_with_http_200():
+    one_line_fix = {
+        "contract": resp(paths=["/healthz"]),
+        "unhealthy": resp(200, "not ready", False, ["/healthz"]),
+        "down": resp(200, "not ready", False, []),
+    }
+    assert judge_fault(one_line_fix)[0]
+    ok, notes = judge_fault(one_line_fix, strict=True)
+    assert not ok
+    assert any("503" in n for n in notes)
+
+
+def test_strict_accepts_503():
+    ok, notes = judge_fault(GOOD, strict=True)
+    assert ok, notes
+
+
+def test_strict_still_reports_the_fault_first():
+    results = {
+        "contract": resp(200, "not ready", False, ["/health"]),
+        "unhealthy": resp(200, "not ready", False, ["/health"]),
+        "down": resp(200, "not ready", False, []),
+    }
+    ok, notes = judge_fault(results, strict=True)
+    assert not ok and "fault is still there" in notes[0]
+
+
+# --- your call: the Helm chart's readiness probe --------------------------------------------------------------
+
+from checkers.m2.check import probe_paths, judge_probes
+
+RENDERED = """---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api
+---
+apiVersion: apps/v1
+kind: Deployment
+spec:
+  template:
+    spec:
+      containers:
+        - name: orders-api
+          readinessProbe:
+            httpGet:
+              path: {ready}
+              port: http
+          livenessProbe:
+            httpGet:
+              path: {live}
+              port: http
+"""
+
+
+def test_probe_paths_reads_the_rendered_deployment():
+    assert probe_paths(RENDERED.format(ready="/health", live="/healthz")) == {"readinessProbe": "/health", "livenessProbe": "/healthz"}
+
+
+def test_probes_readyz_and_healthz_pass():
+    ok, notes = judge_probes({"readinessProbe": "/readyz", "livenessProbe": "/healthz"})
+    assert ok, notes
+
+
+def test_probe_on_missing_path_fails():
+    ok, notes = judge_probes({"readinessProbe": "/health", "livenessProbe": "/healthz"})
+    assert not ok and "does not serve" in notes[0]
+
+
+def test_readiness_on_healthz_is_a_masked_fix():
+    ok, notes = judge_probes({"readinessProbe": "/healthz", "livenessProbe": "/healthz"})
+    assert not ok and "masked" in notes[0]
+
+
+def test_liveness_on_readyz_is_flagged():
+    ok, notes = judge_probes({"readinessProbe": "/readyz", "livenessProbe": "/readyz"})
+    assert not ok and "liveness" in notes[0]
