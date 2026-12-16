@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 15s
+
+# Claude Code pushes its metrics here over OTLP (POST /api/v1/otlp/v1/metrics); nothing to scrape.
+otlp:
+  # keep these resource attributes as labels, so a panel can split by them
+  promote_resource_attributes:
+    - service.name
+    - service.version
+
+storage:
+  tsdb:
+    # metrics from a short `claude -p` run can arrive a little late; accept them
+    out_of_order_time_window: 30m

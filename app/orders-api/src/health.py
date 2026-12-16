@@ -15,8 +15,6 @@ async def healthz():
 
 @router.get("/readyz")
 async def readyz():
-    # DELIBERATE BUG: checks /health instead of /healthz on inventory-api
-    # Learners fix this in Module 1
     import httpx
     checks = {}
 

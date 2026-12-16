@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# reset.sh: move the M2 project to its start state, or skip forward.
+#
+#   labs/m2/reset.sh             put the readiness fault back in app/orders-api/src/health.py (your context files stay)
+#   labs/m2/reset.sh --all       the fault, AND CLAUDE.md, .claude/settings.json and .claude/rules as on main
+#   labs/m2/reset.sh answer      skip forward: the reference fix, context file, house rules and settings
+#   labs/m2/reset.sh wrong-fix   apply the planted WRONG fix (it turns the check green and hides the fault)
+#
+# The start state comes from main and the answers from the solution/m2 branch, so nothing in your working tree
+# gives the fix away to Claude. It only changes files: run labs/m2/deploy.sh afterwards.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+ref() {  # prefer the remote branch, so your own commits on main never become the "start state"
+  if git rev-parse -q --verify "origin/$1" >/dev/null; then echo "origin/$1"
+  elif git rev-parse -q --verify "$1" >/dev/null; then echo "$1"
+  else echo "missing branch $1: run git fetch origin" >&2; exit 1; fi
+}
+
+case "${1:-}" in
+  "")
+    git checkout "$(ref main)" -- app/orders-api/src/health.py
+    echo "fault back: app/orders-api/src/health.py as on $(ref main)"
+    ;;
+  --all)
+    START="$(ref main)"
+    git checkout "$START" -- app/orders-api/src/health.py CLAUDE.md .claude/settings.json
+    git ls-files --others --exclude-standard -- .claude/rules | while read -r f; do rm -f "$f"; echo "removed $f"; done
+    git ls-tree -r --name-only "$START" -- .claude/rules | while read -r f; do git checkout "$START" -- "$f"; done
+    echo "fault back; CLAUDE.md, .claude/settings.json and .claude/rules as on $START"
+    ;;
+  answer)
+    SOL="$(ref solution/m2)"
+    git checkout "$SOL" -- app/orders-api/src/health.py CLAUDE.md .claude/settings.json .claude/rules
+    echo "reference answer from $SOL: health.py, CLAUDE.md, .claude/settings.json, .claude/rules/"
+    ;;
+  wrong-fix)
+    git checkout "$(ref main)" -- app/orders-api/src/health.py
+    git show "$(ref solution/m2):labs/m2/wrong-fix.patch" | git apply
+    echo "planted wrong fix applied to app/orders-api/src/health.py (see: git diff)"
+    ;;
+  *)
+    sed -n 2,11p "$0"; exit 2 ;;
+esac
+echo "next: labs/m2/deploy.sh"
