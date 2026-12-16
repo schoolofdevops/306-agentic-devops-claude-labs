@@ -82,7 +82,8 @@ QUESTION="Northstar runs locally with Docker Compose: orders-api (localhost:${OR
 echo
 echo "Asking Claude (read-only tools, spend cap ${BUDGET} USD):"
 echo "  $QUESTION"
-OUT="$(mktemp "${TMPDIR:-/tmp}/northstar-validate.XXXXXX")"
+TMP_DIR="${TMPDIR:-/tmp}"
+OUT="$(mktemp "${TMP_DIR%/}/northstar-validate.XXXXXX")"
 claude -p "$QUESTION" \
   --model sonnet \
   --output-format json \
