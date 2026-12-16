@@ -1,0 +1,1 @@
+Northstar's catalogue started failing for some shoppers a few minutes ago. Which inventory-api pods are running in namespace northstar, what share of inventory-api requests failed in the last 5 minutes, and what changed? Answer in five lines or fewer, with the evidence behind each line.

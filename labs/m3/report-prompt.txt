@@ -1,0 +1,8 @@
+Write a root-cause report for the catalogue failures in Northstar. Use only the connected tools and change nothing.
+Sections:
+1. What happened, with times in UTC.
+2. Evidence: each item with the tool and the exact query, object or file it came from, so a person can check it.
+3. Cause, and why the evidence points there and not elsewhere.
+4. Not checked.
+5. Next step for a person (you propose; you do not act).
+inventory-api is installed from the Helm chart platform/helm/inventory-api in schoolofdevops/306-agentic-devops-claude-labs on GitHub.
