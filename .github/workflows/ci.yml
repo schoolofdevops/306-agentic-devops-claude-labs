@@ -55,11 +55,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.13" }
-      - run: pip install "semgrep==$SEMGREP_VERSION"
       - name: semgrep, blocking findings
-        run: semgrep scan --metrics=off --config p/python --config p/golang --severity ERROR --error .
+        # the pinned container, so a dependency change on the runner cannot turn a crash into a "failure"
+        run: docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:$SEMGREP_VERSION
+             semgrep scan --metrics=off --config p/python --config p/golang --severity ERROR --error .
 
   secrets:
     name: secret scan
