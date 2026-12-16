@@ -7,6 +7,9 @@
                                          fires on at least 5 phrasings, stays silent on at least 3 unrelated
                                          requests, and names the right cause on the 3 planted faults, in every
                                          run, with a no-skill baseline in the same run
+  python3 -m checkers.m4.check yourcall  "Your call": release-check is in the pack too, fires on a release
+                                         request of its own, on-call-triage stays silent on one, and the
+                                         original suite still passes
   python3 -m checkers.m4.check run       runs the eval suite first (claude plugin eval, Sonnet, one run per case,
                                          with and without the skill, cost ceiling 2 USD), then `results`
 
@@ -183,6 +186,48 @@ def judge_pack(root):
     return ok, notes
 
 
+# --- "Your call": release-check joins the pack ----------------------------------------------------------------
+
+def _pack_skills(root):
+    try:
+        manifest = json.loads((Path(root) / "skills/.claude-plugin/plugin.json").read_text())
+    except (OSError, ValueError):
+        return set()
+    paths = manifest.get("skills", [])
+    paths = [paths] if isinstance(paths, str) else paths
+    names = set()
+    for p in paths:
+        base = Path(root) / "skills" / p
+        if (base / "SKILL.md").exists():
+            names.add(base.resolve().name)
+        elif base.is_dir():
+            names |= {d.name for d in base.iterdir() if (d / "SKILL.md").exists()}
+    return names
+
+
+def judge_your_call(root, data):
+    """release-check is in the pack, the original suite still passes, release-check fires on a case of its own,
+    and on-call-triage stays silent on a release request."""
+    ok, notes = judge_results(data)
+    if "release-check" not in _pack_skills(root):
+        ok = False
+        notes.append("release-check is not in the pack: copy labs/m4/your-call/release-check to skills/ and list it in plugin.json")
+    fires = [c for c in data.get("cases", []) for g in c.get("graders", [])
+             if g.get("type") == "tool_used" and "release-check" in str(g.get("config", {}).get("input_match", ""))
+             and g.get("config", {}).get("max") != 0 and _runs_pass(c, g["name"])[0]]
+    if not fires:
+        ok = False
+        notes.append("no case where release-check fires (a tool_used grader on Skill for release-check that passed)")
+    quiet = [c for c in data.get("cases", []) if kind(c) == "silent" and "release" in c.get("promptMarkdown", "").lower()
+             and _runs_pass(c, _skill_grader(c)["name"])[0]]
+    if not quiet:
+        ok = False
+        notes.append("no release request on which on-call-triage stays silent (a silent case whose prompt mentions a release)")
+    else:
+        notes.append(f"release requests that on-call-triage leaves alone: {', '.join(c['name'] for c in quiet)}")
+    return ok, notes
+
+
 # --- run the suite -----------------------------------------------------------------------------------------------
 
 def run_suite(model):
@@ -194,17 +239,25 @@ def run_suite(model):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python3 -m checkers.m4.check", description=__doc__.splitlines()[0])
-    p.add_argument("what", nargs="?", choices=["pack", "results", "run"])
+    p.add_argument("what", nargs="?", choices=["pack", "results", "run", "yourcall"])
     p.add_argument("--results", help="an aggregate-result.json (default: the newest under skills/evals/results/)")
     p.add_argument("--model", default=os.environ.get("M4_MODEL", "sonnet"))
     a = p.parse_args(argv)
-    checks = {"pack": ["pack"], "results": ["results"], "run": ["run", "results"], None: ["pack", "results"]}[a.what]
+    checks = {"pack": ["pack"], "results": ["results"], "run": ["run", "results"], "yourcall": ["yourcall"],
+              None: ["pack", "results"]}[a.what]
     passed = True
     for name in checks:
         if name == "run":
             run_suite(a.model)
             continue
-        if name == "pack":
+        if name == "yourcall":
+            path = Path(a.results) if a.results else latest_results("skills/evals/results")
+            if path is None:
+                ok, notes = False, ["no results under skills/evals/results/: run the suite first"]
+            else:
+                ok, notes = judge_your_call(Path.cwd(), json.loads(path.read_text()))
+            verdict = "both skills own their requests" if ok else "NOT yet"
+        elif name == "pack":
             ok, notes = judge_pack(Path.cwd())
             verdict = "a plugin with a marketplace entry" if ok else "NOT ready"
         else:
