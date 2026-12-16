@@ -1,0 +1,5 @@
+# The pipeline and its security rules are owned by the security reviewers. An agent may propose a change here;
+# it cannot merge one without their review (branch protection: require review from code owners).
+/.github/        @schoolofdevops/security-reviewers
+/security/       @schoolofdevops/security-reviewers
+/.trivyignore    @schoolofdevops/security-reviewers
