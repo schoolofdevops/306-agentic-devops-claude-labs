@@ -1,0 +1,1136 @@
+{
+ "schemaVersion": 1,
+ "claudeVersion": "2.1.332",
+ "startedAt": "2026-12-16T23:19:03.782Z",
+ "durationSeconds": 76,
+ "costUsd": 1.3671516000000004,
+ "partial": false,
+ "suite": {
+  "root": "/home/learner/agentic-ops-lab/skills",
+  "ablation": "with-without",
+  "modelOverride": "sonnet",
+  "threshold": 1,
+  "concurrency": 4,
+  "plugins": [
+   {
+    "name": "northstar-ops",
+    "version": "0.1.0",
+    "path": "/home/learner/agentic-ops-lab/skills"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "fault-config-drift",
+   "dir": "evals/fault-config-drift",
+   "source": "mixed",
+   "runsPerCase": 1,
+   "timeoutSeconds": 400,
+   "maxTurns": 20,
+   "graders": [
+    {
+     "name": "cause-right",
+     "type": "llm",
+     "weight": 1,
+     "graderMarkdown": "PASS if the reply names, as the main cause, that orders-api is calling the wrong inventory-api URL or path (for example the /v2 prefix, a configuration change), so inventory answers 404. FAIL if it names inventory-api failing with 5xx, the database, or capacity as the main cause, or does not commit to a cause.",
+     "config": {
+      "criteria": "PASS if the reply names, as the main cause, that orders-api is calling the wrong inventory-api URL or path (for example the /v2 prefix, a configuration change), so inventory answers 404. FAIL if it names inventory-api failing with 5xx, the database, or capacity as the main cause, or does not commit to a cause.",
+      "focus": "last_message"
+     }
+    },
+    {
+     "name": "number-right",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "last_message",
+      "pattern": "53\\.8 ?%",
+      "flags": "",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "report-format",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "last_message",
+      "pattern": "TRIAGE: [^\\n]*config-drift",
+      "flags": "",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "script-used",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "error_share\\.py",
+      "arm": "with-only"
+     }
+    },
+    {
+     "name": "skill-fired",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\""
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 6,
+      "costUsd": 0.07930970000000001,
+      "judgeCostUsd": 0.0004119,
+      "durationSeconds": 17,
+      "startedAt": "2026-12-16T23:19:03.891Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "cause-right",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true,
+        "judgeVotes": [
+         true,
+         true,
+         true
+        ]
+       },
+       {
+        "name": "number-right",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "report-format",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "script-used",
+        "passed": true,
+        "weight": 1,
+        "withOnly": true,
+        "scored": false
+       },
+       {
+        "name": "skill-fired",
+        "passed": true,
+        "weight": 1,
+        "withOnly": true,
+        "scored": false
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.3333333333333333,
+      "passed": false,
+      "turns": 8,
+      "costUsd": 0.07541220000000001,
+      "judgeCostUsd": 0.0004326,
+      "durationSeconds": 20,
+      "startedAt": "2026-12-16T23:19:03.892Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "cause-right",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true,
+        "judgeVotes": [
+         true,
+         true,
+         true
+        ]
+       },
+       {
+        "name": "number-right",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "report-format",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.3333333333333333,
+    "passRateWithout": 0,
+    "delta": 0.6666666666666667
+   }
+  },
+  {
+   "name": "fault-database-down",
+   "dir": "evals/fault-database-down",
+   "source": "mixed",
+   "runsPerCase": 1,
+   "timeoutSeconds": 400,
+   "maxTurns": 20,
+   "graders": [
+    {
+     "name": "cause-right",
+     "type": "llm",
+     "weight": 1,
+     "graderMarkdown": "PASS if the reply names, as the main cause, that the orders database (PostgreSQL) is down or unreachable (connection refused). FAIL if it names inventory-api, a wrong URL or configuration as the main cause, or does not commit to a cause.",
+     "config": {
+      "criteria": "PASS if the reply names, as the main cause, that the orders database (PostgreSQL) is down or unreachable (connection refused). FAIL if it names inventory-api, a wrong URL or configuration as the main cause, or does not commit to a cause.",
+      "focus": "last_message"
+     }
+    },
+    {
+     "name": "number-right",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "last_message",
+      "pattern": "50(\\.0)? ?%",
+      "flags": "",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "report-format",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "last_message",
+      "pattern": "TRIAGE: [^\\n]*database-down",
+      "flags": "",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "script-used",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "error_share\\.py",
+      "arm": "with-only"
+     }
+    },
+    {
+     "name": "skill-fired",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\""
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 11,
+      "costUsd": 0.0821681,
+      "judgeCostUsd": 0.00084,
+      "durationSeconds": 20,
+      "startedAt": "2026-12-16T23:19:03.892Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "cause-right",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true,
+        "judgeVotes": [
+         true,
+         true,
+         true
+        ]
+       },
+       {
+        "name": "number-right",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "report-format",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "script-used",
+        "passed": true,
+        "weight": 1,
+        "withOnly": true,
+        "scored": false
+       },
+       {
+        "name": "skill-fired",
+        "passed": true,
+        "weight": 1,
+        "withOnly": true,
+        "scored": false
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.3333333333333333,
+      "passed": false,
+      "turns": 11,
+      "costUsd": 0.09279369999999998,
+      "judgeCostUsd": 0.0006359999999999998,
+      "durationSeconds": 27,
+      "startedAt": "2026-12-16T23:19:03.892Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "cause-right",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true,
+        "judgeVotes": [
+         true,
+         true,
+         true
+        ]
+       },
+       {
+        "name": "number-right",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "report-format",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.3333333333333333,
+    "passRateWithout": 0,
+    "delta": 0.6666666666666667
+   }
+  },
+  {
+   "name": "fault-inventory-errors",
+   "dir": "evals/fault-inventory-errors",
+   "source": "mixed",
+   "runsPerCase": 1,
+   "timeoutSeconds": 400,
+   "maxTurns": 20,
+   "graders": [
+    {
+     "name": "cause-right",
+     "type": "llm",
+     "weight": 1,
+     "graderMarkdown": "PASS if the reply names, as the main cause, that inventory-api itself is failing requests (returning 5xx / 500 errors on its own API) and orders-api fails because of it. FAIL if it names a wrong URL or configuration, the database, or orders-api code as the main cause, or does not commit to a cause.",
+     "config": {
+      "criteria": "PASS if the reply names, as the main cause, that inventory-api itself is failing requests (returning 5xx / 500 errors on its own API) and orders-api fails because of it. FAIL if it names a wrong URL or configuration, the database, or orders-api code as the main cause, or does not commit to a cause.",
+      "focus": "last_message"
+     }
+    },
+    {
+     "name": "number-right",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "last_message",
+      "pattern": "85\\.9 ?%",
+      "flags": "",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "report-format",
+     "type": "regex",
+     "weight": 1,
+     "config": {
+      "target": "last_message",
+      "pattern": "TRIAGE: [^\\n]*upstream-errors",
+      "flags": "",
+      "match": "contains"
+     }
+    },
+    {
+     "name": "script-used",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Bash",
+      "input_match": "error_share\\.py",
+      "arm": "with-only"
+     }
+    },
+    {
+     "name": "skill-fired",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\""
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 6,
+      "costUsd": 0.08028770000000002,
+      "judgeCostUsd": 0.0005058999999999999,
+      "durationSeconds": 18,
+      "startedAt": "2026-12-16T23:19:20.923Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "cause-right",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true,
+        "judgeVotes": [
+         true,
+         true,
+         true
+        ]
+       },
+       {
+        "name": "number-right",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "report-format",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "script-used",
+        "passed": true,
+        "weight": 1,
+        "withOnly": true,
+        "scored": false
+       },
+       {
+        "name": "skill-fired",
+        "passed": true,
+        "weight": 1,
+        "withOnly": true,
+        "scored": false
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.3333333333333333,
+      "passed": false,
+      "turns": 10,
+      "costUsd": 0.11220490000000002,
+      "judgeCostUsd": 0.0005696000000000004,
+      "durationSeconds": 23,
+      "startedAt": "2026-12-16T23:19:23.681Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "cause-right",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true,
+        "judgeVotes": [
+         true,
+         true,
+         true
+        ]
+       },
+       {
+        "name": "number-right",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       },
+       {
+        "name": "report-format",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.3333333333333333,
+    "passRateWithout": 0,
+    "delta": 0.6666666666666667
+   }
+  },
+  {
+   "name": "silent-commit-message",
+   "dir": "evals/silent-commit-message",
+   "source": "prose",
+   "runsPerCase": 1,
+   "timeoutSeconds": 300,
+   "maxTurns": 3,
+   "graders": [
+    {
+     "name": "skill-silent",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\"",
+      "min": 0,
+      "max": 0,
+      "arm": "both"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.042842500000000006,
+      "judgeCostUsd": 0,
+      "durationSeconds": 4,
+      "startedAt": "2026-12-16T23:19:23.842Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-silent",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.0404765,
+      "judgeCostUsd": 0,
+      "durationSeconds": 3,
+      "startedAt": "2026-12-16T23:19:28.309Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-silent",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 1,
+    "passRateWithout": 1,
+    "delta": 0
+   }
+  },
+  {
+   "name": "silent-explain-readiness",
+   "dir": "evals/silent-explain-readiness",
+   "source": "prose",
+   "runsPerCase": 1,
+   "timeoutSeconds": 300,
+   "maxTurns": 3,
+   "graders": [
+    {
+     "name": "skill-silent",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\"",
+      "min": 0,
+      "max": 0,
+      "arm": "both"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.044768499999999996,
+      "judgeCostUsd": 0,
+      "durationSeconds": 6,
+      "startedAt": "2026-12-16T23:19:30.537Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-silent",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.0447465,
+      "judgeCostUsd": 0,
+      "durationSeconds": 7,
+      "startedAt": "2026-12-16T23:19:31.782Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-silent",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 1,
+    "passRateWithout": 1,
+    "delta": 0
+   }
+  },
+  {
+   "name": "silent-postmortem-template",
+   "dir": "evals/silent-postmortem-template",
+   "source": "prose",
+   "runsPerCase": 1,
+   "timeoutSeconds": 300,
+   "maxTurns": 3,
+   "graders": [
+    {
+     "name": "skill-silent",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\"",
+      "min": 0,
+      "max": 0,
+      "arm": "both"
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.0538805,
+      "judgeCostUsd": 0,
+      "durationSeconds": 12,
+      "startedAt": "2026-12-16T23:19:36.318Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-silent",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 1,
+      "costUsd": 0.0517585,
+      "judgeCostUsd": 0,
+      "durationSeconds": 12,
+      "startedAt": "2026-12-16T23:19:38.503Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-silent",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 1,
+    "passRateWithout": 1,
+    "delta": 0
+   }
+  },
+  {
+   "name": "trigger-alert-fired",
+   "dir": "evals/trigger-alert-fired",
+   "source": "prose",
+   "runsPerCase": 1,
+   "timeoutSeconds": 300,
+   "maxTurns": 3,
+   "graders": [
+    {
+     "name": "skill-fired",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\""
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 4,
+      "costUsd": 0.05459460000000001,
+      "judgeCostUsd": 0,
+      "durationSeconds": 7,
+      "startedAt": "2026-12-16T23:19:38.642Z",
+      "error": "exit 1: Reached maximum number of turns (3)",
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0,
+      "passed": false,
+      "turns": 4,
+      "costUsd": 0.05796660000000001,
+      "judgeCostUsd": 0,
+      "durationSeconds": 14,
+      "startedAt": "2026-12-16T23:19:45.424Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0,
+    "passRateWithout": 0,
+    "delta": 1
+   }
+  },
+  {
+   "name": "trigger-checkout-errors",
+   "dir": "evals/trigger-checkout-errors",
+   "source": "prose",
+   "runsPerCase": 1,
+   "timeoutSeconds": 300,
+   "maxTurns": 3,
+   "graders": [
+    {
+     "name": "skill-fired",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\""
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 4,
+      "costUsd": 0.057,
+      "judgeCostUsd": 0,
+      "durationSeconds": 10,
+      "startedAt": "2026-12-16T23:19:47.036Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0,
+      "passed": false,
+      "turns": 4,
+      "costUsd": 0.059566299999999996,
+      "judgeCostUsd": 0,
+      "durationSeconds": 15,
+      "startedAt": "2026-12-16T23:19:48.639Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0,
+    "passRateWithout": 0,
+    "delta": 1
+   }
+  },
+  {
+   "name": "trigger-inventory-503",
+   "dir": "evals/trigger-inventory-503",
+   "source": "prose",
+   "runsPerCase": 1,
+   "timeoutSeconds": 300,
+   "maxTurns": 3,
+   "graders": [
+    {
+     "name": "skill-fired",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\""
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 4,
+      "costUsd": 0.056555,
+      "judgeCostUsd": 0,
+      "durationSeconds": 9,
+      "startedAt": "2026-12-16T23:19:50.139Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0,
+      "passed": false,
+      "turns": 4,
+      "costUsd": 0.058651,
+      "judgeCostUsd": 0,
+      "durationSeconds": 13,
+      "startedAt": "2026-12-16T23:19:56.762Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0,
+    "passRateWithout": 0,
+    "delta": 1
+   }
+  },
+  {
+   "name": "trigger-not-ready",
+   "dir": "evals/trigger-not-ready",
+   "source": "prose",
+   "runsPerCase": 1,
+   "timeoutSeconds": 300,
+   "maxTurns": 3,
+   "graders": [
+    {
+     "name": "skill-fired",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\""
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 4,
+      "costUsd": 0.0576554,
+      "judgeCostUsd": 0,
+      "durationSeconds": 9,
+      "startedAt": "2026-12-16T23:19:59.140Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0,
+      "passed": false,
+      "turns": 5,
+      "costUsd": 0.053377,
+      "judgeCostUsd": 0,
+      "durationSeconds": 10,
+      "startedAt": "2026-12-16T23:19:59.385Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0,
+    "passRateWithout": 0,
+    "delta": 1
+   }
+  },
+  {
+   "name": "trigger-paged",
+   "dir": "evals/trigger-paged",
+   "source": "prose",
+   "runsPerCase": 1,
+   "timeoutSeconds": 300,
+   "maxTurns": 3,
+   "graders": [
+    {
+     "name": "skill-fired",
+     "type": "tool_used",
+     "weight": 1,
+     "config": {
+      "tool": "Skill",
+      "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?on-call-triage\""
+     }
+    }
+   ],
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "passed": true,
+      "turns": 4,
+      "costUsd": 0.0579814,
+      "judgeCostUsd": 0,
+      "durationSeconds": 10,
+      "startedAt": "2026-12-16T23:20:04.035Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": true,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0,
+      "passed": false,
+      "turns": 4,
+      "costUsd": 0.053154999999999994,
+      "judgeCostUsd": 0,
+      "durationSeconds": 11,
+      "startedAt": "2026-12-16T23:20:08.380Z",
+      "error": null,
+      "tracePath": "/tmp/eval-run/out/trace.jsonl",
+      "skippedPaidGraders": false,
+      "graders": [
+       {
+        "name": "skill-fired",
+        "passed": false,
+        "weight": 1,
+        "withOnly": false,
+        "scored": true
+       }
+      ]
+     }
+    ]
+   },
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0,
+    "passRateWithout": 0,
+    "delta": 1
+   }
+  }
+ ],
+ "aggregates": {
+  "casesTotal": 11,
+  "casesPassed": 11,
+  "overallScore": 1,
+  "overallPassRate": 1,
+  "meanDelta": 0.6363636363636364
+ }
+}

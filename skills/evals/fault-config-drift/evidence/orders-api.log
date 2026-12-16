@@ -1,0 +1,40 @@
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+INFO:     127.0.0.1:53940 - "GET /api/v1/products HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:53941 - "GET /api/v1/products HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:53939 - "GET /api/v1/products HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:53945 - "GET /api/v1/orders HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53943 - "GET /api/v1/orders HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53944 - "GET /api/v1/orders HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+WARNING:orders-api.inventory_client:retry 1/3 for GET /api/v1/products: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING:orders-api.inventory_client:retry 1/3 for GET /api/v1/products: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+WARNING:orders-api.inventory_client:retry 1/3 for GET /api/v1/products: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products/PROD-001 "HTTP/1.1 404 Not Found"
+WARNING:orders-api.inventory_client:retry 3/3 for GET /api/v1/products/PROD-001: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products/PROD-001'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+WARNING:orders-api.inventory_client:retry 2/3 for GET /api/v1/products: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING:orders-api.inventory_client:retry 2/3 for GET /api/v1/products: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+WARNING:orders-api.inventory_client:retry 2/3 for GET /api/v1/products: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+WARNING:orders-api.inventory_client:retry 3/3 for GET /api/v1/products: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+INFO:httpx:HTTP Request: GET http://127.0.0.1:28081/v2/api/v1/products "HTTP/1.1 404 Not Found"
+WARNING:orders-api.inventory_client:retry 3/3 for GET /api/v1/products: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING:orders-api.inventory_client:retry 3/3 for GET /api/v1/products: Client error '404 Not Found' for url 'http://127.0.0.1:28081/v2/api/v1/products'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+INFO:     127.0.0.1:53953 - "GET /metrics HTTP/1.1" 200 OK

@@ -1,0 +1,12 @@
+{
+  "name": "northstar",
+  "owner": { "name": "School of DevOps" },
+  "metadata": { "description": "Northstar's internal plugins for the Agentic DevOps with Claude course." },
+  "plugins": [
+    {
+      "name": "northstar-ops",
+      "source": "./skills",
+      "description": "Northstar's skills pack: house-rules, on-call-triage, and the skills later modules add."
+    }
+  ]
+}

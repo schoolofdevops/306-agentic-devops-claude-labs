@@ -1,0 +1,2 @@
+orders-api     /api/v1/info 200 {"service":"orders-api","version":"1.0.0","hostname":"orders-api-host","container":false,"kubernetes":false,"namespace":"","pod":""}
+inventory-api  /api/v1/info 500 {"error":"injected fault","type":"error_rate"}

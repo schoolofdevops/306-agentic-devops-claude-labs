@@ -1,0 +1,274 @@
+# HELP go_gc_duration_seconds A summary of the wall-time pause (stop-the-world) duration in garbage collection cycles.
+# TYPE go_gc_duration_seconds summary
+go_gc_duration_seconds{quantile="0"} 0.001034591
+go_gc_duration_seconds{quantile="0.25"} 0.001034591
+go_gc_duration_seconds{quantile="0.5"} 0.001034591
+go_gc_duration_seconds{quantile="0.75"} 0.001034591
+go_gc_duration_seconds{quantile="1"} 0.001034591
+go_gc_duration_seconds_sum 0.001034591
+go_gc_duration_seconds_count 1
+# HELP go_gc_gogc_percent Heap size target percentage configured by the user, otherwise 100. This value is set by the GOGC environment variable, and the runtime/debug.SetGCPercent function. Sourced from /gc/gogc:percent.
+# TYPE go_gc_gogc_percent gauge
+go_gc_gogc_percent 100
+# HELP go_gc_gomemlimit_bytes Go runtime memory limit configured by the user, otherwise math.MaxInt64. This value is set by the GOMEMLIMIT environment variable, and the runtime/debug.SetMemoryLimit function. Sourced from /gc/gomemlimit:bytes.
+# TYPE go_gc_gomemlimit_bytes gauge
+go_gc_gomemlimit_bytes 9.223372036854776e+18
+# HELP go_goroutines Number of goroutines that currently exist.
+# TYPE go_goroutines gauge
+go_goroutines 8
+# HELP go_info Information about the Go environment.
+# TYPE go_info gauge
+go_info{version="go1.25.14"} 1
+# HELP go_memstats_alloc_bytes Number of bytes allocated in heap and currently in use. Equals to /memory/classes/heap/objects:bytes.
+# TYPE go_memstats_alloc_bytes gauge
+go_memstats_alloc_bytes 1.000928e+06
+# HELP go_memstats_alloc_bytes_total Total number of bytes allocated in heap until now, even if released already. Equals to /gc/heap/allocs:bytes.
+# TYPE go_memstats_alloc_bytes_total counter
+go_memstats_alloc_bytes_total 3.62016e+06
+# HELP go_memstats_buck_hash_sys_bytes Number of bytes used by the profiling bucket hash table. Equals to /memory/classes/profiling/buckets:bytes.
+# TYPE go_memstats_buck_hash_sys_bytes gauge
+go_memstats_buck_hash_sys_bytes 1.444325e+06
+# HELP go_memstats_frees_total Total number of heap objects frees. Equals to /gc/heap/frees:objects + /gc/heap/tiny/allocs:objects.
+# TYPE go_memstats_frees_total counter
+go_memstats_frees_total 21352
+# HELP go_memstats_gc_sys_bytes Number of bytes used for garbage collection system metadata. Equals to /memory/classes/metadata/other:bytes.
+# TYPE go_memstats_gc_sys_bytes gauge
+go_memstats_gc_sys_bytes 2.180368e+06
+# HELP go_memstats_heap_alloc_bytes Number of heap bytes allocated and currently in use, same as go_memstats_alloc_bytes. Equals to /memory/classes/heap/objects:bytes.
+# TYPE go_memstats_heap_alloc_bytes gauge
+go_memstats_heap_alloc_bytes 1.000928e+06
+# HELP go_memstats_heap_idle_bytes Number of heap bytes waiting to be used. Equals to /memory/classes/heap/released:bytes + /memory/classes/heap/free:bytes.
+# TYPE go_memstats_heap_idle_bytes gauge
+go_memstats_heap_idle_bytes 5.562368e+06
+# HELP go_memstats_heap_inuse_bytes Number of heap bytes that are in use. Equals to /memory/classes/heap/objects:bytes + /memory/classes/heap/unused:bytes
+# TYPE go_memstats_heap_inuse_bytes gauge
+go_memstats_heap_inuse_bytes 2.269184e+06
+# HELP go_memstats_heap_objects Number of currently allocated objects. Equals to /gc/heap/objects:objects.
+# TYPE go_memstats_heap_objects gauge
+go_memstats_heap_objects 5841
+# HELP go_memstats_heap_released_bytes Number of heap bytes released to OS. Equals to /memory/classes/heap/released:bytes.
+# TYPE go_memstats_heap_released_bytes gauge
+go_memstats_heap_released_bytes 3.637248e+06
+# HELP go_memstats_heap_sys_bytes Number of heap bytes obtained from system. Equals to /memory/classes/heap/objects:bytes + /memory/classes/heap/unused:bytes + /memory/classes/heap/released:bytes + /memory/classes/heap/free:bytes.
+# TYPE go_memstats_heap_sys_bytes gauge
+go_memstats_heap_sys_bytes 7.831552e+06
+# HELP go_memstats_last_gc_time_seconds Number of seconds since 1970 of last garbage collection.
+# TYPE go_memstats_last_gc_time_seconds gauge
+go_memstats_last_gc_time_seconds 1.797462158673627e+09
+# HELP go_memstats_mallocs_total Total number of heap objects allocated, both live and gc-ed. Semantically a counter version for go_memstats_heap_objects gauge. Equals to /gc/heap/allocs:objects + /gc/heap/tiny/allocs:objects.
+# TYPE go_memstats_mallocs_total counter
+go_memstats_mallocs_total 27193
+# HELP go_memstats_mcache_inuse_bytes Number of bytes in use by mcache structures. Equals to /memory/classes/metadata/mcache/inuse:bytes.
+# TYPE go_memstats_mcache_inuse_bytes gauge
+go_memstats_mcache_inuse_bytes 2416
+# HELP go_memstats_mcache_sys_bytes Number of bytes used for mcache structures obtained from system. Equals to /memory/classes/metadata/mcache/inuse:bytes + /memory/classes/metadata/mcache/free:bytes.
+# TYPE go_memstats_mcache_sys_bytes gauge
+go_memstats_mcache_sys_bytes 15704
+# HELP go_memstats_mspan_inuse_bytes Number of bytes in use by mspan structures. Equals to /memory/classes/metadata/mspan/inuse:bytes.
+# TYPE go_memstats_mspan_inuse_bytes gauge
+go_memstats_mspan_inuse_bytes 60640
+# HELP go_memstats_mspan_sys_bytes Number of bytes used for mspan structures obtained from system. Equals to /memory/classes/metadata/mspan/inuse:bytes + /memory/classes/metadata/mspan/free:bytes.
+# TYPE go_memstats_mspan_sys_bytes gauge
+go_memstats_mspan_sys_bytes 97920
+# HELP go_memstats_next_gc_bytes Number of heap bytes when next garbage collection will take place. Equals to /gc/heap/goal:bytes.
+# TYPE go_memstats_next_gc_bytes gauge
+go_memstats_next_gc_bytes 4.194304e+06
+# HELP go_memstats_other_sys_bytes Number of bytes used for other system allocations. Equals to /memory/classes/other:bytes.
+# TYPE go_memstats_other_sys_bytes gauge
+go_memstats_other_sys_bytes 740923
+# HELP go_memstats_stack_inuse_bytes Number of bytes obtained from system for stack allocator in non-CGO environments. Equals to /memory/classes/heap/stacks:bytes.
+# TYPE go_memstats_stack_inuse_bytes gauge
+go_memstats_stack_inuse_bytes 557056
+# HELP go_memstats_stack_sys_bytes Number of bytes obtained from system for stack allocator. Equals to /memory/classes/heap/stacks:bytes + /memory/classes/os-stacks:bytes.
+# TYPE go_memstats_stack_sys_bytes gauge
+go_memstats_stack_sys_bytes 557056
+# HELP go_memstats_sys_bytes Number of bytes obtained from system. Equals to /memory/classes/total:byte.
+# TYPE go_memstats_sys_bytes gauge
+go_memstats_sys_bytes 1.2867848e+07
+# HELP go_sched_gomaxprocs_threads The current runtime.GOMAXPROCS setting, or the number of operating system threads that can execute user-level Go code simultaneously. Sourced from /sched/gomaxprocs:threads.
+# TYPE go_sched_gomaxprocs_threads gauge
+go_sched_gomaxprocs_threads 2
+# HELP go_threads Number of OS threads created.
+# TYPE go_threads gauge
+go_threads 6
+# HELP inventory_api_faults_injected_total Total faults injected
+# TYPE inventory_api_faults_injected_total counter
+inventory_api_faults_injected_total{type="error"} 228
+# HELP inventory_api_request_duration_seconds HTTP request duration in seconds
+# TYPE inventory_api_request_duration_seconds histogram
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="0.005"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="0.01"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="0.025"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="0.05"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="0.1"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="0.25"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="0.5"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="1"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="2.5"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="5"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="10"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/info",le="+Inf"} 1
+inventory_api_request_duration_seconds_sum{method="GET",path="/api/v1/info"} 0.000502407
+inventory_api_request_duration_seconds_count{method="GET",path="/api/v1/info"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="0.005"} 538
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="0.01"} 587
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="0.025"} 594
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="0.05"} 595
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="0.1"} 595
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="0.25"} 595
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="0.5"} 595
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="1"} 595
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="2.5"} 595
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="5"} 595
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="10"} 595
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products",le="+Inf"} 595
+inventory_api_request_duration_seconds_sum{method="GET",path="/api/v1/products"} 1.082764776
+inventory_api_request_duration_seconds_count{method="GET",path="/api/v1/products"} 595
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="0.005"} 27
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="0.01"} 34
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="0.025"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="0.05"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="0.1"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="0.25"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="0.5"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="1"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="2.5"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="5"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="10"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/PROD-001",le="+Inf"} 36
+inventory_api_request_duration_seconds_sum{method="GET",path="/api/v1/products/PROD-001"} 0.148192853
+inventory_api_request_duration_seconds_count{method="GET",path="/api/v1/products/PROD-001"} 36
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="0.005"} 28
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="0.01"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="0.025"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="0.05"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="0.1"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="0.25"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="0.5"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="1"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="2.5"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="5"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="10"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/api/v1/products/{id}",le="+Inf"} 29
+inventory_api_request_duration_seconds_sum{method="GET",path="/api/v1/products/{id}"} 0.056398187
+inventory_api_request_duration_seconds_count{method="GET",path="/api/v1/products/{id}"} 29
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="0.005"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="0.01"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="0.025"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="0.05"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="0.1"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="0.25"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="0.5"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="1"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="2.5"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="5"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="10"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/healthz",le="+Inf"} 4
+inventory_api_request_duration_seconds_sum{method="GET",path="/healthz"} 0.008251597999999999
+inventory_api_request_duration_seconds_count{method="GET",path="/healthz"} 4
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="0.005"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="0.01"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="0.025"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="0.05"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="0.1"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="0.25"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="0.5"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="1"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="2.5"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="5"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="10"} 1
+inventory_api_request_duration_seconds_bucket{method="GET",path="/readyz",le="+Inf"} 1
+inventory_api_request_duration_seconds_sum{method="GET",path="/readyz"} 0.000162094
+inventory_api_request_duration_seconds_count{method="GET",path="/readyz"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="0.005"} 0
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="0.01"} 0
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="0.025"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="0.05"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="0.1"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="0.25"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="0.5"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="1"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="2.5"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="5"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="10"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/admin/faults",le="+Inf"} 1
+inventory_api_request_duration_seconds_sum{method="POST",path="/admin/faults"} 0.011733216
+inventory_api_request_duration_seconds_count{method="POST",path="/admin/faults"} 1
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="0.005"} 10
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="0.01"} 11
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="0.025"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="0.05"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="0.1"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="0.25"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="0.5"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="1"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="2.5"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="5"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="10"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/PROD-001/reserve",le="+Inf"} 13
+inventory_api_request_duration_seconds_sum{method="POST",path="/api/v1/products/PROD-001/reserve"} 0.040194061999999996
+inventory_api_request_duration_seconds_count{method="POST",path="/api/v1/products/PROD-001/reserve"} 13
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="0.005"} 19
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="0.01"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="0.025"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="0.05"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="0.1"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="0.25"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="0.5"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="1"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="2.5"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="5"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="10"} 26
+inventory_api_request_duration_seconds_bucket{method="POST",path="/api/v1/products/{id}/reserve",le="+Inf"} 26
+inventory_api_request_duration_seconds_sum{method="POST",path="/api/v1/products/{id}/reserve"} 0.09319726800000001
+inventory_api_request_duration_seconds_count{method="POST",path="/api/v1/products/{id}/reserve"} 26
+# HELP inventory_api_requests_total Total HTTP requests
+# TYPE inventory_api_requests_total counter
+inventory_api_requests_total{method="GET",path="/api/v1/info",status="500"} 1
+inventory_api_requests_total{method="GET",path="/api/v1/products",status="200"} 417
+inventory_api_requests_total{method="GET",path="/api/v1/products",status="500"} 178
+inventory_api_requests_total{method="GET",path="/api/v1/products/PROD-001",status="500"} 36
+inventory_api_requests_total{method="GET",path="/api/v1/products/{id}",status="200"} 29
+inventory_api_requests_total{method="GET",path="/healthz",status="200"} 4
+inventory_api_requests_total{method="GET",path="/readyz",status="200"} 1
+inventory_api_requests_total{method="POST",path="/admin/faults",status="200"} 1
+inventory_api_requests_total{method="POST",path="/api/v1/products/PROD-001/reserve",status="500"} 13
+inventory_api_requests_total{method="POST",path="/api/v1/products/{id}/reserve",status="200"} 26
+# HELP inventory_api_stock_reservations_total Total stock reservation attempts
+# TYPE inventory_api_stock_reservations_total counter
+inventory_api_stock_reservations_total{status="success"} 26
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 2.4
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds 524287
+# HELP process_network_receive_bytes_total Number of bytes received by the process over the network.
+# TYPE process_network_receive_bytes_total counter
+process_network_receive_bytes_total 194912
+# HELP process_network_transmit_bytes_total Number of bytes sent by the process over the network.
+# TYPE process_network_transmit_bytes_total counter
+process_network_transmit_bytes_total 796821
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds 10
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 9.699328e+06
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.79746196976e+09
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 1.263906816e+09
+# HELP process_virtual_memory_max_bytes Maximum amount of virtual memory available in bytes.
+# TYPE process_virtual_memory_max_bytes gauge
+process_virtual_memory_max_bytes 1.8446744073709552e+19
+# HELP promhttp_metric_handler_requests_in_flight Current number of scrapes being served.
+# TYPE promhttp_metric_handler_requests_in_flight gauge
+promhttp_metric_handler_requests_in_flight 1
+# HELP promhttp_metric_handler_requests_total Total number of scrapes by HTTP status code.
+# TYPE promhttp_metric_handler_requests_total counter
+promhttp_metric_handler_requests_total{code="200"} 4
+promhttp_metric_handler_requests_total{code="500"} 0
+promhttp_metric_handler_requests_total{code="503"} 0

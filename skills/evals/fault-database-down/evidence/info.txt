@@ -1,0 +1,2 @@
+orders-api     /api/v1/info 200 {"service":"orders-api","version":"1.0.0","hostname":"orders-api-host","container":false,"kubernetes":false,"namespace":"","pod":""}
+inventory-api  /api/v1/info 200 {"container":true,"hostname":"f4bb96eceee5","kubernetes":false,"namespace":"","pod":"","service":"inventory-api","version":"1.0.0"}

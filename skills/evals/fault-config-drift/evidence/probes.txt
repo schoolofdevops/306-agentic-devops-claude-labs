@@ -1,0 +1,4 @@
+orders-api     /healthz     200 {"status":"ok"}
+orders-api     /readyz      503 {"status":"not ready","checks":{"inventory_api":false}}
+inventory-api  /healthz     200 {"status":"ok"}
+inventory-api  /readyz      200 {"status":"ready"}
