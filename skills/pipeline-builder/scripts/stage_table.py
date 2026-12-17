@@ -74,7 +74,12 @@ def main(argv=None) -> int:
         run_id = str(runs[0]["databaseId"])
     view = json.loads(gh("run", "view", run_id, *repo, "--json", "jobs,headBranch,headSha,status,conclusion"))
     failed = any(j.get("conclusion") == "failure" for j in view["jobs"])
-    findings = first_findings(gh("run", "view", run_id, *repo, "--log-failed")) if failed else {}
+    findings = {}
+    if failed and view["status"] == "completed":  # logs of failed jobs exist only once the run has finished
+        try:
+            findings = first_findings(gh("run", "view", run_id, *repo, "--log-failed"))
+        except subprocess.CalledProcessError:
+            pass
     print(f"run {run_id} on {view['headBranch']} ({view['headSha'][:7]}): {view['conclusion'] or view['status']}")
     for j in view["jobs"]:
         res = j.get("conclusion") or j.get("status")
