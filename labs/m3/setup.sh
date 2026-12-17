@@ -56,12 +56,23 @@ fi
 # 2. Images: build inventory-api from this repository; reuse images you already have instead of pulling them again.
 say "build $IMAGE from app/inventory-api"
 docker build -q -t "$IMAGE" app/inventory-api >/dev/null
+# With Docker's containerd image store, `kind load` fails on a pulled multi-platform image ("content digest ...
+# not found"): only this machine's platform is stored. Then import that one platform into the node directly.
+arch="$(docker version --format '{{.Server.Arch}}')"
+load_image() {
+  kind load docker-image "$1" --name "$CLUSTER" >/dev/null 2>&1 && return 0
+  docker save --platform "linux/$arch" "$1" \
+    | docker exec -i "$CLUSTER-control-plane" ctr --namespace=k8s.io images import --snapshotter=overlayfs - >/dev/null
+}
 for img in "$IMAGE" alpine:3.21 prom/prometheus:v3.5.0 grafana/grafana:12.1.0; do
-  if docker image inspect "$img" >/dev/null 2>&1; then kind load docker-image "$img" --name "$CLUSTER" >/dev/null; fi
+  if docker image inspect "$img" >/dev/null 2>&1; then load_image "$img"; fi
 done
 
 # 3. Workloads. inventory-api comes from the Helm chart in Git, exactly as the chart says (FAULT_ENABLED "false").
 say "install inventory-api from platform/helm/inventory-api, the shopper, Prometheus and Grafana"
+# kubectl apply downloads the API schema first; on a busy VM the first download can take longer than apply waits
+# ("failed to download openapi"). Fetch it once with a long timeout so the server has it ready.
+$K --request-timeout=180s get --raw /openapi/v2 >/dev/null 2>&1 || true
 $K create namespace "$NS" --dry-run=client -o yaml | $K apply -f - >/dev/null
 $K -n monitoring get secret grafana-admin >/dev/null 2>&1 || {
   $K create namespace monitoring --dry-run=client -o yaml | $K apply -f - >/dev/null

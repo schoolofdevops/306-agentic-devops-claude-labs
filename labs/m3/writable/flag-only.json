@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kubernetes": {
+      "command": "npx",
+      "args": ["-y", "kubernetes-mcp-server@0.2.0", "--config", "mcp/kubernetes.toml"],
+      "env": { "KUBECONFIG": "labs/m3/.secrets/admin.kubeconfig" }
+    }
+  }
+}

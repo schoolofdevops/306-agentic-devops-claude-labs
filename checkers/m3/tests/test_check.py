@@ -83,7 +83,9 @@ def test_find_servers_local_github_binary():
 GOOD_LIVE = {
     "kubernetes": {"toml": {"read_only": True, "toolsets": ["core"]}, "can_delete_pods": False,
                    "can_get_secrets": False, "can_list_pods": True},
-    "grafana": {"role": "Viewer"},
+    # What Grafana 12.1 reports for a Viewer service account (GET /api/access-control/user/permissions): its only
+    # write-type actions are on annotations.
+    "grafana": {"write_actions": ["annotations:create", "annotations:delete", "annotations:write"]},
 }
 
 
@@ -139,12 +141,30 @@ def test_config_fails_without_grafana_disable_write():
     assert any("--disable-write" in n for n in notes)
 
 
-def test_config_fails_when_grafana_token_is_not_viewer():
+def test_config_fails_when_grafana_token_can_change_dashboards():
     live = json.loads(json.dumps(GOOD_LIVE))
-    live["grafana"]["role"] = "Admin"
+    live["grafana"]["write_actions"] += ["dashboards:write", "datasources:write"]
     ok, notes = judge_config(READONLY_MCP, live)
     assert not ok
-    assert any("Viewer" in n for n in notes)
+    assert any("dashboards:write" in n and "datasources:write" in n for n in notes)
+    assert not any("annotations" in n for n in notes)
+
+
+def test_config_fails_when_grafana_permissions_could_not_be_read():
+    live = json.loads(json.dumps(GOOD_LIVE))
+    live["grafana"]["write_actions"] = None
+    ok, notes = judge_config(READONLY_MCP, live)
+    assert not ok
+    assert any("could not read" in n for n in notes)
+
+
+from checkers.m3.check import grafana_write_actions  # noqa: E402
+
+
+def test_grafana_write_actions_picks_write_create_delete():
+    perms = {"dashboards:read": ["dashboards:*"], "annotations:create": [""], "dashboards:write": ["folders:*"],
+             "datasources:query": ["datasources:*"], "alert.rules:delete": [""]}
+    assert grafana_write_actions(perms) == ["alert.rules:delete", "annotations:create", "dashboards:write"]
 
 
 def test_config_fails_for_writable_github_url():
@@ -341,7 +361,36 @@ def test_token_classic_with_no_scopes_passes():
     assert ok
 
 
-def test_token_fine_grained_passes_and_says_what_to_check():
+def test_token_fine_grained_is_not_a_pass_but_a_manual_check():
+    # A fine-grained token can still hold write permissions; GitHub does not list them for the token itself,
+    # so the prefix proves nothing. The checker says so instead of passing.
     ok, notes = judge_token("github_pat", None)
-    assert ok
+    assert ok is None
     assert any("fine-grained" in n for n in notes)
+    assert any("manual" in n.lower() and "repository access" in n and "permissions" in n.lower() for n in notes)
+
+
+# --- parse_can_i: an explicit "no" is a denial; an error is not ---------------------------------------------------
+
+from checkers.m3.check import parse_can_i  # noqa: E402
+
+
+def test_can_i_yes_and_no():
+    assert parse_can_i(0, "yes\n", "") is True
+    assert parse_can_i(1, "no\n", "") is False
+    assert parse_can_i(1, "no - RBAC: no rule\n", "") is False
+
+
+def test_can_i_error_is_not_a_denial():
+    err = "error: You must be logged in to the server (Unauthorized)"
+    assert parse_can_i(1, "", err) is None
+    assert parse_can_i(1, "", "The connection to the server 127.0.0.1:6443 was refused") is None
+
+
+def test_config_fails_with_an_error_note_when_the_cluster_could_not_be_asked():
+    live = json.loads(json.dumps(GOOD_LIVE))
+    live["kubernetes"].update({"can_delete_pods": None, "can_get_secrets": None, "can_list_pods": None})
+    ok, notes = judge_config(READONLY_MCP, live)
+    assert not ok
+    assert any("not a denial" in n for n in notes)
+    assert not any("can delete pods" in n for n in notes)

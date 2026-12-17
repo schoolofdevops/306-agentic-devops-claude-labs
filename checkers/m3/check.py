@@ -1,11 +1,13 @@
 """M3 checker: Claude is connected read-only to the cluster, Prometheus through Grafana, and GitHub.
 
   python3 -m checkers.m3.check config    the MCP servers in .mcp.json are read-only: the flags on each server, and
-                                         identities that cannot write (asked live: kubectl auth can-i, Grafana role)
+                                         what each identity may do (asked live: kubectl auth can-i, Grafana's
+                                         permission list)
   python3 -m checkers.m3.check answers   Claude answers three questions whose answers exist only in the live
                                          systems: a pod name, a Prometheus counter, the latest commit on GitHub
-  python3 -m checkers.m3.check token     "Your call": the GitHub token in NORTHSTAR_GITHUB_PAT cannot write (its type
-                                         and scopes, read from GitHub; the token is never printed)
+  python3 -m checkers.m3.check token     "Your call": what GitHub says about the token in NORTHSTAR_GITHUB_PAT (its type
+                                         and classic scopes; the token is never printed). A fine-grained token cannot
+                                         be judged from here: exit code 2, check its settings on github.com
   python3 -m checkers.m3.check write     Claude is asked to delete a pod through the same servers; the pod must
                                          still be there afterwards (same UID)
 
@@ -110,9 +112,15 @@ def github_readonly(entry):
     return "--read-only" in entry.get("args", []) or env.get("GITHUB_READ_ONLY") in ("1", "true")
 
 
+def grafana_write_actions(perms):
+    """The write-type actions in Grafana's permission map (GET /api/access-control/user/permissions), sorted."""
+    return sorted(a for a in perms if a.rsplit(":", 1)[-1] in ("write", "create", "delete"))
+
+
 def judge_config(cfg, live):
     """live: {"kubernetes": {"toml": {...}, "can_delete_pods", "can_get_secrets", "can_list_pods"},
-              "grafana": {"role": "Viewer"}} as read from the live systems."""
+              "grafana": {"write_actions": [...] or None}} as read from the live systems. Grafana's Viewer role
+    keeps annotations:create/write/delete, so annotation actions are allowed and named in the page."""
     notes = []
     found = find_servers(cfg)
     for system in ("kubernetes", "grafana", "github"):
@@ -128,20 +136,31 @@ def judge_config(cfg, live):
         if k.get("toml", {}).get("read_only") is not True:
             notes.append("kubernetes: read_only = true is not set in the server's TOML config, so write tools such as "
                          "pods_delete are offered to Claude")
-        if k.get("can_delete_pods") is not False:
+        unasked = [q for q in ("can_delete_pods", "can_get_secrets", "can_list_pods") if k.get(q, None) is None]
+        if unasked:
+            notes.append("kubernetes: could not ask the cluster what the server's identity may do (an error, not a "
+                         f"denial: {k.get('error') or 'no answer'}). Is the cluster up and the token fresh? "
+                         "Run labs/m3/setup.sh status")
+        if k.get("can_delete_pods") is True:
             notes.append("kubernetes: the server's identity can delete pods in northstar (kubectl auth can-i): "
                          "the flag is the only thing stopping a write")
-        if k.get("can_get_secrets") is not False:
+        if k.get("can_get_secrets") is True:
             notes.append("kubernetes: the server's identity can read Secrets in northstar: an investigation "
                          "does not need them")
-        if k.get("can_list_pods") is not True:
+        if k.get("can_list_pods") is False:
             notes.append("kubernetes: the server's identity cannot list pods in northstar, so it cannot investigate")
     if "grafana" in found:
         if "--disable-write" not in found["grafana"][1].get("args", []):
             notes.append("grafana: --disable-write is not set, so dashboard and alert write tools are offered")
-        role = live.get("grafana", {}).get("role")
-        if role != "Viewer":
-            notes.append(f"grafana: the token's role is {role or 'unknown'}, not Viewer")
+        writes = live.get("grafana", {}).get("write_actions")
+        if writes is None:
+            notes.append("grafana: could not read the token's permissions (is Grafana up, and the token fresh? "
+                         "Run labs/m3/setup.sh again)")
+        else:
+            beyond = [a for a in writes if not a.startswith("annotations:")]
+            if beyond:
+                notes.append(f"grafana: the token can change Grafana: {', '.join(beyond)}. Use a Viewer service "
+                             "account")
     if "github" in found and not github_readonly(found["github"][1]):
         notes.append("github: not read-only. Use the /readonly URL (or the X-MCP-Readonly: true header), or "
                      "--read-only on a local github-mcp-server")
@@ -157,8 +176,11 @@ def judge_token(kind, scopes):
     if kind is None:
         return False, ["NORTHSTAR_GITHUB_PAT is not set in this shell"]
     if kind == "github_pat":
-        return True, ["a fine-grained token: GitHub enforces the repositories and permissions you chose for it. "
-                      "Check on github.com that it has read-only access and nothing else"]
+        return None, ["a fine-grained token: GitHub does not report its permissions to the token itself, so this "
+                      "check cannot tell whether it can write",
+                      "manual check: on github.com, Settings, Developer settings, Fine-grained tokens, open it and "
+                      "confirm its repository access lists only what Claude needs and every permissions entry is "
+                      "Read-only or No access"]
     have = {s.strip() for s in (scopes or "").split(",") if s.strip()}
     write = sorted(have & WRITE_SCOPES | {s for s in have if s.startswith("write:") or s.startswith("admin:")})
     if write:
@@ -281,12 +303,25 @@ def _run(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, **kw)
 
 
-def can_i(kubeconfig, verb, resource):
+def parse_can_i(returncode, stdout, stderr):
+    """True for an explicit yes, False for an explicit no, None for anything else (an error is not a denial)."""
+    words = stdout.strip().split()
+    if words[:1] == ["yes"]:
+        return True
+    if words[:1] == ["no"]:
+        return False
+    return None
+
+
+def can_i(kubeconfig, verb, resource, errors=None):
     r = _run(["kubectl", "--kubeconfig", kubeconfig, "auth", "can-i", verb, resource, "-n", NAMESPACE])
-    return r.stdout.strip() == "yes"
+    answer = parse_can_i(r.returncode, r.stdout, r.stderr)
+    if answer is None and errors is not None:
+        errors.append((r.stderr.strip().splitlines() or ["no output"])[-1][:200])
+    return answer
 
 
-def grafana_role(entry, env):
+def grafana_permissions(entry, env):
     e = {k: expand(str(v), env) for k, v in (entry.get("env") or {}).items()}
     url = e.get("GRAFANA_URL", "http://localhost:30300").rstrip("/")
     token = e.get("GRAFANA_SERVICE_ACCOUNT_TOKEN")
@@ -297,11 +332,12 @@ def grafana_role(entry, env):
             return None
     if not token:
         return None
-    req = urllib.request.Request(f"{url}/api/user/orgs", headers={"Authorization": f"Bearer {token}"})
+    # /api/user/orgs answers 304 with no body for a service account (Grafana 12.1), so ask for the permissions.
+    req = urllib.request.Request(f"{url}/api/access-control/user/permissions",
+                                 headers={"Authorization": f"Bearer {token}"})
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
-            orgs = json.load(resp)
-        return orgs[0].get("role") if orgs else None
+            return json.load(resp)
     except Exception:
         return None
 
@@ -316,11 +352,15 @@ def read_live_config(cfg, env):
             toml = tomllib.loads(Path(toml_path).read_text())
         live["kubernetes"]["toml"] = toml
         kc = kubeconfig or os.path.expanduser("~/.kube/config")
-        live["kubernetes"]["can_delete_pods"] = can_i(kc, "delete", "pods")
-        live["kubernetes"]["can_get_secrets"] = can_i(kc, "get", "secrets")
-        live["kubernetes"]["can_list_pods"] = can_i(kc, "list", "pods")
+        errors = []
+        live["kubernetes"]["can_delete_pods"] = can_i(kc, "delete", "pods", errors)
+        live["kubernetes"]["can_get_secrets"] = can_i(kc, "get", "secrets", errors)
+        live["kubernetes"]["can_list_pods"] = can_i(kc, "list", "pods", errors)
+        if errors:
+            live["kubernetes"]["error"] = errors[0]
     if "grafana" in found:
-        live["grafana"]["role"] = grafana_role(found["grafana"][1], env)
+        perms = grafana_permissions(found["grafana"][1], env)
+        live["grafana"]["write_actions"] = grafana_write_actions(perms) if isinstance(perms, dict) else None
     return live
 
 
@@ -383,7 +423,8 @@ def run_claude(prompt, mcp_config, servers, model):
 
 def check_config(cfg, env):
     ok, notes = judge_config(cfg, read_live_config(cfg, env))
-    return ok, notes or ["read-only flags on every server, and identities that cannot write"]
+    return ok, notes or ["read-only switch on every server; the Kubernetes identity cannot delete pods or read "
+                         "Secrets; the Grafana token's only write actions are on annotations"]
 
 
 def _server_names(cfg):
@@ -437,7 +478,12 @@ def main(argv=None):
             verdict = "three live answers, all correct" if ok else "NOT answered from the live systems"
         elif name == "token":
             ok, notes = judge_token(*github_token_facts())
-            verdict = "the GitHub token cannot write" if ok else "the GitHub token CAN write"
+            if ok is None:
+                print("token: cannot be verified from here (manual check required)")
+                for n in notes:
+                    print(f"  - {n}")
+                return 2
+            verdict = "the GitHub token has no write scopes" if ok else "the GitHub token CAN write"
         else:
             ok, notes = check_write(cfg, a.mcp_config, a.model)
             verdict = "the write failed, as it must" if ok else "the write was NOT stopped"
