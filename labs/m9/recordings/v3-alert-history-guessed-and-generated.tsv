@@ -1,0 +1,11 @@
+run	alert	severity	burn	job	first	last	samples
+fire	HighErrorRate	page	-	inventory-api	first +73s	last +98s	samples 6
+fire	HighErrorRate	page	-	orders-api	first +88s	last +98s	samples 3
+fire	PlaceOrderBudgetBurn1d	ticket	day	orders-api	first +54s	last +99s	samples 10
+fire	PlaceOrderBudgetBurn3d	ticket	days	orders-api	first +29s	last +99s	samples 15
+fire	PlaceOrderFastBurn	page	fast	orders-api	first +74s	last +94s	samples 5
+fire	StockReadBudgetBurn1d	ticket	day	inventory-api	first +28s	last +98s	samples 15
+blip	StockReadBudgetBurn3d	ticket	days	inventory-api	first +13s	last +143s	samples 27
+fire	StockReadBudgetBurn3d	ticket	days	inventory-api	first +-57s	last +98s	samples 32
+fire	StockReadFastBurn	page	fast	inventory-api	first +33s	last +98s	samples 14
+fire	StockReadSlowBurn	page	slow	inventory-api	first +53s	last +98s	samples 10

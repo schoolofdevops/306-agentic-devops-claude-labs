@@ -1,0 +1,9 @@
+  traffic for 60 s, then every inventory call fails for 10 s ...
+  blip over; watching alerts for 90 s ...
+PASS  a 10-second blip does not page
+        - traffic during the test: 522 requests, 23 failed during the blip
+        - no fast-burn page in any of the 23 rule evaluations Prometheus recorded in the 115 s from the start of the blip to the end of the watch
+        - no slow-burn page either; its 1800 s window was full (about 1725 s of samples)
+        - place-order counted about 6 errors (orders-api: about 6 5xx in Prometheus, 3 failed requests from the checker)
+        - stock-read counted about 99 errors (inventory-api: about 99 5xx in Prometheus, 20 failed requests from the checker)
+m9 blip: PASS

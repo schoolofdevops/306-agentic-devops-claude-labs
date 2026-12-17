@@ -1,0 +1,9 @@
+  traffic for 60 s, then 70% of inventory calls fail ...
+PASS  a real fault (70% of inventory calls fail) pages within 300 s
+        - traffic during the test: 403 requests, 137 failed
+        - StockReadFastBurn fired 35 s after the fault; Alertmanager has it
+        - PlaceOrderFastBurn fired 75 s after the fault; Alertmanager has it
+        - place-order counted about 51 errors (orders-api: about 51 5xx in Prometheus, 28 failed requests from the checker)
+        - stock-read counted about 497 errors (inventory-api: about 609 5xx in Prometheus, 109 failed requests from the checker)
+        - fault removed; the alert resolves once the short window is clean again
+m9 fire: PASS
