@@ -17,6 +17,11 @@ REQUESTS = Counter("http_requests_total", "HTTP responses sent", ["method", "rou
 LATENCY = Histogram("http_request_duration_seconds", "Time from request to response", ["method", "route"])
 
 
+# Create the failure series at 0 so the first error is an increase Prometheus can see (rate() needs two samples).
+for _status in ("200", "201", "500", "503"):
+    REQUESTS.labels("POST", "/api/v1/orders", _status)
+
+
 def _route(request: Request) -> str:
     route = request.scope.get("route")
     return getattr(route, "path", None) or "unmatched"

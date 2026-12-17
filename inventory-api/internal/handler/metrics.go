@@ -22,6 +22,17 @@ var (
 	}, []string{"method", "route"})
 )
 
+// initSeries creates the failure series at 0 before any error happens. Prometheus' rate()/increase() need two
+// samples of a series: one that first appears with value 1 yields no increase, so the first errors would be invisible.
+func initSeries() {
+	for _, c := range []struct{ method, route, status string }{
+		{"GET", "/api/v1/products/{id}", "200"},
+		{"GET", "/api/v1/products/{id}", "500"},
+	} {
+		requestsTotal.WithLabelValues(c.method, c.route, c.status)
+	}
+}
+
 type statusWriter struct {
 	http.ResponseWriter
 	status int

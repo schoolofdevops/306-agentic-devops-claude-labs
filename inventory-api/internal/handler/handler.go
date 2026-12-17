@@ -17,6 +17,7 @@ type reserveRequest struct {
 
 func New(s *store.Store, fe *faults.Engine) chi.Router {
 	r := chi.NewRouter()
+	initSeries()
 
 	// metrics first, so injected faults and panics are counted too
 	r.Use(metricsMiddleware(r))

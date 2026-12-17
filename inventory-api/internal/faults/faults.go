@@ -58,7 +58,8 @@ func (e *Engine) GetStats() Stats {
 	return e.stats
 }
 
-var skipPrefixes = []string{"/healthz", "/readyz", "/admin/"}
+// /metrics is exempt: a fault must not blind the monitoring that is meant to see it.
+var skipPrefixes = []string{"/healthz", "/readyz", "/admin/", "/metrics"}
 
 func (e *Engine) Middleware() func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
