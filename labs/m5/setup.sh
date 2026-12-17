@@ -18,7 +18,7 @@ NAME=m5-db
 MIN_FREE_MB=80
 
 ref() {  # prefer the remote branch, so your own commits never become the start state
-  if git -C "$HERE" rev-parse -q --verify "origin/$1" >/dev/null; then echo "origin/$1"
+  if git -C "$HERE" cat-file -e "origin/$1:labs/m5/controls" 2>/dev/null; then echo "origin/$1"
   elif git -C "$HERE" rev-parse -q --verify "$1" >/dev/null; then echo "$1"
   else echo "missing branch $1: run git fetch origin" >&2; exit 1; fi
 }
