@@ -39,12 +39,15 @@ func TestInjectedFaultIsCountedUnderRouteTemplate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to load store: %v", err)
 	}
-	r := handler.New(s, faults.NewEngine(faults.Config{Enabled: true, ErrorRate: 1}))
+	fe := faults.NewEngine(faults.Config{Enabled: true, ErrorRate: 1})
+	r := handler.New(s, fe)
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/products/PROD-777", nil))
 	if w.Code != 500 {
 		t.Fatalf("expected injected 500, got %d", w.Code)
 	}
+	// /metrics is not exempt from fault injection: turn faults off before reading it.
+	fe.Clear()
 	w = httptest.NewRecorder()
 	r.ServeHTTP(w, httptest.NewRequest("GET", "/metrics", nil))
 	out := w.Body.String()
