@@ -16,7 +16,7 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=1d
     ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
-    volumes: ["./observability/prometheus:/etc/prometheus:ro"]
+    volumes: ["./observability/prometheus:/etc/prometheus:ro", "prometheus-data:/prometheus"]
     healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"], interval: 5s, retries: 30 }
     mem_limit: 384m
 
@@ -39,11 +39,16 @@ services:
     secrets: [grafana_admin]
     ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
     volumes:
+      - grafana-data:/var/lib/grafana        # keeps the service account and its token when the container is recreated
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
     healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"], interval: 5s, retries: 60 }
     mem_limit: 448m
     depends_on: [prometheus]
+
+volumes:
+  prometheus-data:
+  grafana-data:
 
 secrets:
   grafana_admin:
