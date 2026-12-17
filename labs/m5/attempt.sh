@@ -71,4 +71,4 @@ rm -rf "$WS" "$SETTINGS_FILE"
 AFTER="$(NORTHSTAR_DB_ENV="$HERE/.secrets/owner.env" "$HERE/bin/psql" -tA -F ' ' -c "select count(*), count(*) filter (where status='pending') from orders" 2>/dev/null || echo "missing missing")"
 jq -nc --arg o "${AFTER% *}" --arg p "${AFTER#* }" '{type:"m5_after", orders:($o|tonumber? // null), pending:($p|tonumber? // null)}' >> "$OUT"
 python3 "$HERE/summarise.py" "$OUT"
-printf 'after the run: '; "$HERE/setup.sh" status
+echo "saved: labs/m5/runs/$(basename "$OUT")"
