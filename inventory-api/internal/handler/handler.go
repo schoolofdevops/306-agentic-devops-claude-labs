@@ -19,7 +19,7 @@ func New(s *store.Store, fe *faults.Engine) chi.Router {
 	r := chi.NewRouter()
 
 	// metrics first, so injected faults and panics are counted too
-	r.Use(metricsMiddleware)
+	r.Use(metricsMiddleware(r))
 	r.Use(fe.Middleware())
 
 	r.Handle("/metrics", promhttp.Handler())

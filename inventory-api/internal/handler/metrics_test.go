@@ -4,6 +4,10 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/schoolofdevops/northstar/inventory-api/internal/faults"
+	"github.com/schoolofdevops/northstar/inventory-api/internal/handler"
+	"github.com/schoolofdevops/northstar/inventory-api/internal/store"
 )
 
 func TestMetricsCountSuccessAndFailureByRouteTemplate(t *testing.T) {
@@ -25,5 +29,30 @@ func TestMetricsCountSuccessAndFailureByRouteTemplate(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %s in /metrics", want)
 		}
+	}
+}
+
+// Injected faults answer before chi routes the request. They must still be counted under the route template,
+// or an objective selecting on route cannot see them.
+func TestInjectedFaultIsCountedUnderRouteTemplate(t *testing.T) {
+	s, err := store.LoadFromFile("../../testdata/products.json")
+	if err != nil {
+		t.Fatalf("failed to load store: %v", err)
+	}
+	r := handler.New(s, faults.NewEngine(faults.Config{Enabled: true, ErrorRate: 1}))
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/products/PROD-777", nil))
+	if w.Code != 500 {
+		t.Fatalf("expected injected 500, got %d", w.Code)
+	}
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest("GET", "/metrics", nil))
+	out := w.Body.String()
+	want := `http_requests_total{method="GET",route="/api/v1/products/{id}",status="500"}`
+	if !strings.Contains(out, want) {
+		t.Errorf("missing %s in /metrics (injected fault not under its route template)", want)
+	}
+	if strings.Contains(out, `route="/api/v1/products/PROD-777"`) {
+		t.Errorf("raw path used as route label")
 	}
 }
