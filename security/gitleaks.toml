@@ -1,0 +1,13 @@
+# Secret-scan rules: gitleaks' default rules, plus one for Northstar's own key format.
+# The default rules found `NAME = "..."` and missed `NAME: str = "..."` (spike 11); a rule for the
+# key's own shape finds it however the line is written. Changes here need a security review.
+title = "Northstar secret rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "northstar-service-key"
+description = "Northstar service key (nsk_live_ or nsk_test_ and 32 characters)"
+regex = '''nsk_(?:live|test)_[A-Za-z0-9]{32}'''
+keywords = ["nsk_"]
