@@ -21,3 +21,13 @@ objective = 0.99
 total = 'http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}"}'
 errors = 'http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}",status=~"5.."}'
 why = """Every order begins with this read, and it is what shows "in stock" to the customer. 404 (unknown product) is a correct answer and does not count; 5xx, including injected faults, does. Changed from 99.9% after the blip test: orders-api retries every failed read up to 3 times, so a 10-second inventory blip that failed 20 customer reads and 3 orders produced about 98 inventory errors, and at 99.9% (fast-burn threshold 1.44%) that paged. The retries are also why this objective may be looser than place-order: an order fails only when 4 reads in a row fail. 99% (threshold 14.4%) still pages on the 70% fault. Decided by the owner."""
+
+[[slo]]
+name = "place-order-fast"
+service = "orders-api"
+user_action = "a customer places an order and gets the answer within 5 seconds (POST /api/v1/orders)"
+code_path = "orders-api/src/routes.py:create_order"
+objective = 0.99
+total = 'http_request_duration_seconds_count{job="orders-api",method="POST",route="/api/v1/orders"}'
+good = 'http_request_duration_seconds_bucket{job="orders-api",method="POST",route="/api/v1/orders",le="5.0"}'
+why = """Customers who wait leave. Only a bucket boundary can be counted: orders-api exports 0.005 ... 1.0, 2.5, 5.0, 7.5, 10.0. 2.5 s was tried first and paged with no fault at all: on the reference laptop, busy with other work, orders took up to 1.7 s and the 5-minute share above 2.5 s reached 47%. 5 s leaves that noise out and still catches an inventory that answers seconds late (two calls per order). 99%: 1 order in 100 may be slower. Does not cover errors (place-order does) or anything after the response."""

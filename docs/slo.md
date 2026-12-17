@@ -38,3 +38,12 @@ failures: a sample too small to support or contradict either number.
   - **Stale or wrong stock.** A 200 that carries the wrong number is not detected.
   - **Reserving stock.** `POST /api/v1/products/{id}/reserve`, the other call an order makes, has no objective yet.
   - **Listing products.** `GET /api/v1/products` has no objective yet.
+
+## place-order-fast
+
+- **User action:** a customer places an order and gets the answer within 5 seconds (`POST /api/v1/orders`).
+- **Code path:** `orders-api/src/routes.py:create_order`.
+- **SLI:** orders answered within 5 s (the histogram bucket `le="5.0"`) out of all orders.
+- **Objective:** 99% over 30 days.
+- **Why:** customers who wait leave. 2.5 s was tried first and paged with no fault on a busy laptop (orders took up to 1.7 s); 5 s is the next exported bucket boundary and still catches an inventory that answers seconds late.
+- **Does not cover:** errors (`place-order` does), or the time before the request reaches orders-api.

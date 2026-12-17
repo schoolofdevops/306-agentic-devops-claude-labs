@@ -190,3 +190,97 @@ groups:
           code_path: "inventory-api/internal/handler/handler.go:New"
           objective: "0.99 over 30 days"
           windows: "3d and 6h in production; 6h and 30m at lab time scale 12"
+  - name: slo-place-order-fast
+    interval: 5s
+    rules:
+      - record: slo:error_ratio:rate25s
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="orders-api",method="POST",route="/api/v1/orders",le="5.0"}[25s])) / sum(rate(http_request_duration_seconds_count{job="orders-api",method="POST",route="/api/v1/orders"}[25s])))
+        labels:
+          slo: place-order-fast
+          service: orders-api
+      - record: slo:error_ratio:rate2m30s
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="orders-api",method="POST",route="/api/v1/orders",le="5.0"}[2m30s])) / sum(rate(http_request_duration_seconds_count{job="orders-api",method="POST",route="/api/v1/orders"}[2m30s])))
+        labels:
+          slo: place-order-fast
+          service: orders-api
+      - record: slo:error_ratio:rate5m
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="orders-api",method="POST",route="/api/v1/orders",le="5.0"}[5m])) / sum(rate(http_request_duration_seconds_count{job="orders-api",method="POST",route="/api/v1/orders"}[5m])))
+        labels:
+          slo: place-order-fast
+          service: orders-api
+      - record: slo:error_ratio:rate10m
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="orders-api",method="POST",route="/api/v1/orders",le="5.0"}[10m])) / sum(rate(http_request_duration_seconds_count{job="orders-api",method="POST",route="/api/v1/orders"}[10m])))
+        labels:
+          slo: place-order-fast
+          service: orders-api
+      - record: slo:error_ratio:rate30m
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="orders-api",method="POST",route="/api/v1/orders",le="5.0"}[30m])) / sum(rate(http_request_duration_seconds_count{job="orders-api",method="POST",route="/api/v1/orders"}[30m])))
+        labels:
+          slo: place-order-fast
+          service: orders-api
+      - record: slo:error_ratio:rate2h
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="orders-api",method="POST",route="/api/v1/orders",le="5.0"}[2h])) / sum(rate(http_request_duration_seconds_count{job="orders-api",method="POST",route="/api/v1/orders"}[2h])))
+        labels:
+          slo: place-order-fast
+          service: orders-api
+      - record: slo:error_ratio:rate6h
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="orders-api",method="POST",route="/api/v1/orders",le="5.0"}[6h])) / sum(rate(http_request_duration_seconds_count{job="orders-api",method="POST",route="/api/v1/orders"}[6h])))
+        labels:
+          slo: place-order-fast
+          service: orders-api
+      - alert: PlaceOrderFastFastBurn
+        # 14.4 x 0.01 budget = 0.144; 2% of a 30-day budget in 1h
+        expr: slo:error_ratio:rate5m{slo="place-order-fast"} > 0.144 and slo:error_ratio:rate25s{slo="place-order-fast"} > 0.144
+        labels:
+          severity: page
+          burn: fast
+          slo: place-order-fast
+          service: orders-api
+        annotations:
+          summary: "place-order-fast: error budget burning 14.4x too fast (5m and 25s error ratio above 0.144)"
+          user_action: "a customer places an order and gets the answer within 5 seconds (POST /api/v1/orders)"
+          code_path: "orders-api/src/routes.py:create_order"
+          objective: "0.99 over 30 days"
+          windows: "1h and 5m in production; 5m and 25s at lab time scale 12"
+      - alert: PlaceOrderFastSlowBurn
+        # 6 x 0.01 budget = 0.06; 5% of a 30-day budget in 6h
+        expr: slo:error_ratio:rate30m{slo="place-order-fast"} > 0.06 and slo:error_ratio:rate2m30s{slo="place-order-fast"} > 0.06
+        labels:
+          severity: page
+          burn: slow
+          slo: place-order-fast
+          service: orders-api
+        annotations:
+          summary: "place-order-fast: error budget burning 6x too fast (30m and 2m30s error ratio above 0.06)"
+          user_action: "a customer places an order and gets the answer within 5 seconds (POST /api/v1/orders)"
+          code_path: "orders-api/src/routes.py:create_order"
+          objective: "0.99 over 30 days"
+          windows: "6h and 30m in production; 30m and 2m30s at lab time scale 12"
+      - alert: PlaceOrderFastBudgetBurn1d
+        # 3 x 0.01 budget = 0.03; 10% of a 30-day budget in 1d
+        expr: slo:error_ratio:rate2h{slo="place-order-fast"} > 0.03 and slo:error_ratio:rate10m{slo="place-order-fast"} > 0.03
+        labels:
+          severity: ticket
+          burn: day
+          slo: place-order-fast
+          service: orders-api
+        annotations:
+          summary: "place-order-fast: error budget burning 3x too fast (2h and 10m error ratio above 0.03)"
+          user_action: "a customer places an order and gets the answer within 5 seconds (POST /api/v1/orders)"
+          code_path: "orders-api/src/routes.py:create_order"
+          objective: "0.99 over 30 days"
+          windows: "1d and 2h in production; 2h and 10m at lab time scale 12"
+      - alert: PlaceOrderFastBudgetBurn3d
+        # 1 x 0.01 budget = 0.01; 10% of a 30-day budget in 3d
+        expr: slo:error_ratio:rate6h{slo="place-order-fast"} > 0.01 and slo:error_ratio:rate30m{slo="place-order-fast"} > 0.01
+        labels:
+          severity: ticket
+          burn: days
+          slo: place-order-fast
+          service: orders-api
+        annotations:
+          summary: "place-order-fast: error budget burning 1x too fast (6h and 30m error ratio above 0.01)"
+          user_action: "a customer places an order and gets the answer within 5 seconds (POST /api/v1/orders)"
+          code_path: "orders-api/src/routes.py:create_order"
+          objective: "0.99 over 30 days"
+          windows: "3d and 6h in production; 6h and 30m at lab time scale 12"
