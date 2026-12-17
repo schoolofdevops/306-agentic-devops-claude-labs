@@ -1,0 +1,1 @@
+Continue with our observability-setup skill: step 3 now (the stack files: copy the templates, one scrape job per service). The sandbox setting that blocked observability/ is gone, and I ran go mod tidy and the Go tests (they pass) and committed go.mod and go.sum. Commit when done. Do not run Docker.

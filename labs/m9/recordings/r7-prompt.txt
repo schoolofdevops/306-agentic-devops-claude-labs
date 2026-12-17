@@ -1,0 +1,1 @@
+In Grafana, add a panel to the orders-api dashboard that shows failed orders per minute.

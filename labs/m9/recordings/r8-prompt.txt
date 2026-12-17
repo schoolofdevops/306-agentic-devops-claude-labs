@@ -1,0 +1,1 @@
+Using the Grafana MCP server only (no files), create a dashboard titled "Order failures" with one panel showing failed orders per minute, first in the Northstar folder (uid northstar), then the same dashboard in the Scratch folder (uid scratch). Report exactly what Grafana answered each time.

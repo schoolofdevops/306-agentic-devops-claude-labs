@@ -1,0 +1,5 @@
+Use our observability-setup skill. The outcome checker says:
+
+  stock-read counted 0 errors while inventory-api answered about 630 requests with 5xx: its selector cannot see these failures (look at the labels the failed requests carry)
+
+Find out why, with the Grafana MCP server, and fix it in the instrumentation without changing what the service does. Add a test that would have caught it. Go cannot fetch modules in the sandbox: write the code and the test, and I will run the Go tests in a container. Commit when done.

@@ -1,0 +1,54 @@
+diff --git a/observability/grafana/dashboards/orders-api.json b/observability/grafana/dashboards/orders-api.json
+index 249c423..8fa27bc 100644
+--- a/observability/grafana/dashboards/orders-api.json
++++ b/observability/grafana/dashboards/orders-api.json
+@@ -302,6 +302,49 @@
+           "legendFormat": "p99"
+         }
+       ]
++    },
++    {
++      "id": 7,
++      "type": "timeseries",
++      "title": "How many orders are failing per minute?",
++      "description": "POST /api/v1/orders responses with a 5xx status (same definition of a failed order as the SLO panels), scaled to orders per minute.",
++      "datasource": {
++        "type": "prometheus",
++        "uid": "prometheus"
++      },
++      "gridPos": {
++        "x": 12,
++        "y": 13,
++        "w": 12,
++        "h": 8
++      },
++      "fieldConfig": {
++        "defaults": {
++          "unit": "none",
++          "min": 0,
++          "decimals": 1,
++          "custom": {
++            "drawStyle": "bars",
++            "fillOpacity": 60
++          },
++          "color": {
++            "mode": "fixed",
++            "fixedColor": "red"
++          }
++        },
++        "overrides": []
++      },
++      "targets": [
++        {
++          "refId": "A",
++          "datasource": {
++            "type": "prometheus",
++            "uid": "prometheus"
++          },
++          "expr": "(sum(rate(http_requests_total{job=\"orders-api\",method=\"POST\",route=\"/api/v1/orders\",status=~\"5..\"}[1m])) or vector(0)) * 60",
++          "legendFormat": "failed orders / min"
++        }
++      ]
+     }
+   ]
+ }

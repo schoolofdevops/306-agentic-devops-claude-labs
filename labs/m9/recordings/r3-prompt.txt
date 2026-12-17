@@ -1,0 +1,2 @@
+Use our observability-setup skill: steps 4 to 7 now (objectives, alerts, a dashboard per service, docs/slo.md). The stack is running: Prometheus at http://127.0.0.1:19090, and the Grafana MCP server is connected (its token may write only in the Scratch folder). Steady test traffic is running.
+Show me the step 1 table first. Propose each objective with its reason; I review the diff before the stack loads the rules. Commit after each step.

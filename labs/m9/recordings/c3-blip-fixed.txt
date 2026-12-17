@@ -1,0 +1,7 @@
+  traffic for 60 s, then every inventory call fails for 10 s ...
+  blip over; watching alerts for 90 s ...
+PASS  a 10-second blip does not page
+        - traffic during the test: 506 requests, 23 failed during the blip
+        - no fast-burn page: the long window kept a short blip from paging
+        - place-order counted about 4 errors (orders-api answered about 4 with 5xx)
+m9 blip: PASS

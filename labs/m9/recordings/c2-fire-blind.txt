@@ -1,0 +1,8 @@
+  traffic for 60 s, then 70% of inventory calls fail ...
+NOT yet  a real fault (70% of inventory calls fail) pages within 300 s
+        - traffic during the test: 372 requests, 123 failed
+        - PlaceOrderFastBurn fired 65 s after the fault; Alertmanager has it
+        - place-order counted about 49 errors (orders-api answered about 49 with 5xx)
+        - stock-read counted 0 errors while inventory-api answered about 630 requests with 5xx: its selector cannot see these failures (look at the labels the failed requests carry)
+        - fault removed; the alert resolves once the short window is clean again
+m9 fire: NOT yet

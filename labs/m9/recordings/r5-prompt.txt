@@ -1,0 +1,9 @@
+Use our observability-setup skill. After a fresh restart of inventory-api, the outcome checker's blip test says:
+
+NOT yet  a 10-second blip does not page
+        - traffic during the test: 507 requests, 23 failed during the blip
+        - no fast-burn page: the long window kept a short blip from paging
+        - place-order counted about 6 errors (orders-api: about 6 5xx in Prometheus, 3 failed requests from the checker)
+        - stock-read: 20 of the checker's requests to inventory-api failed, and Prometheus counted no 5xx for inventory-api at all: the failures never reached a series it could rate (is /metrics answered during the fault? does the error series exist before the first error?)
+
+Find out why (the Grafana MCP server can query Prometheus) and fix it in the instrumentation of both services if both have the problem, without changing what the services do. Add a test for it. Go cannot fetch modules in the sandbox: I will run the Go tests in a container. Commit when done.

@@ -1,0 +1,5 @@
+Decisions:
+1. place-order: yes, 99.5%.
+2. browse-products: drop it for now.
+3. inventory-api: not reserve. Use the stock read, GET /api/v1/products/{id}: every order starts with it, and a customer sees "in stock" from it. 99.9%, for the reason you gave (it cannot be looser than what depends on it).
+The Grafana token was re-issued (Grafana had lost it when its container was recreated); use the MCP server for Prometheus, the sandbox cannot reach it. Go ahead with steps 4 to 7, each command on its own, and commit after each step.

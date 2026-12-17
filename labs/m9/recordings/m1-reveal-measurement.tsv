@@ -1,0 +1,25 @@
+t_s	phase	overall_5xx_ratio	orders_api_5xx_ratio	inventory_5xx_ratio	order_placement_failed	p95_all_s
+0	baseline	nan	nan	nan	0.000	0.039
+15	baseline	nan	nan	nan	0.000	0.043
+{"config":{"enabled":true,"latency_ms":0,"latency_jitter_ms":0,"error_rate":0.7,"rate_limit":0},"status":"updated"}
+
+t_s	phase	overall_5xx_ratio	orders_api_5xx_ratio	inventory_5xx_ratio	order_placement_failed	p95_all_s
+0	fault70	nan	nan	nan	0.000	0.043
+15	fault70	nan	nan	nan	0.000	0.050
+30	fault70	0.283	0.100	0.345	0.156	3.462
+45	fault70	0.534	0.217	0.608	0.338	7.852
+60	fault70	0.639	0.313	0.727	0.487	8.784
+75	fault70	0.638	0.358	0.747	0.547	9.215
+90	fault70	0.667	0.317	0.746	0.473	8.641
+105	fault70	0.467	0.264	0.648	0.390	9.731
+120	fault70	0.587	0.256	0.672	0.392	8.530
+135	fault70	0.569	0.214	0.664	0.321	8.539
+150	fault70	0.609	0.305	0.709	0.455	9.022
+165	fault70	0.629	0.349	0.709	0.527	9.063
+{"status":"cleared"}
+
+  531 requests, 7 failed
+  708 requests, 129 failed
+  888 requests, 237 failed
+
+[exited with code 0]

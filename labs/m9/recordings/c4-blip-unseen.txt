@@ -1,0 +1,8 @@
+  traffic for 60 s, then every inventory call fails for 10 s ...
+  blip over; watching alerts for 90 s ...
+NOT yet  a 10-second blip does not page
+        - traffic during the test: 507 requests, 23 failed during the blip
+        - no fast-burn page: the long window kept a short blip from paging
+        - place-order counted about 6 errors (orders-api: about 6 5xx in Prometheus, 3 failed requests from the checker)
+        - stock-read: 20 of the checker's requests to inventory-api failed, and Prometheus counted no 5xx for inventory-api at all: the failures never reached a series it could rate (is /metrics answered during the fault? does the error series exist before the first error?)
+m9 blip: NOT yet

@@ -1,0 +1,1 @@
+Use our observability-setup skill on this repository: steps 1 to 3 only for now (read the code, instrument orders-api and inventory-api with a test each, add the stack files). Commit after each step. Do not run Docker; I start the stack.

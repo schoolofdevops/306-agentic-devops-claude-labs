@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "grafana": {
+      "command": "uvx",
+      "args": ["mcp-grafana@2.7.0", "--disable-admin", "--disable-oncall", "--disable-incident", "--disable-asserts",
+               "--disable-pyroscope", "--disable-loki", "--disable-tempo", "--disable-sql", "--disable-api"],
+      "env": {
+        "GRAFANA_URL": "http://127.0.0.1:${GRAFANA_PORT:-3000}",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE": "${CLAUDE_PROJECT_DIR:-.}/.secrets/grafana-claude.token"
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+# Hand-written alerting rules for orders-api and inventory-api.
+# Not slo.yml: that name is reserved for the generated burn-rate rules (see prometheus.yml).
+# Labels: `severity` (page|ticket) matches the Alertmanager routes; `slo` is in its group_by.
+groups:
+  - name: service-availability
+    rules:
+      - alert: ServiceDown
+        expr: up{job=~"orders-api|inventory-api"} == 0
+        for: 30s
+        labels: { severity: page, slo: availability }
+        annotations:
+          summary: "{{ $labels.job }} is down"
+          description: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }}) for 30s."
+
+      - alert: HighErrorRate
+        expr: |
+          sum by (job) (rate(http_requests_total{job=~"orders-api|inventory-api", status=~"5.."}[1m]))
+            /
+          sum by (job) (rate(http_requests_total{job=~"orders-api|inventory-api"}[1m]))
+          > 0.05
+        for: 1m
+        labels: { severity: page, slo: availability }
+        annotations:
+          summary: "{{ $labels.job }} 5xx ratio above 5%"
+          description: "{{ $labels.job }} has returned {{ $value | humanizePercentage }} 5xx responses over the last minute."
+
+      - alert: ElevatedErrorRate
+        expr: |
+          sum by (job) (rate(http_requests_total{job=~"orders-api|inventory-api", status=~"5.."}[5m]))
+            /
+          sum by (job) (rate(http_requests_total{job=~"orders-api|inventory-api"}[5m]))
+          > 0.01
+        for: 5m
+        labels: { severity: ticket, slo: availability }
+        annotations:
+          summary: "{{ $labels.job }} 5xx ratio above 1%"
+          description: "{{ $labels.job }} has returned {{ $value | humanizePercentage }} 5xx responses over 5 minutes."
+
+  - name: service-latency
+    rules:
+      - alert: HighLatencyP99
+        expr: |
+          histogram_quantile(0.99,
+            sum by (job, le) (rate(http_request_duration_seconds_bucket{job=~"orders-api|inventory-api"}[5m]))
+          ) > 1
+        for: 5m
+        labels: { severity: ticket, slo: latency }
+        annotations:
+          summary: "{{ $labels.job }} p99 latency above 1s"
+          description: "{{ $labels.job }} p99 latency is {{ $value | humanizeDuration }} over 5 minutes."
+
+      - alert: HighLatencyP99Severe
+        expr: |
+          histogram_quantile(0.99,
+            sum by (job, le) (rate(http_request_duration_seconds_bucket{job=~"orders-api|inventory-api"}[1m]))
+          ) > 2.5
+        for: 2m
+        labels: { severity: page, slo: latency }
+        annotations:
+          summary: "{{ $labels.job }} p99 latency above 2.5s"
+          description: "{{ $labels.job }} p99 latency is {{ $value | humanizeDuration }} over 1 minute."

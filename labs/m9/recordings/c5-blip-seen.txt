@@ -1,0 +1,8 @@
+  traffic for 60 s, then every inventory call fails for 10 s ...
+  blip over; watching alerts for 90 s ...
+NOT yet  a 10-second blip does not page
+        - traffic during the test: 506 requests, 23 failed during the blip
+        - StockReadFastBurn fired 0 s after the blip started: a 10-second blip should not page anyone
+        - place-order counted about 6 errors (orders-api: about 6 5xx in Prometheus, 3 failed requests from the checker)
+        - stock-read counted about 98 errors (inventory-api: about 98 5xx in Prometheus, 20 failed requests from the checker)
+m9 blip: NOT yet
