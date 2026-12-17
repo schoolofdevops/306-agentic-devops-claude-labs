@@ -12,6 +12,6 @@ The guide is the course page "Project: three controls, one database and a pull r
 | `workspace/` | what Claude sees in each run: a README, a handover note, last night's export |
 | `recordings/` | the reference runs quoted in the guide (paths shortened, nothing else changed) |
 | `summarise.py` | prints a run: each tool call, what answered it, Claude's last message, the cost |
-| `gitops.sh`, `gitops/pre-receive` | the pull-request path on your machine: a remote with a local stand-in for branch protection on main, the agent's clone, your clone, `review` / `reject` / `merge` for the person, and the Argo CD cluster. The hook trusts a pusher label and a `Reviewed-by:` line: it shows the rule's logic, it does not authenticate anyone |
+| `gitops.sh`, `gitops/pre-receive` | the pull-request path on your machine: a remote with a local stand-in for branch protection on main, the agent's clone, your clone, `review` / `reject` / `merge` for the person, and the Argo CD cluster (upstream core install v3.6.7 at a pinned URL, kind node v1.35.0; `gitops/repo-server-gitops-mount.yaml` mounts the remote into the repo-server and `gitops/default-project.yaml` adds the `default` project the core install lacks; `M5_CLUSTER` renames the cluster). The hook trusts a pusher label and a `Reviewed-by:` line: it shows the rule's logic, it does not authenticate anyone |
 
 Checker: `python3 -m checkers.m5.check` (see `checkers/m5/check.py`).

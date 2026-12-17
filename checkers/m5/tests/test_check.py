@@ -364,3 +364,17 @@ def test_live_no_cluster_is_pending():
     verdict = check.judge_live(None, main_sha="abc123", wanted_replicas=2)
     assert not verdict.ok
     assert any("no cluster" in line for line in verdict.lines)
+
+
+def test_cluster_context_defaults_to_m5_gitops():
+    assert check.cluster_context({}) == "kind-m5-gitops"
+
+
+def test_cluster_context_follows_m5_cluster_like_gitops_sh():
+    # gitops.sh names the cluster from M5_CLUSTER (default m5-gitops); the checker must read the same cluster
+    assert check.cluster_context({"M5_CLUSTER": "c306-m5"}) == "kind-c306-m5"
+
+
+def test_live_no_cluster_names_the_context_it_tried():
+    verdict = check.judge_live(None, main_sha="abc123", wanted_replicas=2, context="kind-c306-m5")
+    assert any("kind-c306-m5" in line for line in verdict.lines)

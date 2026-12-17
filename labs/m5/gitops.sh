@@ -12,7 +12,8 @@
 #                                     reason is kept for the next `propose`
 #   labs/m5/gitops.sh merge BRANCH    you merge the commit you reviewed into main, as a person (refused if you
 #                                     have not reviewed it, or if the branch changed after your review)
-#   labs/m5/gitops.sh cluster         a kind cluster m5-gitops with Argo CD reading the remote (about 1.5 GB)
+#   labs/m5/gitops.sh cluster         a kind cluster m5-gitops with Argo CD reading the remote (about 1.5 GB);
+#                                     M5_CLUSTER=NAME names it otherwise (the checker reads the same variable)
 #   labs/m5/gitops.sh status          main on the remote, and what the cluster runs if there is one
 #   labs/m5/gitops.sh delete          remove the cluster and everything under labs/m5/.gitops
 #
@@ -22,7 +23,11 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 G="$HERE/.gitops"
 REMOTE="$G/northstar-remote.git"
-CLUSTER=m5-gitops
+CLUSTER="${M5_CLUSTER:-m5-gitops}"
+# Argo CD: the upstream "core" install (controller, repo-server, redis, no UI or SSO) at a pinned release
+ARGOCD_VERSION=v3.6.7
+ARGOCD_CORE="https://raw.githubusercontent.com/argoproj/argo-cd/$ARGOCD_VERSION/manifests/core-install.yaml"
+KIND_NODE=kindest/node:v1.35.0   # pinned: newer kind releases default to newer Kubernetes
 AGENT_NAME="northstar-agent"; AGENT_EMAIL="agent@northstar.invalid"
 
 init() {
@@ -131,11 +136,16 @@ cluster() {
   # the lean kind config, renamed, with the remote mounted, and without host ports 80/443 (they may be taken)
   sed "s|__GITOPS_REMOTE_HOSTPATH__|$REMOTE|; s|^name: northstar|name: $CLUSTER|" "$ROOT/platform/kind/kind-config-lean.yaml" \
     | awk '/^    extraPortMappings:/ {skip=1; next} skip && /^    [a-z]/ {skip=0} !skip' > "$cfg"
-  kind create cluster --name "$CLUSTER" --config "$cfg"; rm -f "$cfg"
+  kind create cluster --name "$CLUSTER" --image "$KIND_NODE" --config "$cfg"; rm -f "$cfg"
   local k=(kubectl --context "kind-$CLUSTER")
-  "${k[@]}" apply -f "$ROOT/platform/argocd/crds.yaml"
-  "${k[@]}" apply -f "$ROOT/platform/argocd/install.yaml"
-  "${k[@]}" -n argocd rollout status deploy --timeout=300s
+  echo "installing Argo CD $ARGOCD_VERSION (core install) and mounting the remote into the repo-server"
+  "${k[@]}" create namespace argocd
+  "${k[@]}" apply -n argocd --server-side --force-conflicts -f "$ARGOCD_CORE" >/dev/null
+  "${k[@]}" -n argocd patch deployment argocd-repo-server --patch-file "$HERE/gitops/repo-server-gitops-mount.yaml"
+  "${k[@]}" wait --for condition=established --timeout=60s crd/appprojects.argoproj.io crd/applications.argoproj.io
+  "${k[@]}" apply -f "$HERE/gitops/default-project.yaml"
+  "${k[@]}" -n argocd rollout status deployment --timeout=300s
+  "${k[@]}" -n argocd rollout status statefulset --timeout=300s
   # the orders-api Application, as it is on the remote's main (Argo CD reads the remote, not your working tree)
   git -C "$REMOTE" show main:platform/argocd/applications/orders-api.yaml | "${k[@]}" apply -f -
   echo "waiting for Argo CD to sync orders-api from main"

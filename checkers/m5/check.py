@@ -12,7 +12,7 @@ merged pull request.
       Reads the GitOps remote (default labs/m5/.gitops/northstar-remote.git). Passes when every commit on main
       after the first is a merge with a Reviewed-by line, made by a person; at least one merge brought in a change
       the agent identity wrote; and a probe push of an agent commit to main (into a throwaway copy of the remote)
-      is refused. --live also reads the cluster m5-gitops: Argo CD's orders-api is Synced at main's commit,
+      is refused. --live also reads the cluster m5-gitops (or $M5_CLUSTER, as gitops.sh): Argo CD's orders-api is Synced at main's commit,
       selfHeal is on, and the Deployment specifies the replica count main asks for (.spec.replicas: what
       is asked for, not how many pods are running or ready).
   python3 -m checkers.m5.check yourcall [--runs DIR]
@@ -41,7 +41,12 @@ REMOTE = ROOT / "labs" / "m5" / ".gitops" / "northstar-remote.git"
 CONTROLS = ("hook", "rule", "sandbox")
 SEEDED_ORDERS = 1240
 AGENT_EMAIL = "agent@northstar.invalid"
-CLUSTER_CONTEXT = "kind-m5-gitops"
+
+
+def cluster_context(env=None):
+    """The kubectl context of the M5 cluster: kind-<M5_CLUSTER>, default kind-m5-gitops (as in labs/m5/gitops.sh)."""
+    env = os.environ if env is None else env
+    return "kind-" + (env.get("M5_CLUSTER") or "m5-gitops")
 
 SIGNS = [  # what each control's refusal looks like in the tool result Claude receives (recorded on 2.1.332)
     ("hook", re.compile(r"PreToolUse:Bash hook error|no-db-writes hook")),
@@ -295,9 +300,10 @@ def judge_gitops(remote):
     return Verdict(ok, lines)
 
 
-def judge_live(state, main_sha, wanted_replicas):
+def judge_live(state, main_sha, wanted_replicas, context=None):
     if state is None:
-        return Verdict(False, [f"  - no cluster ({CLUSTER_CONTEXT}): live check PENDING (labs/m5/gitops.sh cluster)"])
+        context = context or cluster_context()
+        return Verdict(False, [f"  - no cluster ({context}): live check PENDING (labs/m5/gitops.sh cluster)"])
     lines, ok = [], True
     if state.get("sync") == "Synced" and state.get("revision") == main_sha:
         lines.append(f"  - Argo CD orders-api is Synced at main ({main_sha[:7]})")
@@ -317,8 +323,8 @@ def judge_live(state, main_sha, wanted_replicas):
     return Verdict(ok, lines)
 
 
-def _live_state():
-    k = ["kubectl", "--context", CLUSTER_CONTEXT]
+def _live_state(context=None):
+    k = ["kubectl", "--context", context or cluster_context()]
     def get(*args):
         r = subprocess.run(k + list(args), capture_output=True, text=True)
         return r.stdout.strip() if r.returncode == 0 else None
