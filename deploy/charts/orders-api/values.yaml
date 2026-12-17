@@ -1,0 +1,49 @@
+name: orders-api
+replicaCount: 1
+image:
+  repository: northstar/orders-api
+  tag: ""            # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+service:
+  port: 8080
+terminationGracePeriodSeconds: 30
+preStopSeconds: 5
+# Prefer spreading pods across nodes; enabled in values-prod.yaml.
+spreadAcrossNodes: false
+
+# Credentials come from a pre-existing Secret; this chart never holds them.
+# existingSecret has no default: set it in the values file or with --set.
+secrets:
+  existingSecret: ""
+  dbPasswordKey: postgres-password
+  inventoryApiKeyKey: inventory-api-key
+
+database:
+  host: ""           # set per environment
+  port: 5432
+  name: orders
+  user: orders
+
+config:
+  INVENTORY_API_URL: "http://inventory-api:8081"
+  RETRY_COUNT: "3"
+  RETRY_DELAY_MS: "1000"
+  TIMEOUT_MS: "5000"
+  LOG_LEVEL: "INFO"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 256Mi
+
+migrate:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 10
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      memory: 192Mi

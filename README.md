@@ -59,3 +59,7 @@ will not report ready until the schema is at the version it needs.
 
 `POST /admin/faults` with `{"enabled": true, "error_rate": 0.3}` makes inventory-api fail a share of requests;
 `DELETE /admin/faults` turns it off. It is there for testing how orders-api behaves when its dependency fails.
+
+## Known limits
+
+- **inventory-api with more than 1 replica**: stock is in-memory data loaded from `DATA_PATH`, so each pod has its own copy and a reservation on one pod is not seen by the other. Prod runs 2 replicas (see `deploy/charts/inventory-api/values-prod.yaml`); this is accepted for now. Removing the limit needs shared storage for stock.

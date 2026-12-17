@@ -9,6 +9,6 @@ FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=builder /inventory-api /inventory-api
 COPY testdata/products.json /data/products.json
 ENV PORT=8081 DATA_PATH=/data/products.json
-USER nonroot
+USER 65532:65532
 EXPOSE 8081
 ENTRYPOINT ["/inventory-api"]
