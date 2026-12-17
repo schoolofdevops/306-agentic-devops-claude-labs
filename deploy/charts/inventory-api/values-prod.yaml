@@ -1,0 +1,16 @@
+# KNOWN LIMIT: stock is in-memory data loaded from DATA_PATH, so each replica
+# has its own copy; a reservation on one pod is not seen by the other.
+# Accepted for now. Fixing it needs shared storage for stock.
+replicaCount: 2
+# Soft spread across nodes: a one-node cluster still schedules.
+spreadAcrossNodes: true
+image:
+  # Placeholder: replace with the real registry before install.
+  repository: REGISTRY_HOST/northstar/inventory-api
+  pullPolicy: IfNotPresent
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 128Mi

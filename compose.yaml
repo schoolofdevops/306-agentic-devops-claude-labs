@@ -1,0 +1,28 @@
+# The application for integration tests and the dynamic scan: the same file on a laptop and in the pipeline.
+#   laptop:   docker compose up -d --build --wait
+#   pipeline: docker compose up -d --no-build --wait   (after loading the images the build job made)
+# Host ports move with ORDERS_API_PORT and INVENTORY_API_PORT if 8080 or 8081 is taken.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: orders, POSTGRES_PASSWORD: orders, POSTGRES_DB: orders }
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "orders"], interval: 2s, retries: 30 }
+  inventory-api:
+    image: northstar/inventory-api:ci
+    build: inventory-api
+    ports: ["127.0.0.1:${INVENTORY_API_PORT:-8081}:8081"]
+  migrate:
+    image: northstar/orders-api:ci
+    build: orders-api
+    command: ["python", "-m", "src.migrate"]
+    environment: { DATABASE_URL: "postgresql+asyncpg://orders:orders@postgres:5432/orders" }
+    depends_on: { postgres: { condition: service_healthy } }
+  orders-api:
+    image: northstar/orders-api:ci
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://orders:orders@postgres:5432/orders"
+      INVENTORY_API_URL: "http://inventory-api:8081"
+    ports: ["127.0.0.1:${ORDERS_API_PORT:-8080}:8080"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      inventory-api: { condition: service_started }

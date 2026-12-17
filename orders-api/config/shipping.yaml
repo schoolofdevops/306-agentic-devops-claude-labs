@@ -1,0 +1,5 @@
+# Shipping rates by zone: a flat base plus a cost per kilogram.
+zones:
+  domestic: {base: 4.50, per_kg: 1.20}
+  regional: {base: 9.00, per_kg: 2.10}
+  international: {base: 19.00, per_kg: 4.75}
