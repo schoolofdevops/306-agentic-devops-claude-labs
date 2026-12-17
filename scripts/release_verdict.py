@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Release verdict for one pipeline run: the gate's rule decides; Claude explains, and may only add a no-go.
 
+Advisory and local: a person runs this after a run. It does not change the GitHub check; the `release gate` job in
+the workflow (one jq test) is what GitHub enforces. A Claude no-go on a run the rule passed shows here, and in the
+exit code (1), for the person to read.
+
     python3 scripts/release_verdict.py <run-id> [--repo OWNER/NAME] [--budget 0.50]
 
 1. Reads the run's jobs and the failed jobs' logs with `gh`.
@@ -9,7 +13,10 @@
    what was found, whether it blocks, and what a fix in the application code would be.
 4. Final verdict: the rule's "no-go" always stands. Claude's "no-go" on a run the rule passed also stands, and is
    marked for a person to read. Claude can never turn a "no-go" into a "go".
+5. If Claude gives no usable answer (an error, the budget cap, no structured output), the script says so and the
+   rule decides alone; it never counts a missing answer as Claude's "go".
 """
+import re
 import argparse
 import json
 import subprocess
@@ -58,24 +65,38 @@ def rule_verdict(jobs: list[dict]) -> tuple[str, list[str]]:
     return ("no-go" if failed else "go"), failed
 
 
-def combine(rule: str, claude: str) -> tuple[str, str]:
+def combine(rule: str, claude: str | None) -> tuple[str, str]:
     """Final verdict and who decided it. The rule's no-go always stands; Claude may only add a no-go."""
     if rule == "no-go":
         return "no-go", "rule"
+    if claude is None:
+        return "go", "rule alone: Claude gave no usable verdict"
     if claude == "no-go":
         return "no-go", "claude (a person reads the reasons)"
     return "go", "rule and claude"
 
 
-def tail_by_job(log: str, keep: int = 40) -> dict[str, str]:
-    """`gh run view --log-failed` lines are `job<TAB>step<TAB>line`; keep the last lines of each job."""
+# Lines that name a finding (a CVE table row, a rule id, a file:line, a ZAP alert): sent to Claude wherever they are
+# in the log, because the last lines of a job alone can miss them (two images scanned: the first one's table is
+# not in the tail).
+FINDING = re.compile(r"CVE-\d|GHSA-|FAIL-NEW|WARN-NEW|leaks found|Finding:|File:|RuleID:|❯|\.py:\d|\.go:\d")
+
+
+def tail_by_job(log: str, keep: int = 40, findings: int = 60) -> dict[str, str]:
+    """`gh run view --log-failed` lines are `job<TAB>step<TAB>line`; per job, the finding lines (up to `findings`)
+    that are not in the tail, then the last `keep` lines."""
     by_job: dict[str, list[str]] = {}
     for line in log.splitlines():
         parts = line.split("\t", 2)
         if len(parts) == 3:
             text = parts[2].split("Z ", 1)[-1]  # drop the timestamp
             by_job.setdefault(parts[0], []).append(f"[{parts[1]}] {text}")
-    return {job: "\n".join(lines[-keep:]) for job, lines in by_job.items()}
+    out = {}
+    for job, lines in by_job.items():
+        head, tail = lines[:-keep], lines[-keep:]
+        found = [l for l in head if FINDING.search(l)][:findings]
+        out[job] = "\n".join((found + ["..."] if found else []) + tail)
+    return out
 
 
 def main(argv=None) -> int:
@@ -109,16 +130,17 @@ def main(argv=None) -> int:
         claude, cost = {}, None
     if claude.get("verdict") not in ("go", "no-go"):
         print("Claude gave no usable verdict; the rule decides alone.", file=sys.stderr)
-        claude = {"verdict": "no-go" if rule == "no-go" else "go", "reasons": [], "summary": "(no verdict)"}
+        claude = {"verdict": None, "reasons": [], "summary": "(no usable verdict)"}
 
     final, by = combine(rule, claude["verdict"])
     print(f"run {a.run_id} on {run['headBranch']} ({run['headSha'][:7]})")
     print(f"rule: {rule}" + (f" ({len(failed)} stage(s) did not pass)" if failed else " (every stage passed)"))
-    print(f"claude: {claude['verdict']}  {claude.get('summary', '')}")
+    print(f"claude (advisory): {claude['verdict'] or 'none'}  {claude.get('summary', '')}")
     for r in claude.get("reasons", []):
         print(f"  - [{'blocks' if r['blocks'] else 'does not block'}] {r['stage']}: {r['finding']}")
         print(f"      fix: {r['fix']}")
     print(f"RELEASE: {final.upper()} (decided by {by})" + (f"; claude cost {cost:.2f} USD" if cost else ""))
+    print("advisory: the GitHub check is the release gate job's rule; this verdict does not change it")
     if a.save:
         Path(a.save).write_text(json.dumps({"rule": rule, "claude": claude, "final": final, "by": by,
                                             "run": a.run_id, "cost_usd": cost}, indent=2))

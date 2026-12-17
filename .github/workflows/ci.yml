@@ -115,7 +115,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: gitleaks, the files in this commit
-        run: docker run --rm -v "$PWD:/repo" $GITLEAKS_IMAGE dir --no-banner --redact
+        run: docker run --rm -v "$PWD:/repo" $GITLEAKS_IMAGE dir --no-banner --redact --verbose
              --config /repo/security/gitleaks.toml /repo
       - uses: actions/setup-python@v5
         if: always()
@@ -190,8 +190,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: zap-reports, path: zap/*.json, if-no-files-found: ignore }
 
-  # 9. Release gate: every stage must pass. The rule is here and in security/; Claude's verdict
-  #    (scripts/release_verdict.py) explains a result and can add a no-go, never turn a no-go into a go.
+  # 9. Release gate: every stage must pass. This job is the check GitHub enforces. Claude's verdict
+  #    (scripts/release_verdict.py) is advisory: a person runs it after a run to read why; it does not change this job.
   release-gate:
     name: release gate
     if: always()

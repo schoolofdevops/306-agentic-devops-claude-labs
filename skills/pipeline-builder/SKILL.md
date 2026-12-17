@@ -57,7 +57,8 @@ versions or other tools.
    the rules file with the person who owns it, and show it to them.
 9. **Release gate.** A job that `needs` every other job, runs `if: always()`, and fails unless every stage
    succeeded. Add `scripts/release_verdict.py` from `reference/stages.md`: a person runs it on a run to get
-   Claude's go or no-go with reasons. The rule decides; Claude explains and may only add a no-go.
+   Claude's go or no-go with reasons. The rule decides; Claude explains and may only add a no-go. The verdict is
+   advisory and local: it does not change the GitHub check, which is the release gate job.
 
 ## When you finish a stage, report
 

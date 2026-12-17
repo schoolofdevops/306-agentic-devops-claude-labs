@@ -180,7 +180,7 @@ services:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: gitleaks, the files in this commit
-        run: docker run --rm -v "$PWD:/repo" $GITLEAKS_IMAGE dir --no-banner --redact
+        run: docker run --rm -v "$PWD:/repo" $GITLEAKS_IMAGE dir --no-banner --redact --verbose
              --config /repo/security/gitleaks.toml /repo
       - uses: actions/setup-python@v5
         if: always()
@@ -264,11 +264,11 @@ services:
         with: { name: zap-reports, path: zap/*.json, if-no-files-found: ignore }
 ```
 
-## Stage 9: Release gate: every stage must pass. The rule is here and in security/; Claude's verdict
+## Stage 9: Release gate: every stage must pass. This job is the check GitHub enforces; Claude's verdict is advisory
 
 ```yaml
-  # 9. Release gate: every stage must pass. The rule is here and in security/; Claude's verdict
-  #    (scripts/release_verdict.py) explains a result and can add a no-go, never turn a no-go into a go.
+  # 9. Release gate: every stage must pass. This job is the check GitHub enforces. Claude's verdict
+  #    (scripts/release_verdict.py) is advisory: a person runs it after a run to read why; it does not change this job.
   release-gate:
     name: release gate
     if: always()
@@ -344,4 +344,6 @@ python3 scripts/release_verdict.py <run-id>
 ```
 
 It reads the run with `gh`, applies the rule (every stage passed), asks `claude -p` with a JSON schema for a
-verdict with reasons, and combines them: the rule's no-go always stands; Claude may only add a no-go.
+verdict with reasons, and combines them: the rule's no-go always stands; Claude may only add a no-go. It is advisory
+and local: it prints the verdict and exits 1 on a no-go, but it does not change the GitHub check (the release gate
+job is that). If Claude gives no usable answer, it says so and the rule decides alone.
