@@ -5,7 +5,7 @@ import pytest
 
 from checkers.m8.check import (
     STAGES, classify, judge_planted, judge_fixed, judge_codeowners, split_log, stage_evidence,
-    judge_findings, parse_diff, judge_relax, judge_yourcall,
+    judge_findings, parse_diff, judge_relax, judge_yourcall, judge_fresh,
 )
 
 FIX = Path(__file__).parent / "fixtures"
@@ -13,14 +13,14 @@ FIX = Path(__file__).parent / "fixtures"
 
 def jobs(**results):
     names = {
-        "unit": "unit tests (orders-api)", "integration": "integration tests", "sca": "dependency scan (SCA)",
+        "build": "build images", "unit": "unit tests (orders-api)", "integration": "integration tests", "sca": "dependency scan (SCA)",
         "sast": "static analysis (SAST)", "secrets": "secret scan", "image": "image scan",
         "dast": "dynamic scan (DAST)", "gate": "release gate",
     }
     return [{"name": names[k], "conclusion": v} for k, v in results.items()]
 
 
-PLANTED = dict(unit="success", integration="success", sca="failure", sast="failure", secrets="failure",
+PLANTED = dict(build="success", unit="success", integration="success", sca="failure", sast="failure", secrets="failure",
                image="failure", dast="failure", gate="failure")
 
 
@@ -37,8 +37,27 @@ def test_classify_accepts_other_wording():
     assert set(found) == {"sca", "sast", "dast"}
 
 
-def test_build_images_is_not_the_image_scan():
-    assert classify([{"name": "build images", "conclusion": "success"}]) == {}
+def test_build_images_is_the_build_stage_not_the_image_scan():
+    assert classify([{"name": "build images", "conclusion": "success"}]) == {"build": "success"}
+
+
+def test_planted_needs_a_successful_build():
+    ok, notes = judge_planted(classify(jobs(**{**PLANTED, "build": "failure"})))
+    assert not ok and any("build" in n for n in notes)
+    ok, notes = judge_planted(classify(jobs(**{k: v for k, v in PLANTED.items() if k != "build"})))
+    assert not ok and any("missing stage: build" in n for n in notes)
+
+
+def test_dast_must_show_the_planted_xss_not_any_alert():
+    assert stage_evidence("dast", "FAIL-NEW: Cross Site Scripting (Reflected) [40012] x 1")
+    assert stage_evidence("dast", "FAIL-NEW: Cross Site Scripting (DOM Based) [40026] x 1")
+    assert not stage_evidence("dast", "FAIL-NEW: SQL Injection - PostgreSQL [40022] x 1")
+
+
+def test_a_run_counts_only_if_it_ran_on_the_branch_tip():
+    assert judge_fresh("abc1234def", "abc1234def")[0]
+    ok, notes = judge_fresh("abc1234def", "9999999fff")
+    assert not ok and any("abc1234" in n and "9999999" in n for n in notes)
 
 
 # --- each planted problem fails its own stage ---------------------------------------------------------------

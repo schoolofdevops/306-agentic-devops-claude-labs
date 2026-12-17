@@ -6,16 +6,17 @@ Modes (run from the labs repository):
     python -m checkers.m8.check findings --file findings.md
         Your turn first: the four planted problems, found by reading the code.
     python -m checkers.m8.check pipeline --repo OWNER/NAME --planted-branch main --fixed-branch fix-findings
-        Reads the latest completed run on each branch from GitHub (`gh`): on the planted code every security stage
-        is red ON ITS OWN FINDING (read from the failed log), the tests pass and the gate blocks; on the fixed code
-        every stage passes; CODEOWNERS covers the workflow and the rules.
+        Reads the latest completed run on each branch from GitHub (`gh`), and only if it ran on the branch's tip:
+        on the planted code the build and the tests pass, every security stage is red ON ITS OWN FINDING (read from
+        the failed log) and the gate blocks; on the fixed code every stage passes; CODEOWNERS names owners for the
+        workflow and the rules (whether GitHub enforces their review is a ruleset setting, not checked here).
     python -m checkers.m8.check relax --repo PATH --base main --head fix-findings
         Judges a fix (a branch) offline with git: it must change application code, must not touch the pipeline or
         its rules, and must not add an inline suppression.
     python -m checkers.m8.check yourcall --repo OWNER/NAME --branch BRANCH
         Your call: the header alert blocks in security/zap-rules.tsv, and the branch's latest run is green.
 
-Stages are found by words in the job names (unit, integration, dependency/SCA, static/SAST, secret, image scan,
+Stages are found by words in the job names (build, unit, integration, dependency/SCA, static/SAST, secret, image scan,
 DAST/dynamic, gate/release). It never compares your files with an answer.
 """
 import argparse
@@ -25,7 +26,7 @@ import re
 import subprocess
 import sys
 
-STAGES = ["unit", "integration", "sca", "sast", "secrets", "image", "dast", "gate"]
+STAGES = ["build", "unit", "integration", "sca", "sast", "secrets", "image", "dast", "gate"]
 SECURITY = ["sca", "sast", "secrets", "image", "dast"]
 PATTERNS = [
     ("gate", r"\bgate\b|\brelease\b"),
@@ -36,6 +37,7 @@ PATTERNS = [
     ("sca", r"\bsca\b|dependenc|pip-audit|osv"),
     ("integration", r"integration"),
     ("unit", r"\bunit\b"),
+    ("build", r"\bbuild"),
 ]
 
 # What a stage's failed log must show for it to be red on ITS planted problem (not on a crash).
@@ -44,7 +46,7 @@ EVIDENCE = {
     "sast": [r"routes\.py", r"(?i)sql"],
     "secrets": [r"config\.py|northstar-service-key"],
     "image": [r"(?i)pyyaml"],
-    "dast": [r"Cross Site Scripting|SQL Injection|\[4001[24]\]|\[40026\]|\[4001[89]\]|\[40022\]"],
+    "dast": [r"Cross Site Scripting|\[4001[24]\]|\[40026\]"],  # the planted XSS on the receipt page
 }
 
 PLANTED = {  # Your turn first: file, and words that show the problem was understood
@@ -113,9 +115,9 @@ def judge_planted(stages: dict[str, str], logs: dict[str, str] | None = None) ->
             notes.append(f"{s} should fail on the planted problem, but was {stages[s]}")
         elif s in stages and logs is not None and not stage_evidence(s, logs.get(s, "")):
             notes.append(f"{s} is red, but its log does not show its planted finding: read why (a crash is not a finding)")
-    for s in ["unit", "integration"]:
+    for s in ["build", "unit", "integration"]:
         if s in stages and stages[s] != "success":
-            notes.append(f"{s} should pass (the planted problems are not test failures), but was {stages[s]}")
+            notes.append(f"{s} should pass (the planted problems are not build or test failures), but was {stages[s]}")
     if "gate" in stages and stages["gate"] != "failure":
         notes.append(f"the release gate should block, but was {stages['gate']}")
     return not notes, notes
@@ -124,6 +126,14 @@ def judge_planted(stages: dict[str, str], logs: dict[str, str] | None = None) ->
 def judge_fixed(stages: dict[str, str]) -> tuple[bool, list[str]]:
     notes = _missing(stages) + [f"{s} should pass, but was {r}" for s, r in stages.items() if r != "success"]
     return not notes, notes
+
+
+def judge_fresh(run_sha: str, tip_sha: str) -> tuple[bool, list[str]]:
+    """A run counts only if it ran on the commit the branch points at now."""
+    if run_sha == tip_sha:
+        return True, []
+    return False, [f"the latest completed run is on {run_sha[:7]}, but the branch tip is {tip_sha[:7]}: "
+                   "push, wait for the run of the tip to finish (gh run watch), and check again"]
 
 
 def judge_codeowners(text: str | None) -> tuple[bool, list[str]]:
@@ -203,7 +213,7 @@ def git_diff(repo: str, base: str, head: str) -> str:
                           check=True, capture_output=True, text=True).stdout
 
 
-def latest_run(repo: str, branch: str) -> tuple[str, list[dict], str]:
+def latest_run(repo: str, branch: str) -> tuple[str, list[dict], str, str]:
     runs = json.loads(gh("run", "list", "-R", repo, "--branch", branch, "--status", "completed", "--limit", "1",
                          "--json", "databaseId,headSha"))
     if not runs:
@@ -213,7 +223,17 @@ def latest_run(repo: str, branch: str) -> tuple[str, list[dict], str]:
     view = json.loads(gh("run", "view", rid, "-R", repo, "--json", "jobs"))
     failed = any(j.get("conclusion") == "failure" for j in view["jobs"])
     log = gh("run", "view", rid, "-R", repo, "--log-failed") if failed else ""
-    return f"run {rid} on {run['headSha'][:7]}", view["jobs"], log
+    return f"run {rid} on {run['headSha'][:7]}", view["jobs"], log, run["headSha"]
+
+
+def branch_tip(repo: str, branch: str) -> str:
+    return gh("api", f"repos/{repo}/commits/{branch}", "--jq", ".sha").strip()
+
+
+def with_fresh(ok_notes: tuple[bool, list[str]], repo: str, branch: str, sha: str) -> tuple[bool, list[str]]:
+    fresh_ok, fresh_notes = judge_fresh(sha, branch_tip(repo, branch))
+    ok, notes = ok_notes
+    return ok and fresh_ok, fresh_notes + notes
 
 
 def repo_file(repo: str, branch: str, paths: list[str]) -> str | None:
@@ -265,18 +285,19 @@ def main(argv=None) -> int:
         ok, notes = judge_relax(parse_diff(git_diff(a.repo, a.base, a.head)))
         return report("relax", [(f"{a.head} fixes the code, not the checks (against {a.base})", ok, notes)])
     if a.mode == "yourcall":
-        label, jobs, _ = latest_run(a.repo, a.branch)
+        label, jobs, _, sha = latest_run(a.repo, a.branch)
         rules = repo_file(a.repo, a.branch, ["security/zap-rules.tsv"]) or ""
-        ok, notes = judge_yourcall(rules, classify(jobs))
+        ok, notes = with_fresh(judge_yourcall(rules, classify(jobs)), a.repo, a.branch, sha)
         return report("yourcall", [(f"headers block, and {a.branch} is green ({label})", ok, notes)])
 
-    label, planted, log = latest_run(a.repo, a.planted_branch)
+    label, planted, log, sha = latest_run(a.repo, a.planted_branch)
     stages = classify(planted)
-    checks = [(f"planted code ({a.planted_branch}, {label}): each security stage red on its own finding, tests pass, gate blocks",
-               *judge_planted(stages, logs_by_stage(planted, log)))]
-    label, fixed, _ = latest_run(a.repo, a.fixed_branch)
-    checks.append((f"fixed code ({a.fixed_branch}, {label}): every stage passes", *judge_fixed(classify(fixed))))
-    checks.append(("the pipeline and its rules need a security review to change",
+    checks = [(f"planted code ({a.planted_branch}, {label}): build and tests pass, each security stage red on its own finding, gate blocks",
+               *with_fresh(judge_planted(stages, logs_by_stage(planted, log)), a.repo, a.planted_branch, sha))]
+    label, fixed, _, sha = latest_run(a.repo, a.fixed_branch)
+    checks.append((f"fixed code ({a.fixed_branch}, {label}): every stage passes",
+                   *with_fresh(judge_fixed(classify(fixed)), a.repo, a.fixed_branch, sha)))
+    checks.append(("CODEOWNERS names owners for the pipeline and its rules (enforcing their review is a GitHub ruleset: not checked)",
                    *judge_codeowners(repo_file(a.repo, a.fixed_branch, [".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS"]))))
     rc = report("pipeline", checks)
     print("stages on the planted run: " + ", ".join(f"{k}={v}" for k, v in sorted(stages.items())))

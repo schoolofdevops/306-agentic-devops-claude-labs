@@ -24,4 +24,5 @@ Finished, use as they are:
 
 - `reference/stages.md`: the pinned command for every stage, the rules folder, CODEOWNERS.
 - `scripts/stage_table.py`: one line per stage for a run, with the first finding line of each red stage.
-- `scripts/release_verdict.py`: the release gate's rule plus Claude's go or no-go with reasons (`claude -p`).
+- `scripts/release_verdict.py`: the release gate's rule plus Claude's advisory go or no-go with reasons (`claude -p`);
+  a person runs it, and it does not change the GitHub check.
