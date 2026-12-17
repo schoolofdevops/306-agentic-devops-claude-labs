@@ -1,0 +1,40 @@
+# Service level objectives
+
+The objectives live in `observability/slo.toml`. The alerts in `observability/prometheus/rules/slo.yml` are generated
+from it by `burn_rules.py` and are never edited by hand. To change an alert, change the objective and generate again.
+
+**Lab note.** `time_scale = 12`: every alert window is 12 times shorter than in production (the 1h fast-burn window is
+5m, the 6h window is 30m), so a lab can trigger them. Production uses `time_scale = 1`. The dashboards' budget panel
+uses the shortened period too (60h in place of 30 days).
+
+Both numbers below were **proposed by the agent from the code and decided by the owner**. They were not derived from
+measurements. In the 30 minutes before they were written, the lab saw about 23 orders and 73 stock reads, with no
+failures: a sample too small to support or contradict either number.
+
+## place-order
+
+- **User action:** a customer places an order (`POST /api/v1/orders`).
+- **Code path:** `orders-api/src/routes.py:create_order`. It reads stock from inventory-api, reserves it, then inserts the order into Postgres.
+- **SLI:** the share of `POST /api/v1/orders` responses that are not 5xx. 409 (insufficient stock) and 422 (bad input) count as good, because the service answered correctly.
+- **Objective:** 99.5% over 30 days, which allows 1 failed order in 200.
+- **Why:** orders are where revenue is made. The number is looser than `stock-read` (99.9%) because every order depends on it, so it cannot be more reliable than its dependency.
+- **What a failure looks like:** the customer's order is refused with a 503 ("inventory service unavailable"), or with a 500 if the database fails. When inventory-api is down, orders-api retries each call 3 times (1s, 2s, 4s) with a 5s timeout, so the customer waits up to about 20 seconds before the 503.
+- **Does not cover:**
+  - **Latency.** A slow order that eventually succeeds counts as good.
+  - **Wrong answers.** An order recorded with the wrong data, or any failure that returns 2xx.
+  - **Correct refusals.** 409 and 422 are not failures here, so a spike of "insufficient stock" does not page.
+  - **Other routes.** Browsing, order lookup, receipts and shipping quotes are not measured.
+
+## stock-read
+
+- **User action:** a customer sees whether a product is in stock, and every order starts with this read (`GET /api/v1/products/{id}`).
+- **Code path:** `inventory-api/internal/handler/handler.go:New` (the product handler registered for that route).
+- **SLI:** the share of `GET /api/v1/products/{id}` responses that are not 5xx. 404 (unknown product) counts as good.
+- **Objective:** 99.9% over 30 days, which allows 1 failed read in 1,000.
+- **Why:** inventory-api keeps stock in memory and calls nothing else, so it can be stricter than `place-order`, which depends on it.
+- **What a failure looks like:** the customer sees no stock information, and orders-api fails the order with a 503 after its retries. Faults injected through `/admin/faults` return 500 and count as failures.
+- **Does not cover:**
+  - **Latency.** A slow read counts as good.
+  - **Stale or wrong stock.** A 200 that carries the wrong number is not detected.
+  - **Reserving stock.** `POST /api/v1/products/{id}/reserve`, the other call an order makes, has no objective yet.
+  - **Listing products.** `GET /api/v1/products` has no objective yet.
