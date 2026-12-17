@@ -42,7 +42,7 @@ services:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
     healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"], interval: 5s, retries: 60 }
-    mem_limit: 320m
+    mem_limit: 448m
     depends_on: [prometheus]
 
 secrets:

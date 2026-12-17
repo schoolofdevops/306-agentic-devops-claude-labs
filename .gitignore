@@ -8,3 +8,4 @@ __pycache__/
 tfplan
 plan.json
 terraform.tfvars
+.secrets/
