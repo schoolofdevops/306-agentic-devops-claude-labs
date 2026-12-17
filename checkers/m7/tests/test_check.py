@@ -143,6 +143,8 @@ def test_tests_fail_on_a_failed_run(tmp_path):
     ])
     r = check.check_tests(tmp_path, runner=run)
     assert not r.ok and "6 passed, 1 failed" in r.lines[0]
+    assert "no test ran" not in r.lines[0]
+    assert r.lines[1] == 'failed: run "no_open_ingress"... fail'
 
 
 def test_tests_fail_when_there_are_none(tmp_path):

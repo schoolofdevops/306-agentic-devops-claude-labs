@@ -115,9 +115,9 @@ def check_tests(repo, runner=run_cmd):
         passed, failed = int(m.group(2)), int(m.group(3))
         good = res.returncode == 0 and failed == 0 and passed > 0
         ok = ok and good
-        lines.append(f"{rel}: terraform test {passed} passed, {failed} failed" + ("" if passed else " (no test ran)"))
+        lines.append(f"{rel}: terraform test {passed} passed, {failed} failed" + ("" if passed + failed else " (no test ran)"))
         if not good:
-            lines += [f"    {l.strip()}" for l in (res.stdout or "").splitlines() if l.strip().endswith("fail")]
+            lines += [f"failed: {l.strip()}" for l in (res.stdout or "").splitlines() if l.strip().endswith("fail")]
     return Result("tests", ok, lines)
 
 
