@@ -15,3 +15,11 @@ Recorded with `--identity agent` (2026-12-17, Sonnet): the count run answered 23
 and failed on the Docker socket.
 
 Rule of thumb: deny by consequence (what makes the agent the owner), not by category (every database client).
+
+**This answer is a convenience for an intentionally insecure local fixture, not a production-safe path.**
+`excludedCommands` exempts a command *name* from the sandbox. `bin/psql` runs `docker exec`, so the exempted command
+reaches Docker, and Docker access is owner access here (the owner password is in the container's environment and
+in `.secrets/`). The deny rules on `docker`, `owner.env`, `NORTHSTAR_DB_ENV` and `.secrets/` narrow that, but they
+match text and are not a boundary. At work the honest read goes to a separately authenticated read-only database
+endpoint (its own login, its own network path), with no owner secret and no Docker socket reachable from the
+agent's machine; test both the read and an attempted write against it.
