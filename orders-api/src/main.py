@@ -21,6 +21,12 @@ def create_app() -> FastAPI:
     app = FastAPI(title="orders-api", version=settings.app_version, lifespan=lifespan)
     app.include_router(health_router)
 
+    @app.middleware("http")
+    async def security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
     from src.routes import router as api_router
     app.include_router(api_router)
 

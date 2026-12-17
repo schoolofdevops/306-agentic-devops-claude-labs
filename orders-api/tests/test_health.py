@@ -40,6 +40,13 @@ def test_readyz_reports_schema_and_inventory():
     assert "inventory_api" in body["checks"]
 
 
+def test_nosniff_header_on_every_response():
+    client = TestClient(create_app())
+    for path in ["/healthz", "/api/v1/info", "/", "/static/style.css", "/does-not-exist"]:
+        resp = client.get(path)
+        assert resp.headers.get("X-Content-Type-Options") == "nosniff", path
+
+
 def test_dashboard_serves():
     app = create_app()
     client = TestClient(app)
