@@ -1,7 +1,7 @@
 {
   "name": "northstar-ops",
   "displayName": "Northstar ops skills pack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Northstar's skills pack: how the team does operations work, written down as skills an agent loads when the job matches.",
   "author": {
     "name": "School of DevOps"
@@ -12,10 +12,14 @@
     "northstar",
     "on-call",
     "runbooks",
-    "house-rules"
+    "house-rules",
+    "kubernetes",
+    "helm",
+    "containers"
   ],
   "skills": [
     "./house-rules",
-    "./on-call-triage"
+    "./on-call-triage",
+    "./containerise-and-chart"
   ]
 }
