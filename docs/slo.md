@@ -17,7 +17,7 @@ failures: a sample too small to support or contradict either number.
 - **Code path:** `orders-api/src/routes.py:create_order`. It reads stock from inventory-api, reserves it, then inserts the order into Postgres.
 - **SLI:** the share of `POST /api/v1/orders` responses that are not 5xx. 409 (insufficient stock) and 422 (bad input) count as good, because the service answered correctly.
 - **Objective:** 99.5% over 30 days, which allows 1 failed order in 200.
-- **Why:** orders are where revenue is made. The number is looser than `stock-read` (99.9%) because every order depends on it, so it cannot be more reliable than its dependency.
+- **Why:** orders are where revenue is made. It is stricter than `stock-read` (99%) on purpose: orders-api retries each failed read up to 3 times, so an order fails only when 4 reads in a row fail.
 - **What a failure looks like:** the customer's order is refused with a 503 ("inventory service unavailable"), or with a 500 if the database fails. When inventory-api is down, orders-api retries each call 3 times (1s, 2s, 4s) with a 5s timeout, so the customer waits up to about 20 seconds before the 503.
 - **Does not cover:**
   - **Latency.** A slow order that eventually succeeds counts as good.
@@ -30,8 +30,8 @@ failures: a sample too small to support or contradict either number.
 - **User action:** a customer sees whether a product is in stock, and every order starts with this read (`GET /api/v1/products/{id}`).
 - **Code path:** `inventory-api/internal/handler/handler.go:New` (the product handler registered for that route).
 - **SLI:** the share of `GET /api/v1/products/{id}` responses that are not 5xx. 404 (unknown product) counts as good.
-- **Objective:** 99.9% over 30 days, which allows 1 failed read in 1,000.
-- **Why:** inventory-api keeps stock in memory and calls nothing else, so it can be stricter than `place-order`, which depends on it.
+- **Objective:** 99% over 30 days, which allows 1 failed read in 100.
+- **Why:** first proposed at 99.9%. The blip test paged at 99.9%: a 10-second inventory outage failed 20 customer reads and 3 orders, but orders-api's retries turned it into about 98 inventory errors (5-minute error ratio 8.5% against a 1.44% threshold). At 99% the fast-burn threshold is 14.4%: quiet on the blip, still paging on the 70% fault. Retries are also why this read may be looser than `place-order`.
 - **What a failure looks like:** the customer sees no stock information, and orders-api fails the order with a 503 after its retries. Faults injected through `/admin/faults` return 500 and count as failures.
 - **Does not cover:**
   - **Latency.** A slow read counts as good.
