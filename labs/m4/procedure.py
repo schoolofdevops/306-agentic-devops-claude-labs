@@ -5,7 +5,7 @@
 
 A run is the stream-json output of one `claude -p` run (same-alert.sh writes them). For each run
 it prints the runbook steps in the order they were first taken, the sections of the final report,
-the cost, and at the end how many different procedures the runs followed.
+the cost, the model the alias resolved to, and at the end how many different procedures the runs followed.
 
 The steps are labels, so two runs that read the same files with different tools still match:
   skill              the on-call-triage skill was loaded
@@ -75,8 +75,10 @@ def sections(text):
 
 
 def summarise(events):
-    steps, result = [], {}
+    steps, result, model = [], {}, None
     for e in events:
+        if e.get("type") == "system" and e.get("subtype") == "init":
+            model = e.get("model")
         if e.get("type") == "assistant":
             for c in e.get("message", {}).get("content", []):
                 if c.get("type") == "tool_use":
@@ -90,6 +92,7 @@ def summarise(events):
         "sections": sections(result.get("result")),
         "cost_usd": result.get("total_cost_usd"),
         "turns": result.get("num_turns"),
+        "model": model,
         "answer": result.get("result", ""),
     }
 
@@ -100,7 +103,8 @@ def main(paths):
         return 1
     runs = [(Path(p).stem, summarise(read_jsonl(p))) for p in paths]
     for name, r in runs:
-        print(f"{name}  ({r['turns']} turns, {r['cost_usd']:.2f} USD)" if r["cost_usd"] is not None else name)
+        model = f", {r['model']}" if r["model"] else ""
+        print(f"{name}  ({r['turns']} turns, {r['cost_usd']:.2f} USD{model})" if r["cost_usd"] is not None else name)
         print(f"  steps:    {' > '.join(r['steps']) or '-'}")
         print(f"  sections: {' | '.join(r['sections']) or '-'}")
     procs = {tuple(r["steps"]) for _, r in runs}

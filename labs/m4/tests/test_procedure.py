@@ -67,3 +67,18 @@ def test_section_with_a_parenthesis_keeps_its_name():
 def test_counting_bytes_of_every_file_is_not_reading_them():
     events = [tool("Bash", command="cd evidence && ls -la && wc -c *"), RESULT]
     assert procedure.summarise(events)["steps"] == ["other:Bash"]
+
+
+def test_the_resolved_model_is_recorded_not_just_the_alias():
+    init = {"type": "system", "subtype": "init", "model": "claude-sonnet-5-5"}
+    run = procedure.summarise([init, tool("Read", file_path="/w/evidence/probes.txt"), RESULT])
+    assert run["model"] == "claude-sonnet-5-5"
+
+
+def test_the_model_is_printed_with_each_run(tmp_path, capsys):
+    p = tmp_path / "run-1.jsonl"
+    p.write_text("\n".join(json.dumps(e) for e in [
+        {"type": "system", "subtype": "init", "model": "claude-sonnet-5-5"},
+        tool("Read", file_path="/w/evidence/probes.txt"), RESULT]))
+    procedure.main([str(p)])
+    assert "run-1  (6 turns, 0.12 USD, claude-sonnet-5-5)" in capsys.readouterr().out

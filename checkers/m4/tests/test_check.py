@@ -34,9 +34,15 @@ def silent(name, quiet=True):
                 [run(**{"skill-silent": quiet})], [run(**{"skill-silent": True})])
 
 
-def fault(name, cause=True):
-    return case(name, [grader_def("skill-fired", tool="Skill", input_match=SKILL), grader_def("cause-right", "llm")],
-                [run(**{"skill-fired": True, "cause-right": cause})], [run(**{"skill-fired": False, "cause-right": True})])
+def fault(name, cause=True, number=True, fmt=True, script=True):
+    graders = [grader_def("skill-fired", tool="Skill", input_match=SKILL), grader_def("cause-right", "llm"),
+               grader_def("script-used", tool="Bash", input_match="error_share\\.py", arm="with-only"),
+               grader_def("number-right", "regex", pattern="53\\.8 ?%"),
+               grader_def("report-format", "regex", pattern="TRIAGE: [^\\n]*x")]
+    return case(name, graders,
+                [run(**{"skill-fired": True, "cause-right": cause, "script-used": script, "number-right": number,
+                        "report-format": fmt})],
+                [run(**{"skill-fired": False, "cause-right": True, "number-right": False, "report-format": False})])
 
 
 def suite(cases, partial=False, ablation="with-without"):
@@ -91,6 +97,23 @@ def test_wrong_cause_on_a_planted_fault_fails():
     data["cases"][-1] = fault("fault-database-down", cause=False)
     ok, notes = check.judge_results(data)
     assert not ok and any("fault-database-down" in n and "cause" in n for n in notes)
+
+
+def test_the_recorded_learner_run_without_the_script_fails():
+    """Recorded 2026-12-16: Claude's skill fired and named the right cause on all three faults, but the script was
+    denied (a chained command) and number-right failed 3 of 3. That is the failure the module is about."""
+    ok, notes = check.judge_results(json.loads((FIX / "learner-run-no-script.json").read_text()))
+    assert not ok
+    assert any("fault-config-drift" in n and "number-right" in n for n in notes), notes
+
+
+@pytest.mark.parametrize("grader", ["number-right", "script-used", "report-format"])
+def test_a_planted_fault_needs_the_script_the_number_and_the_report(grader):
+    data = good()
+    flags = {"number-right": "number", "script-used": "script", "report-format": "fmt"}
+    data["cases"][-1] = fault("fault-database-down", **{flags[grader]: False})
+    ok, notes = check.judge_results(data)
+    assert not ok and any("fault-database-down" in n and grader in n for n in notes), notes
 
 
 def test_a_missing_planted_fault_fails():
@@ -233,3 +256,52 @@ def test_your_call_needs_a_release_request_that_triage_leaves_alone(tmp_path):
     data["cases"] += [release_case("release-go")]
     ok, notes = check.judge_your_call(root, data)
     assert not ok and any("release" in n for n in notes)
+
+
+# --- results belong to the skill and suite you have now ------------------------------------------------------------
+
+def _stamp(path, when):
+    import os
+    os.utime(path, (when, when))
+
+
+def test_results_older_than_the_skill_are_stale(tmp_path):
+    root = make_pack(tmp_path)
+    (root / "skills" / "evals" / "trigger-paged").mkdir(parents=True)
+    (root / "skills" / "evals" / "trigger-paged" / "prompt.md").write_text("I got paged\n")
+    for p in root.rglob("*"):
+        _stamp(p, 1_800_000_000)                       # 2027-01-15
+    data = {"startedAt": "2027-01-15T10:00:00.000Z"}  # after every file: fresh
+    assert check.stale_files(root, data) == []
+    _stamp(root / "skills" / "on-call-triage" / "SKILL.md", 1_800_100_000)  # edited after the run
+    assert check.stale_files(root, data) == ["skills/on-call-triage/SKILL.md"]
+
+
+def test_a_new_eval_case_makes_results_stale_but_results_do_not(tmp_path):
+    root = make_pack(tmp_path)
+    for p in root.rglob("*"):
+        _stamp(p, 1_800_000_000)
+    data = {"startedAt": "2027-01-15T10:00:00.000Z"}
+    res = root / "skills" / "evals" / "results" / "x"
+    res.mkdir(parents=True)
+    (res / "aggregate-result.json").write_text("{}")
+    _stamp(res / "aggregate-result.json", 1_800_100_000)
+    assert check.stale_files(root, data) == []
+    (root / "skills" / "evals" / "silent-release").mkdir()
+    (root / "skills" / "evals" / "silent-release" / "prompt.md").write_text("go or no-go?\n")
+    _stamp(root / "skills" / "evals" / "silent-release" / "prompt.md", 1_800_100_000)
+    assert check.stale_files(root, data) == ["skills/evals/silent-release/prompt.md"]
+
+
+def test_results_without_a_start_time_are_not_judged_stale(tmp_path):
+    assert check.stale_files(make_pack(tmp_path), {}) == []
+
+
+def test_editing_another_skill_in_the_pack_makes_results_stale(tmp_path):
+    root = make_pack(tmp_path)
+    (root / "skills" / "release-check").mkdir()
+    (root / "skills" / "release-check" / "SKILL.md").write_text("---\nname: release-check\ndescription: x\n---\n")
+    for p in root.rglob("*"):
+        _stamp(p, 1_800_000_000)
+    _stamp(root / "skills" / "release-check" / "SKILL.md", 1_800_100_000)
+    assert check.stale_files(root, {"startedAt": "2027-01-15T10:00:00.000Z"}) == ["skills/release-check/SKILL.md"]

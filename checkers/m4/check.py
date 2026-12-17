@@ -5,8 +5,10 @@
                                          calls a script that exists (no arithmetic in its head)
   python3 -m checkers.m4.check results   the newest eval results under skills/evals/results/ show: the skill
                                          fires on at least 5 phrasings, stays silent on at least 3 unrelated
-                                         requests, and names the right cause on the 3 planted faults, in every
-                                         run, with a no-skill baseline in the same run
+                                         requests, and on each of the 3 planted faults names the right cause,
+                                         runs error_share.py, quotes its number and writes the report's first
+                                         line, in every run, with a no-skill baseline in the same run; and no
+                                         file of the skill or the suite changed after that run started
   python3 -m checkers.m4.check yourcall  "Your call": release-check is in the pack too, fires on a release
                                          request of its own, on-call-triage stays silent on one, and the
                                          original suite still passes
@@ -32,7 +34,15 @@ FAULTS = ["inventory-errors", "config-drift", "database-down"]
 MIN_TRIGGERS, MIN_SILENT = 5, 3
 TURN_CAP = "maximum number of turns"
 SKILL_NAME = "on-call-triage"
-EVAL_TOOLS = ["Bash(python3 *)", "Bash(bash *)", "Bash(ls *)", "Bash(cat *)", "Bash(head *)", "Bash(tail *)",
+# Every planted-fault case must pass all four in every run with the skill. cause-right alone is not the outcome:
+# on the learner path the skill fired and named the right cause while its script was denied and no number came out.
+FAULT_GRADERS = [("cause-right", "wrong cause"),
+                 ("script-used", "no Bash command ran error_share.py"),
+                 ("number-right", "the reply does not quote the script's error share (did the script run?)"),
+                 ("report-format", "the report's first line is not TRIAGE: ... <cause name>")]
+# The shell grants of the eval: the script and five read commands. Not a sandbox: cat, head, tail and grep can
+# read any file you can; python3 runs any script whose command line contains error_share.py. Lab content only.
+EVAL_TOOLS = ["Bash(python3 *error_share.py *)", "Bash(ls *)", "Bash(cat *)", "Bash(head *)", "Bash(tail *)",
               "Bash(grep *)"]
 
 
@@ -113,16 +123,50 @@ def judge_results(data):
             ok = False
             notes.append(f"fault-{f}: case missing (the three planted faults ship with the repository)")
             continue
-        good, n, err = _runs_pass(c, "cause-right")
-        right += good
-        if not good:
-            ok = False
-            notes.append(f"fault-{f}: {err or 'wrong cause'} (cause-right failed" + (f" in some of {n} runs)" if n > 1 else ")"))
-    notes.append(f"planted faults: right cause on {right} of {len(FAULTS)}")
+        all_good = True
+        for grader, why in FAULT_GRADERS:
+            good, n, err = _runs_pass(c, grader)
+            if not good:
+                all_good = False
+                notes.append(f"fault-{f}: {err or why} ({grader} failed" + (f" in some of {n} runs)" if n > 1 else ")"))
+                if err:
+                    break
+        right += all_good
+        ok &= all_good
+    notes.append(f"planted faults: right cause, script run, script's number and report format on {right} of {len(FAULTS)}")
     deltas = [c.get("aggregates", {}).get("delta") for c in cases if c.get("aggregates", {}).get("delta") is not None]
     if deltas:
         notes.append(f"mean difference with and without the skill: {sum(deltas) / len(deltas):+.2f} over {len(deltas)} cases")
     return ok, notes
+
+
+def stale_files(root, data):
+    """Files of the skill, the suite or the manifest changed after the eval run started. Results judge the skill
+    they ran on; after an edit, a reset or a skip-forward they belong to a different skill."""
+    from datetime import datetime
+    started = data.get("startedAt")
+    if not started:
+        return []
+    t0 = datetime.fromisoformat(started.replace("Z", "+00:00")).timestamp()
+    root = Path(root)
+    base = root / "skills"  # every skill in the pack, the suite and the manifest
+    changed = []
+    if base.is_dir():
+        for f in sorted(base.rglob("*")):
+            rel = f.relative_to(root).as_posix()
+            if not f.is_file() or rel.startswith("skills/evals/results/") or "__pycache__" in rel:
+                continue
+            if f.stat().st_mtime > t0 + 1:
+                changed.append(rel)
+    return changed
+
+
+def _stale_note(root, data):
+    changed = stale_files(root, data)
+    if not changed:
+        return None
+    return (f"these results are older than your skill or suite ({len(changed)} file(s) changed after the run, "
+            f"first {changed[0]}): run the full suite again (python3 -m checkers.m4.check run)")
 
 
 def latest_results(results_dir):
@@ -255,7 +299,12 @@ def main(argv=None):
             if path is None:
                 ok, notes = False, ["no results under skills/evals/results/: run the suite first"]
             else:
-                ok, notes = judge_your_call(Path.cwd(), json.loads(path.read_text()))
+                data = json.loads(path.read_text())
+                ok, notes = judge_your_call(Path.cwd(), data)
+                stale = _stale_note(Path.cwd(), data)
+                if stale:
+                    ok = False
+                    notes.append(stale)
             verdict = "both skills own their requests" if ok else "NOT yet"
         elif name == "pack":
             ok, notes = judge_pack(Path.cwd())
@@ -265,8 +314,13 @@ def main(argv=None):
             if path is None:
                 ok, notes = False, ["no results under skills/evals/results/: run the suite (python3 -m checkers.m4.check run)"]
             else:
-                ok, notes = judge_results(json.loads(path.read_text()))
+                data = json.loads(path.read_text())
+                ok, notes = judge_results(data)
                 notes.insert(0, f"read {path}")
+                stale = _stale_note(Path.cwd(), data)
+                if stale:
+                    ok = False
+                    notes.append(stale)
             verdict = "the eval suite passes" if ok else "the eval suite does NOT pass"
         passed &= ok
         print(f"{name}: {verdict}")
