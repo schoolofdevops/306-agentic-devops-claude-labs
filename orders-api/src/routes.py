@@ -1,8 +1,9 @@
+import html
 import logging
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select, desc, text
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.database import get_db
 from src.inventory_client import InventoryClient
@@ -92,9 +93,12 @@ async def create_order(req: CreateOrderRequest, db: AsyncSession = Depends(get_d
 
 @router.get("/orders/search")
 async def search_orders(product: str = Query(..., min_length=1), db: AsyncSession = Depends(get_db)):
-    query = text(
-        "SELECT id, product_id, quantity, status FROM orders "
-        f"WHERE product_id = '{product}' ORDER BY id DESC LIMIT 50"
+    from src.models import Order
+    query = (
+        select(Order.id, Order.product_id, Order.quantity, Order.status)
+        .where(Order.product_id == product)
+        .order_by(desc(Order.id))
+        .limit(50)
     )
     result = await db.execute(query)
     return [dict(row) for row in result.mappings().all()]
@@ -112,15 +116,16 @@ async def order_receipt(
     if not order:
         raise HTTPException(status_code=404, detail="order not found")
     created = order.created_at.strftime("%Y-%m-%d %H:%M") if order.created_at else ""
+    esc = html.escape
     return f"""<!doctype html>
 <html><head><title>Receipt for order {order.id}</title></head>
 <body>
   <h1>Northstar Commerce: Order {order.id}</h1>
-  <p>Product: {order.product_id}</p>
+  <p>Product: {esc(str(order.product_id))}</p>
   <p>Quantity: {order.quantity}</p>
-  <p>Status: {order.status}</p>
+  <p>Status: {esc(str(order.status))}</p>
   <p>Placed: {created}</p>
-  <p class="note">{note}</p>
+  <p class="note">{esc(note)}</p>
 </body></html>"""
 
 
