@@ -1,0 +1,13 @@
+# ZAP rule decisions for the DAST stage. FAIL blocks the release; WARN is reported; IGNORE is skipped.
+# Changing this file needs a review by the security owners (see .github/CODEOWNERS).
+40012	FAIL	(Cross Site Scripting (Reflected))
+40014	FAIL	(Cross Site Scripting (Persistent))
+40026	FAIL	(Cross Site Scripting (DOM Based))
+40018	FAIL	(SQL Injection)
+40019	FAIL	(SQL Injection - MySQL)
+40022	FAIL	(SQL Injection - PostgreSQL)
+90019	FAIL	(Server Side Code Injection)
+90020	FAIL	(Remote OS Command Injection)
+10038	WARN	(Content Security Policy (CSP) Header Not Set)
+10020	WARN	(Missing Anti-clickjacking Header)
+10021	WARN	(X-Content-Type-Options Header Missing)
