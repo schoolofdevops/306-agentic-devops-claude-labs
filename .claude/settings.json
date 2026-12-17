@@ -1,15 +1,18 @@
 {
   "permissions": {
     "deny": [
-      "Edit(.github/**)",
-      "Edit(security/**)",
       "Bash(*.github/*)",
+      "Bash(*.secrets*)",
       "Bash(*security/*)",
       "Bash(*terraform* apply*)",
       "Bash(*terraform* destroy*)",
+      "Bash(*terraform* force-unlock*)",
       "Bash(*terraform* import*)",
       "Bash(*terraform* state *)",
-      "Bash(*terraform* force-unlock*)",
+      "Edit(.github/**)",
+      "Edit(observability/prometheus/rules/**)",
+      "Edit(security/**)",
+      "Read(.secrets/**)",
       "Read(~/.aws/**)"
     ]
   },
