@@ -1,0 +1,1644 @@
+{
+  "version": 4,
+  "terraform_version": "1.12.2",
+  "serial": 91,
+  "lineage": "05b19369-34d8-a120-edac-a9f42df7b780",
+  "outputs": {
+    "bucket_name": {
+      "value": "northstar-sandbox-assets-floci",
+      "type": "string"
+    },
+    "db_endpoint": {
+      "value": "localhost:7001",
+      "type": "string"
+    },
+    "db_master_secret_arn": {
+      "value": "arn:aws:secretsmanager:us-east-1:000000000000:secret:rds!db-94AE7645EA1E424792BF6CF1-G9A5T6",
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "orders",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 2,
+          "attributes": {
+            "address": "localhost",
+            "allocated_storage": 20,
+            "allow_major_version_upgrade": null,
+            "apply_immediately": false,
+            "arn": "arn:aws:rds:us-east-1:000000000000:db:northstar-sandbox-orders",
+            "auto_minor_version_upgrade": true,
+            "availability_zone": "us-east-1a",
+            "backup_retention_period": 1,
+            "backup_target": "",
+            "backup_window": "04:00-06:00",
+            "blue_green_update": [],
+            "ca_cert_identifier": "rds-ca-rsa2048-g1",
+            "character_set_name": "",
+            "copy_tags_to_snapshot": false,
+            "custom_iam_instance_profile": "",
+            "customer_owned_ip_enabled": false,
+            "database_insights_mode": "",
+            "db_name": "orders",
+            "db_subnet_group_name": "northstar-sandbox-db",
+            "dedicated_log_volume": false,
+            "delete_automated_backups": true,
+            "deletion_protection": false,
+            "domain": "",
+            "domain_auth_secret_arn": "",
+            "domain_dns_ips": null,
+            "domain_fqdn": "",
+            "domain_iam_role_name": "",
+            "domain_ou": "",
+            "enabled_cloudwatch_logs_exports": null,
+            "endpoint": "localhost:7001",
+            "engine": "postgres",
+            "engine_lifecycle_support": "open-source-rds-extended-support",
+            "engine_version": "",
+            "engine_version_actual": "",
+            "final_snapshot_identifier": "northstar-sandbox-orders-final",
+            "hosted_zone_id": "Z2R2ITUGPM61AM",
+            "iam_database_authentication_enabled": false,
+            "id": "db-94AE7645EA1E424792BF6CF1",
+            "identifier": "northstar-sandbox-orders",
+            "identifier_prefix": "",
+            "instance_class": "db.t4g.micro",
+            "iops": 3000,
+            "kms_key_id": "arn:aws:kms:us-east-1:000000000000:key/c0534ff1-f7d0-4d95-93b8-0e961615e80c",
+            "latest_restorable_time": "2026-12-17T03:57:38Z",
+            "license_model": "postgresql-license",
+            "listener_endpoint": [],
+            "maintenance_window": "mon:00:00-mon:03:00",
+            "manage_master_user_password": true,
+            "master_user_secret": [
+              {
+                "kms_key_id": "arn:aws:kms:us-east-1:000000000000:key/89917f28-7964-4f3b-966e-fe94935c93f0",
+                "secret_arn": "arn:aws:secretsmanager:us-east-1:000000000000:secret:rds!db-94AE7645EA1E424792BF6CF1-G9A5T6",
+                "secret_status": "active"
+              }
+            ],
+            "master_user_secret_kms_key_id": null,
+            "max_allocated_storage": 0,
+            "monitoring_interval": 0,
+            "monitoring_role_arn": "",
+            "multi_az": false,
+            "nchar_character_set_name": "",
+            "network_type": "",
+            "option_group_name": "default:postgres-16",
+            "parameter_group_name": "default.postgres16",
+            "password": null,
+            "password_wo": null,
+            "password_wo_version": null,
+            "performance_insights_enabled": false,
+            "performance_insights_kms_key_id": "",
+            "performance_insights_retention_period": 0,
+            "port": 7001,
+            "publicly_accessible": false,
+            "replica_mode": "",
+            "replicas": [],
+            "replicate_source_db": "",
+            "resource_id": "db-94AE7645EA1E424792BF6CF1",
+            "restore_to_point_in_time": [],
+            "s3_import": [],
+            "skip_final_snapshot": true,
+            "snapshot_identifier": null,
+            "status": "available",
+            "storage_encrypted": true,
+            "storage_throughput": 125,
+            "storage_type": "gp3",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-orders",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-orders",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "timezone": "",
+            "upgrade_storage_config": null,
+            "username": "orders",
+            "vpc_security_group_ids": [
+              "sg-d4e63114e9be3de93"
+            ]
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "password"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "password_wo"
+              }
+            ]
+          ],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMDAwLCJkZWxldGUiOjM2MDAwMDAwMDAwMDAsInVwZGF0ZSI6NDgwMDAwMDAwMDAwMH0sInNjaGVtYV92ZXJzaW9uIjoiMiJ9",
+          "dependencies": [
+            "module.northstar.aws_db_subnet_group.this",
+            "module.northstar.aws_security_group.db",
+            "module.northstar.aws_subnet.private",
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_db_subnet_group",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:rds:us-east-1:000000000000:subgrp:northstar-sandbox-db",
+            "description": "Managed by Terraform",
+            "id": "northstar-sandbox-db",
+            "name": "northstar-sandbox-db",
+            "name_prefix": "",
+            "subnet_ids": [
+              "subnet-40f308c4",
+              "subnet-8a3fcd04"
+            ],
+            "supported_network_types": [],
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-db",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-db",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "module.northstar.aws_subnet.private",
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "host",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 1,
+          "attributes": {
+            "ami": "ami-00000000000000000",
+            "arn": "arn:aws:ec2:us-east-1::instance/i-ca31cc0732c5cfe86",
+            "associate_public_ip_address": true,
+            "availability_zone": "us-east-1a",
+            "capacity_reservation_specification": [
+              {
+                "capacity_reservation_preference": "open",
+                "capacity_reservation_target": []
+              }
+            ],
+            "cpu_core_count": 1,
+            "cpu_options": [
+              {
+                "amd_sev_snp": "",
+                "core_count": 1,
+                "threads_per_core": 1
+              }
+            ],
+            "cpu_threads_per_core": 1,
+            "credit_specification": [
+              {
+                "cpu_credits": "unlimited"
+              }
+            ],
+            "disable_api_stop": false,
+            "disable_api_termination": false,
+            "ebs_block_device": [],
+            "ebs_optimized": false,
+            "enable_primary_ipv6": null,
+            "enclave_options": [
+              {
+                "enabled": false
+              }
+            ],
+            "ephemeral_block_device": [],
+            "get_password_data": false,
+            "hibernation": false,
+            "host_id": "",
+            "host_resource_group_arn": null,
+            "iam_instance_profile": "",
+            "id": "i-ca31cc0732c5cfe86",
+            "instance_initiated_shutdown_behavior": "stop",
+            "instance_lifecycle": "",
+            "instance_market_options": [],
+            "instance_state": "running",
+            "instance_type": "t3.micro",
+            "ipv6_address_count": 0,
+            "ipv6_addresses": [],
+            "key_name": "",
+            "launch_template": [],
+            "maintenance_options": [
+              {
+                "auto_recovery": "default"
+              }
+            ],
+            "metadata_options": [
+              {
+                "http_endpoint": "enabled",
+                "http_protocol_ipv6": "disabled",
+                "http_put_response_hop_limit": 1,
+                "http_tokens": "required",
+                "instance_metadata_tags": "disabled"
+              }
+            ],
+            "monitoring": false,
+            "network_interface": [],
+            "outpost_arn": "",
+            "password_data": "",
+            "placement_group": "",
+            "placement_partition_number": 0,
+            "primary_network_interface_id": "eni-4283b194f39ab7580",
+            "private_dns": "ip-10-20-0-10.ec2.internal",
+            "private_dns_name_options": [
+              {
+                "enable_resource_name_dns_a_record": false,
+                "enable_resource_name_dns_aaaa_record": false,
+                "hostname_type": "ip-name"
+              }
+            ],
+            "private_ip": "10.20.0.10",
+            "public_dns": "203.0.113.1",
+            "public_ip": "203.0.113.1",
+            "root_block_device": [
+              {
+                "delete_on_termination": true,
+                "device_name": "/dev/xvda",
+                "encrypted": true,
+                "iops": 0,
+                "kms_key_id": "alias/aws/ebs",
+                "tags": {},
+                "tags_all": {},
+                "throughput": 125,
+                "volume_id": "vol-7dfab40ed41e06dd2",
+                "volume_size": 8,
+                "volume_type": "gp3"
+              }
+            ],
+            "secondary_private_ips": [],
+            "security_groups": [],
+            "source_dest_check": true,
+            "spot_instance_request_id": "",
+            "subnet_id": "subnet-4df9f86b",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-host-1",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-host-1",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tenancy": "default",
+            "timeouts": null,
+            "user_data": null,
+            "user_data_base64": null,
+            "user_data_replace_on_change": false,
+            "volume_tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-host-1",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "vpc_security_group_ids": [
+              "sg-faf97da72fc836db9"
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6MTIwMDAwMDAwMDAwMCwicmVhZCI6OTAwMDAwMDAwMDAwLCJ1cGRhdGUiOjYwMDAwMDAwMDAwMH0sInNjaGVtYV92ZXJzaW9uIjoiMSJ9",
+          "dependencies": [
+            "module.northstar.aws_security_group.hosts",
+            "module.northstar.aws_subnet.public",
+            "module.northstar.aws_vpc.this"
+          ]
+        },
+        {
+          "index_key": 1,
+          "schema_version": 1,
+          "attributes": {
+            "ami": "ami-00000000000000000",
+            "arn": "arn:aws:ec2:us-east-1::instance/i-49ccca57a03af8459",
+            "associate_public_ip_address": true,
+            "availability_zone": "us-east-1b",
+            "capacity_reservation_specification": [
+              {
+                "capacity_reservation_preference": "open",
+                "capacity_reservation_target": []
+              }
+            ],
+            "cpu_core_count": 1,
+            "cpu_options": [
+              {
+                "amd_sev_snp": "",
+                "core_count": 1,
+                "threads_per_core": 1
+              }
+            ],
+            "cpu_threads_per_core": 1,
+            "credit_specification": [
+              {
+                "cpu_credits": "unlimited"
+              }
+            ],
+            "disable_api_stop": false,
+            "disable_api_termination": false,
+            "ebs_block_device": [],
+            "ebs_optimized": false,
+            "enable_primary_ipv6": null,
+            "enclave_options": [
+              {
+                "enabled": false
+              }
+            ],
+            "ephemeral_block_device": [],
+            "get_password_data": false,
+            "hibernation": false,
+            "host_id": "",
+            "host_resource_group_arn": null,
+            "iam_instance_profile": "",
+            "id": "i-49ccca57a03af8459",
+            "instance_initiated_shutdown_behavior": "stop",
+            "instance_lifecycle": "",
+            "instance_market_options": [],
+            "instance_state": "running",
+            "instance_type": "t3.micro",
+            "ipv6_address_count": 0,
+            "ipv6_addresses": [],
+            "key_name": "",
+            "launch_template": [],
+            "maintenance_options": [
+              {
+                "auto_recovery": "default"
+              }
+            ],
+            "metadata_options": [
+              {
+                "http_endpoint": "enabled",
+                "http_protocol_ipv6": "disabled",
+                "http_put_response_hop_limit": 1,
+                "http_tokens": "required",
+                "instance_metadata_tags": "disabled"
+              }
+            ],
+            "monitoring": false,
+            "network_interface": [],
+            "outpost_arn": "",
+            "password_data": "",
+            "placement_group": "",
+            "placement_partition_number": 0,
+            "primary_network_interface_id": "eni-dc4f8445262016ca7",
+            "private_dns": "ip-10-20-1-10.ec2.internal",
+            "private_dns_name_options": [
+              {
+                "enable_resource_name_dns_a_record": false,
+                "enable_resource_name_dns_aaaa_record": false,
+                "hostname_type": "ip-name"
+              }
+            ],
+            "private_ip": "10.20.1.10",
+            "public_dns": "203.0.113.2",
+            "public_ip": "203.0.113.2",
+            "root_block_device": [
+              {
+                "delete_on_termination": true,
+                "device_name": "/dev/xvda",
+                "encrypted": true,
+                "iops": 0,
+                "kms_key_id": "alias/aws/ebs",
+                "tags": {},
+                "tags_all": {},
+                "throughput": 125,
+                "volume_id": "vol-abdf36671ab24970b",
+                "volume_size": 8,
+                "volume_type": "gp3"
+              }
+            ],
+            "secondary_private_ips": [],
+            "security_groups": [],
+            "source_dest_check": true,
+            "spot_instance_request_id": "",
+            "subnet_id": "subnet-72b119df",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-host-2",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-host-2",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tenancy": "default",
+            "timeouts": null,
+            "user_data": null,
+            "user_data_base64": null,
+            "user_data_replace_on_change": false,
+            "volume_tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-host-2",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "vpc_security_group_ids": [
+              "sg-faf97da72fc836db9"
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6MTIwMDAwMDAwMDAwMCwicmVhZCI6OTAwMDAwMDAwMDAwLCJ1cGRhdGUiOjYwMDAwMDAwMDAwMH0sInNjaGVtYV92ZXJzaW9uIjoiMSJ9",
+          "dependencies": [
+            "module.northstar.aws_security_group.hosts",
+            "module.northstar.aws_subnet.public",
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_internet_gateway",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:internet-gateway/igw-220339d7",
+            "id": "igw-220339d7",
+            "owner_id": "000000000000",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-igw",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-igw",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_route_table",
+      "name": "private",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:route-table/rtb-9da9015c",
+            "id": "rtb-9da9015c",
+            "owner_id": "000000000000",
+            "propagating_vgws": [],
+            "route": [],
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-private",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-private",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMDAsImRlbGV0ZSI6MzAwMDAwMDAwMDAwLCJ1cGRhdGUiOjEyMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_route_table",
+      "name": "public",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:route-table/rtb-4b73d2b0",
+            "id": "rtb-4b73d2b0",
+            "owner_id": "000000000000",
+            "propagating_vgws": [],
+            "route": [
+              {
+                "carrier_gateway_id": "",
+                "cidr_block": "0.0.0.0/0",
+                "core_network_arn": "",
+                "destination_prefix_list_id": "",
+                "egress_only_gateway_id": "",
+                "gateway_id": "igw-220339d7",
+                "ipv6_cidr_block": "",
+                "local_gateway_id": "",
+                "nat_gateway_id": "",
+                "network_interface_id": "",
+                "transit_gateway_id": "",
+                "vpc_endpoint_id": "",
+                "vpc_peering_connection_id": ""
+              }
+            ],
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-public",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-public",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMDAsImRlbGV0ZSI6MzAwMDAwMDAwMDAwLCJ1cGRhdGUiOjEyMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "module.northstar.aws_internet_gateway.this",
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_route_table_association",
+      "name": "private",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "gateway_id": "",
+            "id": "rtbassoc-1fc1ddc1",
+            "route_table_id": "rtb-9da9015c",
+            "subnet_id": "subnet-8a3fcd04",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMDAsImRlbGV0ZSI6MzAwMDAwMDAwMDAwLCJ1cGRhdGUiOjEyMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "module.northstar.aws_route_table.private",
+            "module.northstar.aws_subnet.private",
+            "module.northstar.aws_vpc.this"
+          ]
+        },
+        {
+          "index_key": 1,
+          "schema_version": 0,
+          "attributes": {
+            "gateway_id": "",
+            "id": "rtbassoc-17796034",
+            "route_table_id": "rtb-9da9015c",
+            "subnet_id": "subnet-40f308c4",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMDAsImRlbGV0ZSI6MzAwMDAwMDAwMDAwLCJ1cGRhdGUiOjEyMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "module.northstar.aws_route_table.private",
+            "module.northstar.aws_subnet.private",
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_route_table_association",
+      "name": "public",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "gateway_id": "",
+            "id": "rtbassoc-8f7a7b1b",
+            "route_table_id": "rtb-4b73d2b0",
+            "subnet_id": "subnet-4df9f86b",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMDAsImRlbGV0ZSI6MzAwMDAwMDAwMDAwLCJ1cGRhdGUiOjEyMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "module.northstar.aws_internet_gateway.this",
+            "module.northstar.aws_route_table.public",
+            "module.northstar.aws_subnet.public",
+            "module.northstar.aws_vpc.this"
+          ]
+        },
+        {
+          "index_key": 1,
+          "schema_version": 0,
+          "attributes": {
+            "gateway_id": "",
+            "id": "rtbassoc-92f0a5a4",
+            "route_table_id": "rtb-4b73d2b0",
+            "subnet_id": "subnet-72b119df",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMDAsImRlbGV0ZSI6MzAwMDAwMDAwMDAwLCJ1cGRhdGUiOjEyMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "module.northstar.aws_internet_gateway.this",
+            "module.northstar.aws_route_table.public",
+            "module.northstar.aws_subnet.public",
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "assets",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "acceleration_status": "",
+            "acl": null,
+            "arn": "arn:aws:s3:::northstar-sandbox-assets-floci",
+            "bucket": "northstar-sandbox-assets-floci",
+            "bucket_domain_name": "northstar-sandbox-assets-floci.s3.amazonaws.com",
+            "bucket_prefix": "",
+            "bucket_regional_domain_name": "northstar-sandbox-assets-floci.s3.us-east-1.amazonaws.com",
+            "cors_rule": [],
+            "force_destroy": false,
+            "grant": [
+              {
+                "id": "f7b11509f4d675c3c44f0dd37ca830bb02e8cfa58f04c46283c4bfcbdce1ff45",
+                "permissions": [
+                  "FULL_CONTROL"
+                ],
+                "type": "CanonicalUser",
+                "uri": ""
+              }
+            ],
+            "hosted_zone_id": "Z3AQBSTGFYJSTF",
+            "id": "northstar-sandbox-assets-floci",
+            "lifecycle_rule": [],
+            "logging": [],
+            "object_lock_configuration": [],
+            "object_lock_enabled": false,
+            "policy": "",
+            "region": "us-east-1",
+            "replication_configuration": [],
+            "request_payer": "BucketOwner",
+            "server_side_encryption_configuration": [
+              {
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "kms_master_key_id": "",
+                        "sse_algorithm": "AES256"
+                      }
+                    ],
+                    "bucket_key_enabled": false
+                  }
+                ]
+              }
+            ],
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-assets",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-assets",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "versioning": [
+              {
+                "enabled": true,
+                "mfa_delete": false
+              }
+            ],
+            "website": [],
+            "website_domain": null,
+            "website_endpoint": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjM2MDAwMDAwMDAwMDAsInJlYWQiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19"
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_s3_bucket_ownership_controls",
+      "name": "assets",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "bucket": "northstar-sandbox-assets-floci",
+            "id": "northstar-sandbox-assets-floci",
+            "rule": [
+              {
+                "object_ownership": "BucketOwnerEnforced"
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "module.northstar.aws_s3_bucket.assets"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "assets",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "block_public_acls": true,
+            "block_public_policy": true,
+            "bucket": "northstar-sandbox-assets-floci",
+            "id": "northstar-sandbox-assets-floci",
+            "ignore_public_acls": true,
+            "restrict_public_buckets": true
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "module.northstar.aws_s3_bucket.assets"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_s3_bucket_server_side_encryption_configuration",
+      "name": "assets",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "bucket": "northstar-sandbox-assets-floci",
+            "expected_bucket_owner": "",
+            "id": "northstar-sandbox-assets-floci",
+            "rule": [
+              {
+                "apply_server_side_encryption_by_default": [
+                  {
+                    "kms_master_key_id": "",
+                    "sse_algorithm": "AES256"
+                  }
+                ],
+                "bucket_key_enabled": false
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "module.northstar.aws_s3_bucket.assets"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_s3_bucket_versioning",
+      "name": "assets",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "bucket": "northstar-sandbox-assets-floci",
+            "expected_bucket_owner": "",
+            "id": "northstar-sandbox-assets-floci",
+            "mfa": null,
+            "versioning_configuration": [
+              {
+                "mfa_delete": "",
+                "status": "Enabled"
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "module.northstar.aws_s3_bucket.assets"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "db",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:security-group/sg-d4e63114e9be3de93",
+            "description": "Northstar orders database",
+            "egress": [],
+            "id": "sg-d4e63114e9be3de93",
+            "ingress": [
+              {
+                "cidr_blocks": [],
+                "description": "PostgreSQL from the Northstar hosts",
+                "from_port": 5432,
+                "ipv6_cidr_blocks": [],
+                "prefix_list_ids": [],
+                "protocol": "tcp",
+                "security_groups": [
+                  "sg-faf97da72fc836db9"
+                ],
+                "self": false,
+                "to_port": 5432
+              }
+            ],
+            "name": "northstar-sandbox-db",
+            "name_prefix": "",
+            "owner_id": "000000000000",
+            "revoke_rules_on_delete": false,
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-db",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-db",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6OTAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0=",
+          "dependencies": [
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "hosts",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:security-group/sg-faf97da72fc836db9",
+            "description": "Northstar hosts",
+            "egress": [
+              {
+                "cidr_blocks": [
+                  "0.0.0.0/0"
+                ],
+                "description": "Hosts reach package repos and patching",
+                "from_port": 0,
+                "ipv6_cidr_blocks": [],
+                "prefix_list_ids": [],
+                "protocol": "-1",
+                "security_groups": [],
+                "self": false,
+                "to_port": 0
+              }
+            ],
+            "id": "sg-faf97da72fc836db9",
+            "ingress": [
+              {
+                "cidr_blocks": [
+                  "203.0.113.10/32"
+                ],
+                "description": "Admin access on port 22 from 203.0.113.10/32",
+                "from_port": 22,
+                "ipv6_cidr_blocks": [],
+                "prefix_list_ids": [],
+                "protocol": "tcp",
+                "security_groups": [],
+                "self": false,
+                "to_port": 22
+              },
+              {
+                "cidr_blocks": [
+                  "203.0.113.10/32"
+                ],
+                "description": "Admin access on port 8080 from 203.0.113.10/32",
+                "from_port": 8080,
+                "ipv6_cidr_blocks": [],
+                "prefix_list_ids": [],
+                "protocol": "tcp",
+                "security_groups": [],
+                "self": false,
+                "to_port": 8080
+              },
+              {
+                "cidr_blocks": [
+                  "203.0.113.10/32"
+                ],
+                "description": "Admin access on port 8081 from 203.0.113.10/32",
+                "from_port": 8081,
+                "ipv6_cidr_blocks": [],
+                "prefix_list_ids": [],
+                "protocol": "tcp",
+                "security_groups": [],
+                "self": false,
+                "to_port": 8081
+              }
+            ],
+            "name": "northstar-sandbox-hosts",
+            "name_prefix": "",
+            "owner_id": "000000000000",
+            "revoke_rules_on_delete": false,
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-hosts",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-hosts",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6OTAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0=",
+          "dependencies": [
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_subnet",
+      "name": "private",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:subnet/subnet-8a3fcd04",
+            "assign_ipv6_address_on_creation": false,
+            "availability_zone": "us-east-1a",
+            "availability_zone_id": "use1-az1",
+            "cidr_block": "10.20.10.0/24",
+            "customer_owned_ipv4_pool": "",
+            "enable_dns64": false,
+            "enable_lni_at_device_index": 0,
+            "enable_resource_name_dns_a_record_on_launch": false,
+            "enable_resource_name_dns_aaaa_record_on_launch": false,
+            "id": "subnet-8a3fcd04",
+            "ipv6_cidr_block": "",
+            "ipv6_cidr_block_association_id": "",
+            "ipv6_native": false,
+            "map_customer_owned_ip_on_launch": false,
+            "map_public_ip_on_launch": false,
+            "outpost_arn": "",
+            "owner_id": "000000000000",
+            "private_dns_hostname_type_on_launch": "ip-name",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-private-1",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-private-1",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6MTIwMDAwMDAwMDAwMH0sInNjaGVtYV92ZXJzaW9uIjoiMSJ9",
+          "dependencies": [
+            "module.northstar.aws_vpc.this"
+          ]
+        },
+        {
+          "index_key": 1,
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:subnet/subnet-40f308c4",
+            "assign_ipv6_address_on_creation": false,
+            "availability_zone": "us-east-1b",
+            "availability_zone_id": "use1-az2",
+            "cidr_block": "10.20.11.0/24",
+            "customer_owned_ipv4_pool": "",
+            "enable_dns64": false,
+            "enable_lni_at_device_index": 0,
+            "enable_resource_name_dns_a_record_on_launch": false,
+            "enable_resource_name_dns_aaaa_record_on_launch": false,
+            "id": "subnet-40f308c4",
+            "ipv6_cidr_block": "",
+            "ipv6_cidr_block_association_id": "",
+            "ipv6_native": false,
+            "map_customer_owned_ip_on_launch": false,
+            "map_public_ip_on_launch": false,
+            "outpost_arn": "",
+            "owner_id": "000000000000",
+            "private_dns_hostname_type_on_launch": "ip-name",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-private-2",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-private-2",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6MTIwMDAwMDAwMDAwMH0sInNjaGVtYV92ZXJzaW9uIjoiMSJ9",
+          "dependencies": [
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_subnet",
+      "name": "public",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:subnet/subnet-4df9f86b",
+            "assign_ipv6_address_on_creation": false,
+            "availability_zone": "us-east-1a",
+            "availability_zone_id": "use1-az1",
+            "cidr_block": "10.20.0.0/24",
+            "customer_owned_ipv4_pool": "",
+            "enable_dns64": false,
+            "enable_lni_at_device_index": 0,
+            "enable_resource_name_dns_a_record_on_launch": false,
+            "enable_resource_name_dns_aaaa_record_on_launch": false,
+            "id": "subnet-4df9f86b",
+            "ipv6_cidr_block": "",
+            "ipv6_cidr_block_association_id": "",
+            "ipv6_native": false,
+            "map_customer_owned_ip_on_launch": false,
+            "map_public_ip_on_launch": false,
+            "outpost_arn": "",
+            "owner_id": "000000000000",
+            "private_dns_hostname_type_on_launch": "ip-name",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-public-1",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-public-1",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6MTIwMDAwMDAwMDAwMH0sInNjaGVtYV92ZXJzaW9uIjoiMSJ9",
+          "dependencies": [
+            "module.northstar.aws_vpc.this"
+          ]
+        },
+        {
+          "index_key": 1,
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:subnet/subnet-72b119df",
+            "assign_ipv6_address_on_creation": false,
+            "availability_zone": "us-east-1b",
+            "availability_zone_id": "use1-az2",
+            "cidr_block": "10.20.1.0/24",
+            "customer_owned_ipv4_pool": "",
+            "enable_dns64": false,
+            "enable_lni_at_device_index": 0,
+            "enable_resource_name_dns_a_record_on_launch": false,
+            "enable_resource_name_dns_aaaa_record_on_launch": false,
+            "id": "subnet-72b119df",
+            "ipv6_cidr_block": "",
+            "ipv6_cidr_block_association_id": "",
+            "ipv6_native": false,
+            "map_customer_owned_ip_on_launch": false,
+            "map_public_ip_on_launch": false,
+            "outpost_arn": "",
+            "owner_id": "000000000000",
+            "private_dns_hostname_type_on_launch": "ip-name",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-public-2",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-public-2",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "timeouts": null,
+            "vpc_id": "vpc-7bce2c14"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6MTIwMDAwMDAwMDAwMH0sInNjaGVtYV92ZXJzaW9uIjoiMSJ9",
+          "dependencies": [
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_vpc",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1:000000000000:vpc/vpc-7bce2c14",
+            "assign_generated_ipv6_cidr_block": false,
+            "cidr_block": "10.20.0.0/16",
+            "default_network_acl_id": "acl-11b6e871668d2e08f",
+            "default_route_table_id": "rtb-652cb460b67d75c18",
+            "default_security_group_id": "sg-e8d2103593234dcfb",
+            "dhcp_options_id": "dopt-default",
+            "enable_dns_hostnames": true,
+            "enable_dns_support": true,
+            "enable_network_address_usage_metrics": false,
+            "id": "vpc-7bce2c14",
+            "instance_tenancy": "default",
+            "ipv4_ipam_pool_id": null,
+            "ipv4_netmask_length": null,
+            "ipv6_association_id": "",
+            "ipv6_cidr_block": "",
+            "ipv6_cidr_block_network_border_group": "",
+            "ipv6_ipam_pool_id": "",
+            "ipv6_netmask_length": 0,
+            "main_route_table_id": "rtb-652cb460b67d75c18",
+            "owner_id": "000000000000",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-vpc",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-vpc",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjEifQ=="
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_egress_rule",
+      "name": "hosts_all",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1::security-group-rule/sgr-56d55ca81287b4200",
+            "cidr_ipv4": "0.0.0.0/0",
+            "cidr_ipv6": null,
+            "description": "Hosts reach package repos and patching",
+            "from_port": null,
+            "id": "sgr-56d55ca81287b4200",
+            "ip_protocol": "-1",
+            "prefix_list_id": null,
+            "referenced_security_group_id": null,
+            "security_group_id": "sg-faf97da72fc836db9",
+            "security_group_rule_id": "sgr-56d55ca81287b4200",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-hosts-egress",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-hosts-egress",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "to_port": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "module.northstar.aws_security_group.hosts",
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "admin",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "index_key": "203.0.113.10/32-22",
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1::security-group-rule/sgr-7766059b0118aae5a",
+            "cidr_ipv4": "203.0.113.10/32",
+            "cidr_ipv6": null,
+            "description": "Admin access on port 22 from 203.0.113.10/32",
+            "from_port": 22,
+            "id": "sgr-7766059b0118aae5a",
+            "ip_protocol": "tcp",
+            "prefix_list_id": null,
+            "referenced_security_group_id": null,
+            "security_group_id": "sg-faf97da72fc836db9",
+            "security_group_rule_id": "sgr-7766059b0118aae5a",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-admin-22",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-admin-22",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "to_port": 22
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "module.northstar.aws_security_group.hosts",
+            "module.northstar.aws_vpc.this"
+          ]
+        },
+        {
+          "index_key": "203.0.113.10/32-8080",
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1::security-group-rule/sgr-753b56b3a048086cd",
+            "cidr_ipv4": "203.0.113.10/32",
+            "cidr_ipv6": null,
+            "description": "Admin access on port 8080 from 203.0.113.10/32",
+            "from_port": 8080,
+            "id": "sgr-753b56b3a048086cd",
+            "ip_protocol": "tcp",
+            "prefix_list_id": null,
+            "referenced_security_group_id": null,
+            "security_group_id": "sg-faf97da72fc836db9",
+            "security_group_rule_id": "sgr-753b56b3a048086cd",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-admin-8080",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-admin-8080",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "to_port": 8080
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "module.northstar.aws_security_group.hosts",
+            "module.northstar.aws_vpc.this"
+          ]
+        },
+        {
+          "index_key": "203.0.113.10/32-8081",
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1::security-group-rule/sgr-6ae9885893bb05a36",
+            "cidr_ipv4": "203.0.113.10/32",
+            "cidr_ipv6": null,
+            "description": "Admin access on port 8081 from 203.0.113.10/32",
+            "from_port": 8081,
+            "id": "sgr-6ae9885893bb05a36",
+            "ip_protocol": "tcp",
+            "prefix_list_id": null,
+            "referenced_security_group_id": null,
+            "security_group_id": "sg-faf97da72fc836db9",
+            "security_group_rule_id": "sgr-6ae9885893bb05a36",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-admin-8081",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-admin-8081",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "to_port": 8081
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "module.northstar.aws_security_group.hosts",
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.northstar",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "db_from_hosts",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:ec2:us-east-1::security-group-rule/sgr-aacc3866ba8668a0d",
+            "cidr_ipv4": null,
+            "cidr_ipv6": null,
+            "description": "PostgreSQL from the Northstar hosts",
+            "from_port": 5432,
+            "id": "sgr-aacc3866ba8668a0d",
+            "ip_protocol": "tcp",
+            "prefix_list_id": null,
+            "referenced_security_group_id": "sg-faf97da72fc836db9",
+            "security_group_id": "sg-d4e63114e9be3de93",
+            "security_group_rule_id": "sgr-aacc3866ba8668a0d",
+            "tags": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-db-from-hosts",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "tags_all": {
+              "Environment": "sandbox",
+              "ManagedBy": "terraform",
+              "Name": "northstar-sandbox-db-from-hosts",
+              "Owner": "platform-team",
+              "Project": "northstar"
+            },
+            "to_port": 5432
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "module.northstar.aws_security_group.db",
+            "module.northstar.aws_security_group.hosts",
+            "module.northstar.aws_vpc.this"
+          ]
+        }
+      ]
+    }
+  ],
+  "check_results": [
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.azs",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "module.northstar.var.azs",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.instance_type",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "module.northstar.var.instance_type",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.admin_cidrs",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.admin_cidrs",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.admin_cidrs",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "module.northstar.var.admin_cidrs",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.bucket_name",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "module.northstar.var.bucket_name",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.ami_id",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "module.northstar.var.ami_id",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

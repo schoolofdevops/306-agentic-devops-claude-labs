@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euxo pipefail
+dnf install -y docker
+systemctl enable --now docker
+
+# Logs: `sudo docker logs -f inventory-api`
+docker run -d --name inventory-api --restart unless-stopped \
+  -p 8081:8081 \
+  ${image}

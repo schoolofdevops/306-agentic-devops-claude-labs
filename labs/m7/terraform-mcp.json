@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "terraform": {
+      "type": "stdio",
+      "command": "${LABS}/.tools/bin/terraform-mcp-server",
+      "args": ["stdio", "--toolsets", "registry"]
+    }
+  }
+}

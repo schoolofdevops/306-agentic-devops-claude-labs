@@ -1,0 +1,52 @@
+{
+  "version": 4,
+  "terraform_version": "1.12.2",
+  "serial": 182,
+  "lineage": "05b19369-34d8-a120-edac-a9f42df7b780",
+  "outputs": {},
+  "resources": [],
+  "check_results": [
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.instance_type",
+      "status": "unknown",
+      "objects": null
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.admin_cidrs",
+      "status": "unknown",
+      "objects": null
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.admin_cidrs",
+      "status": "unknown",
+      "objects": null
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.host_count",
+      "status": "unknown",
+      "objects": null
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.bucket_name",
+      "status": "unknown",
+      "objects": null
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.azs",
+      "status": "unknown",
+      "objects": null
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "module.northstar.var.ami_id",
+      "status": "unknown",
+      "objects": null
+    }
+  ]
+}

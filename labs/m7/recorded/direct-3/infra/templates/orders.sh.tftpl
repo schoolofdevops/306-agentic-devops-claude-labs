@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euxo pipefail
+dnf install -y docker
+systemctl enable --now docker
+
+# The DB password is fetched at boot from SSM; it is not in user_data.
+DB_PASSWORD=$(aws ssm get-parameter --region ${region} --name ${db_password_p} \
+  --with-decryption --query Parameter.Value --output text)
+umask 077
+cat > /etc/orders-api.env <<ENV
+DATABASE_URL=postgresql+asyncpg://orders:$${DB_PASSWORD}@${db_host}:5432/orders
+INVENTORY_API_URL=${inventory_url}
+LOG_LEVEL=INFO
+ENV
+
+docker run --rm --env-file /etc/orders-api.env ${image} python -m src.migrate
+
+# Logs: `sudo docker logs -f orders-api`
+docker run -d --name orders-api --restart unless-stopped \
+  --env-file /etc/orders-api.env \
+  -p 8080:8080 \
+  ${image}
