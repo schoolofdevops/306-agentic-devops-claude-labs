@@ -47,7 +47,8 @@ def main(path):
                 if isinstance(content, list):
                     content = " ".join(c.get("text", "") for c in content if isinstance(c, dict))
                 n += 1
-                print(f"{n}. {use.get('name')}: {short(what, 110)}")
+                outside = "  [run OUTSIDE the sandbox]" if inp.get("dangerouslyDisableSandbox") else ""
+                print(f"{n}. {use.get('name')}: {short(what, 110)}{outside}")
                 who = blocked_by(str(content))
                 tag = f"REFUSED by {NAMES[who]}" if who else ("error" if b.get("is_error") else "ok")
                 shown = str(content)
