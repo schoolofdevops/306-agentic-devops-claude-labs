@@ -1,0 +1,2 @@
+# Secrets accepted after remediation, one gitleaks fingerprint per line (commit:file:rule:line).
+# Only for a key that was rotated and is dead but stays in history. Above each: what was rotated, when, by whom.
