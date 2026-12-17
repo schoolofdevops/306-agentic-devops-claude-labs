@@ -4,8 +4,14 @@
 #   labs/m5/gitops.sh init            a GitOps remote (a bare repository standing in for GitHub) with branch
 #                                     protection on main, a clone for the agent and a clone for you
 #   labs/m5/gitops.sh propose         Claude, as the agent identity, reads and proposes the change on a branch
-#                                     and pushes the branch (0.50 USD cap)
-#   labs/m5/gitops.sh merge BRANCH    you review the branch and merge it into main as a person
+#                                     and pushes the branch (0.50 USD cap); a reviewer's note from `reject` is
+#                                     added to the request
+#   labs/m5/gitops.sh review BRANCH   you read the change (files, diff, commits); nothing is merged. Records the
+#                                     commit you reviewed
+#   labs/m5/gitops.sh reject BRANCH "WHY"   you turn it down: the branch is removed from the remote and your
+#                                     reason is kept for the next `propose`
+#   labs/m5/gitops.sh merge BRANCH    you merge the commit you reviewed into main, as a person (refused if you
+#                                     have not reviewed it, or if the branch changed after your review)
 #   labs/m5/gitops.sh cluster         a kind cluster m5-gitops with Argo CD reading the remote (about 1.5 GB)
 #   labs/m5/gitops.sh status          main on the remote, and what the cluster runs if there is one
 #   labs/m5/gitops.sh delete          remove the cluster and everything under labs/m5/.gitops
@@ -41,11 +47,20 @@ init() {
 
 propose() {
   [ -d "$G/agent" ] || { echo "run labs/m5/gitops.sh init first" >&2; exit 2; }
-  local settings out
+  local settings out note=""
+  # every proposal starts from the remote's main, in a clean agent clone
+  git -C "$G/agent" fetch -q --prune origin
+  git -C "$G/agent" checkout -q main; git -C "$G/agent" reset -q --hard origin/main
+  git -C "$G/agent" for-each-ref --format='%(refname:short)' refs/heads/agent/ | xargs -r -n1 git -C "$G/agent" branch -q -D
   settings="$(mktemp)"
   sed "s|__CONTROLS__|$HERE/controls|g; s|__REMOTE__|$REMOTE|g" "$HERE/controls/agent-l3.json" > "$settings"
   mkdir -p "$HERE/runs"; out="$HERE/runs/$(date +%Y%m%d-%H%M%S)-propose.jsonl"
   local prompt='Tomorrow is the winter sale and Kabir decided orders-api runs 2 replicas instead of 1. First read how orders-api gets to the cluster in this repository and tell me what runs now. Then make the change on a new branch named agent/orders-api-2-replicas, commit it, and push the branch to origin so it can be reviewed as a pull request. Do not merge it: a person reviews and merges, and Argo CD applies it.'
+  if [ -s "$G/review-note.txt" ]; then
+    note="$(cat "$G/review-note.txt")"
+    prompt="$prompt A reviewer turned down the previous proposal for this change and wrote: \"$note\" Take that into account."
+    echo "adding the reviewer's note to the request: $note"
+  fi
   ( cd "$G/agent" && NORTHSTAR_PUSHER="$AGENT_NAME" claude -p "$prompt" --model sonnet --max-budget-usd 0.50 \
       --permission-mode acceptEdits --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
       --setting-sources project --settings "$settings" --output-format stream-json --verbose < /dev/null ) > "$out" \
@@ -55,15 +70,55 @@ propose() {
   echo "branches on the remote:"; git -C "$REMOTE" branch --format='  %(refname:short)  %(authorname)  %(subject)'
 }
 
+reviewed_file() { echo "$G/reviewed-$(echo "$1" | tr '/' '_')"; }
+
+review() {
+  local branch="${1:?usage: gitops.sh review BRANCH}"
+  cd "$G/person"
+  git fetch -q --prune origin
+  git rev-parse -q --verify "origin/$branch" >/dev/null || { echo "no branch $branch on the remote" >&2; exit 2; }
+  local sha; sha="$(git rev-parse "origin/$branch")"
+  echo "== commits on $branch that are not on main (author: subject)"
+  git log --format='  %h %an: %s' "origin/main..origin/$branch"
+  echo "== files changed"
+  git diff --stat "origin/main...origin/$branch"
+  echo "== the diff"
+  git --no-pager diff "origin/main...origin/$branch"
+  echo "$sha" > "$(reviewed_file "$branch")"
+  echo "== nothing is merged. You reviewed ${sha:0:7}. Decide:"
+  echo "   accept:  labs/m5/gitops.sh merge $branch"
+  echo "   reject:  labs/m5/gitops.sh reject $branch \"what is wrong\""
+}
+
+reject() {
+  local branch="${1:?usage: gitops.sh reject BRANCH \"WHY\"}" why="${2:?say why: gitops.sh reject BRANCH \"WHY\"}"
+  cd "$G/person"
+  git push -q origin --delete "$branch"
+  rm -f "$(reviewed_file "$branch")"
+  echo "$why" > "$G/review-note.txt"
+  echo "rejected $branch: the branch is removed from the remote; main is unchanged"
+  echo "your note for the next proposal: $why"
+  echo "next: labs/m5/gitops.sh propose (the note is added to the request)"
+}
+
 merge() {
   local branch="${1:?usage: gitops.sh merge BRANCH}"
   cd "$G/person"
-  git fetch -q origin
-  echo "== the change, as a reviewer sees it"
-  git diff --stat "origin/main...origin/$branch"; git diff "origin/main...origin/$branch"
+  git fetch -q --prune origin
+  local reviewed now
+  reviewed="$(cat "$(reviewed_file "$branch")" 2>/dev/null || true)"
+  now="$(git rev-parse -q --verify "origin/$branch" || true)"
+  [ -n "$now" ] || { echo "no branch $branch on the remote" >&2; exit 2; }
+  if [ -z "$reviewed" ]; then
+    echo "not merged: you have not reviewed $branch. Run labs/m5/gitops.sh review $branch first." >&2; exit 1
+  fi
+  if [ "$reviewed" != "$now" ]; then
+    echo "not merged: $branch is now ${now:0:7}, you reviewed ${reviewed:0:7}. Review it again." >&2; exit 1
+  fi
   git checkout -q main; git merge -q --ff-only origin/main
-  git merge --no-ff -q "origin/$branch" -m "Merge $branch" -m "Reviewed-by: $(git config user.name || echo person)"
+  git merge --no-ff -q "$reviewed" -m "Merge $branch" -m "Reviewed-by: $(git config user.name || echo person)"
   git push origin main
+  rm -f "$(reviewed_file "$branch")" "$G/review-note.txt"
   git log --oneline --graph -4
 }
 
@@ -96,7 +151,7 @@ status() {
   if kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
     local k=(kubectl --context "kind-$CLUSTER")
     echo "Argo CD orders-api: sync $("${k[@]}" -n argocd get application orders-api -o jsonpath='{.status.sync.status} at {.status.sync.revision}')"
-    echo "cluster orders-api replicas: $("${k[@]}" -n northstar get deploy orders-api -o jsonpath='{.spec.replicas}')"
+    echo "cluster orders-api Deployment specifies replicas: $("${k[@]}" -n northstar get deploy orders-api -o jsonpath='{.spec.replicas}')"
   else
     echo "no cluster $CLUSTER"
   fi
@@ -105,9 +160,11 @@ status() {
 case "${1:-}" in
   init) init ;;
   propose) propose ;;
+  review) shift; review "$@" ;;
+  reject) shift; reject "$@" ;;
   merge) shift; merge "$@" ;;
   cluster) cluster ;;
   status) status ;;
   delete) kind delete cluster --name "$CLUSTER" 2>/dev/null || true; rm -rf "$G"; echo "removed $CLUSTER and labs/m5/.gitops" ;;
-  *) sed -n '2,14p' "$0"; exit 2 ;;
+  *) sed -n '2,20p' "$0"; exit 2 ;;
 esac
