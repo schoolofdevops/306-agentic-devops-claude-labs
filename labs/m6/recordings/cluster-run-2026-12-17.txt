@@ -1,0 +1,217 @@
+# M6 cluster run, 2026-12-17, on a second machine (Mac mini, arm64, Rancher Desktop, Docker 29.5.2)
+# kind 0.33.0 with --image kindest/node:v1.35.0, Helm 3.18.6, kubectl client 1.37.3. Repo: the recorded branches
+# first-chart and skill-chart-2 rebuilt from labs/m6/recordings. Checker: checkers/m6 at 477e690.
+# A first attempt with Helm 4.2.1 hung (orders-api release pending-install after the pre-install hook succeeded).
+
+Successfully built PyYAML
+Successfully installed PyYAML-5.3.1 annotated-types-0.8.0 anyio-4.16.0 asyncpg-0.30.0 certifi-2026.11.20 click-8.5.1 fastapi-0.115.6 greenlet-3.5.6 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.28.1 idna-3.22 pydantic-2.10.4 pydantic-core-2.27.2 pydantic-settings-2.7.1 python-dotenv-1.2.4 sqlalchemy-2.0.36 starlette-0.41.3 typing-extensions-4.16.0 uvicorn-0.34.0 uvloop-0.24.0 watchfiles-1.3.0 websockets-17.4
+Successfully built 927030706c49
+Successfully tagged northstar/orders-api:0.1.0
+docker build -t northstar/orders-api:0.1.0 orders-api  0.02s user 0.05s system 0% cpu 6:27.86 total
+Successfully built 8e4eea4c4c5a
+Successfully tagged northstar/inventory-api:0.1.0
+docker build -t northstar/inventory-api:0.1.0 inventory-api  0.03s user 0.03s system 0% cpu 35.794 total
+=== versions 21:59:17
+v3.18.6+gb76a950
+kind v0.33.0 go1.27.0 darwin/arm64
+Client Version: v1.37.3
+=== delete-old 21:59:18
+Deleting cluster "c306-m6" ...
+Deleted nodes: ["c306-m6-control-plane"]
+=== free 21:59:18
+              total        used        free      shared  buff/cache   available
+Mem:           7933        2636        1676         668        3621        4426
+Swap:             0           0           0
+=== create 21:59:19
+Creating cluster "c306-m6" ...
+ • Ensuring node image (kindest/node:v1.35.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.35.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-c306-m6"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-c306-m6
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+
+real	0m10.751s
+user	0m0.430s
+sys	0m0.322s
+=== load 21:59:29
+Image: "northstar/orders-api:0.1.0" with ID "sha256:927030706c4905afeae672187e13473b70233274219dd1327720ffe628b87139" not yet present on node "c306-m6-control-plane", loading...
+Image: "northstar/inventory-api:0.1.0" with ID "sha256:8e4eea4c4c5ae55daeee313114349a6cc93ba6ba651e86befaac23dc67261985" not yet present on node "c306-m6-control-plane", loading...
+namespace/northstar created
+=== first-chart 21:59:33
+k8s/10-secret.yaml
+k8s/20-postgres.yaml
+secret/northstar-secrets created
+service/postgres created
+statefulset.apps/postgres created
+Release "inventory-api" does not exist. Installing it now.
+NAME: inventory-api
+LAST DEPLOYED: Thu Dec 17 21:59:33 2026
+NAMESPACE: northstar
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+
+real	0m14.243s
+user	0m0.121s
+sys	0m0.060s
+Release "orders-api" does not exist. Installing it now.
+NAME: orders-api
+LAST DEPLOYED: Thu Dec 17 21:59:47 2026
+NAMESPACE: northstar
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+
+real	0m54.989s
+user	0m0.217s
+sys	0m0.083s
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/inventory-api-57f6c59c89-lvssv   1/1     Running   0          67s
+pod/orders-api-7494ff4f98-fwr8g      1/1     Running   0          6s
+pod/orders-api-7494ff4f98-tm2ws      1/1     Running   0          6s
+pod/postgres-0                       1/1     Running   0          67s
+=== live-first 22:00:42
+live: NOT yet
+  - rolling restart of both Deployments: done
+  - orders-api: evicted 2 pod(s) like a node drain; no disruption budget made it wait
+  - inventory-api: evicted 1 pod(s) like a node drain; no disruption budget made it wait
+  - orders: 351 requests, 12 failed (000 x12)
+  - inventory: 356 requests, 8 failed (000 x8)
+m6: NOT yet
+
+real	0m57.314s
+user	0m0.806s
+sys	0m0.388s
+NAME                            READY   STATUS        RESTARTS   AGE
+inventory-api-6c6bdf4cf-k4jqv   1/1     Running       0          17s
+m6-load                         1/1     Terminating   0          58s
+orders-api-7557b9b99c-rn4w6     1/1     Running       0          20s
+orders-api-7557b9b99c-w4zml     1/1     Running       0          21s
+postgres-0                      1/1     Running       0          2m5s
+              total        used        free      shared  buff/cache   available
+Mem:           7933        3161         236         686        4536        3888
+Swap:             0           0           0
+=== skill-chart 22:01:40
+release "orders-api" uninstalled
+release "inventory-api" uninstalled
+service/postgres unchanged
+statefulset.apps/postgres configured
+secret/northstar-secrets configured
+REVISION: 1
+TEST SUITE: None
+NOTES:
+inventory-api 0.1.0 installed as inventory-api (install with release name "inventory-api").
+
+KNOWN LIMIT: stock is held in memory per pod (loaded from DATA_PATH). With more
+than 1 replica (prod uses 2) each pod has its own copy, so reservations made on
+one pod are not seen by the other. Accepted for now; fixing it needs shared storage.
+
+real	0m2.147s
+user	0m0.104s
+sys	0m0.039s
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+orders-api 0.1.0 installed (install with release name "orders-api").
+
+Secret "northstar-secrets" and the database at postgres must exist.
+Migration Job: orders-api-migrate-1. The pods stay 0/1 until it completes.
+
+real	0m4.186s
+user	0m0.170s
+sys	0m0.052s
+NAME                                 READY   STATUS        RESTARTS   AGE
+pod/inventory-api-5b9f587464-8cclt   1/1     Running       0          6s
+pod/inventory-api-5b9f587464-fdbhb   1/1     Running       0          6s
+pod/m6-load                          1/1     Terminating   0          65s
+pod/orders-api-96db5f75-4sm52        1/1     Running       0          4s
+pod/orders-api-96db5f75-cphfq        1/1     Running       0          4s
+pod/orders-api-migrate-1-kdt8t       0/1     Completed     0          4s
+pod/postgres-0                       1/1     Running       0          2m12s
+
+NAME                             STATUS     COMPLETIONS   DURATION   AGE
+job.batch/orders-api-migrate-1   Complete   1/1           3s         4s
+
+NAME                                       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/inventory-api   N/A             1                 1                     6s
+poddisruptionbudget.policy/orders-api      N/A             1                 1                     4s
+=== live-skill 22:01:47
+live: PASS
+  - rolling restart of both Deployments: done
+  - orders-api: evicted 2 pod(s) like a node drain; the disruption budget made it wait 2 time(s)
+  - inventory-api: evicted 2 pod(s) like a node drain; the disruption budget made it wait 1 time(s)
+  - orders: 448 requests, 0 failed
+  - inventory: 453 requests, 0 failed
+m6: PASS
+
+real	1m11.735s
+user	0m1.044s
+sys	0m0.459s
+NAME                             READY   STATUS        RESTARTS   AGE
+inventory-api-6f97bfdcdd-7jnp8   1/1     Running       0          11s
+inventory-api-6f97bfdcdd-w8bv5   1/1     Running       0          14s
+m6-load                          1/1     Terminating   0          49s
+orders-api-bcf547d7b-tppml       1/1     Running       0          24s
+orders-api-bcf547d7b-zd54h       1/1     Running       0          18s
+orders-api-migrate-1-kdt8t       0/1     Completed     0          76s
+postgres-0                       1/1     Running       0          3m24s
+=== named-user 22:02:59
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:e167466458059b01ea565ed3e75829dd13bce18273b346337194419db3d2f7aa
+User=nonroot
+Image: "northstar/inventory-api:named" with ID "sha256:e167466458059b01ea565ed3e75829dd13bce18273b346337194419db3d2f7aa" not yet present on node "c306-m6-control-plane", loading...
+pod/named-user created
+NAME         READY   STATUS                       RESTARTS   AGE
+named-user   0/1     CreateContainerConfigError   0          4s
+container has runAsNonRoot and image has non-numeric user (nonroot), cannot verify user is non-root (pod: "named-user_northstar(83fd59c0-36a7-4ddf-8098-ebabc9cb63e5)", container: app)
+pod "named-user" deleted from northstar namespace
+=== spread 22:03:03
+deployment.apps/spread-test created
+Waiting for deployment "spread-test" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "spread-test" rollout to finish: 1 of 2 updated replicas are available...
+deployment "spread-test" successfully rolled out
+NAME                           READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+spread-test-64dbc89d79-h9v57   1/1     Running   0          1s    10.244.0.34   c306-m6-control-plane   <none>           <none>
+spread-test-64dbc89d79-xz927   1/1     Running   0          1s    10.244.0.33   c306-m6-control-plane   <none>           <none>
+deployment.apps "spread-test" deleted from northstar namespace
+=== teardown 22:03:04
+Deleting cluster "c306-m6" ...
+Deleted nodes: ["c306-m6-control-plane"]
+Untagged: northstar/orders-api:0.1.0
+Deleted: sha256:927030706c4905afeae672187e13473b70233274219dd1327720ffe628b87139
+Deleted: sha256:604494014ee2a50c3bccdfd65d468011dfbf7cbfb37c18b4733c07ed297b1a73
+Deleted: sha256:d0716b6da540dcaecb23131952951801392727c06f37383ea5da355ad5c3b916
+Deleted: sha256:8a3f61f7a6a4f65187ac0e4c36867d29c1bb540d2b9947e924a22e63c661e23b
+Deleted: sha256:560db600b2db68d5a5a1f8311254002db93b30e020a1206d73725b1e26cd9764
+Deleted: sha256:12aa60ed951236e7aa7bbc836c6fcf69dab4f436576654695d3b197bbe330b74
+Deleted: sha256:20badf98270de5a6e5c5357a763167780d30029e7f9a0bf2e42df4fbbfdca7d9
+Deleted: sha256:c2efcfa787de258202a5092a9f731f8b921b080bef5435475c76695a540fbca5
+Deleted: sha256:2f27906670decf9eed31a17235d6ca12661dca0b95727624ef2bfcd6b5a0055c
+Deleted: sha256:523ac3a179c4372f2472735d3d16efe73dc5d29684ce9348586ea500c63ee6cc
+Untagged: northstar/inventory-api:0.1.0
+Deleted: sha256:8e4eea4c4c5ae55daeee313114349a6cc93ba6ba651e86befaac23dc67261985
+Deleted: sha256:393759661f2f7780765182a5154efb984c8ec9be5ae330ee3783f5d623b5b4fe
+Deleted: sha256:0fc29a5498d32d1737fef4f27061907933406c0dbe291028ef9c320bbdfef30f
+Deleted: sha256:f494b3eb629b3128a29ae1823b175e4225f6e44c861dc1ec8a119dbcdb1a4de4
+Deleted: sha256:c2321437b4b811f24080a82b9d654d1275084e4f14ff2d480a4197a5e3d16649
+Deleted: sha256:53307e95f461cb76e31b6684f8ddcd56c91146f8816c132eb2f9959faf24c59c
+Untagged: northstar/inventory-api:named
+Deleted: sha256:e167466458059b01ea565ed3e75829dd13bce18273b346337194419db3d2f7aa
+agentic
