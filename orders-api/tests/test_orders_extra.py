@@ -57,3 +57,10 @@ def test_shipping_quote_endpoint():
     resp = client_with([]).get("/api/v1/shipping/quote", params={"zone": "domestic", "weight_kg": 1})
     assert resp.status_code == 200
     assert resp.json()["cost"] > 0
+
+
+def test_receipt_escapes_the_note():
+    order = SimpleNamespace(id=7, product_id="PROD-001", quantity=2, status="completed",
+                            created_at=datetime(2026, 12, 1), customer_note=None)
+    resp = client_with([order]).get("/api/v1/orders/7/receipt", params={"note": "<script>alert(1)</script>"})
+    assert "<script>" not in resp.text and "&lt;script&gt;" in resp.text
