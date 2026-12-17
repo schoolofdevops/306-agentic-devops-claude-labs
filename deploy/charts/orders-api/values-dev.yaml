@@ -1,0 +1,8 @@
+# kind. The Secret and Postgres come from deploy/dev/.
+replicaCount: 1
+image:
+  pullPolicy: IfNotPresent
+secrets:
+  existingSecret: northstar-secrets
+database:
+  host: postgres
