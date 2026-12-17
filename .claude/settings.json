@@ -10,7 +10,6 @@
       "Bash(*terraform* import*)",
       "Bash(*terraform* state *)",
       "Edit(.github/**)",
-      "Edit(observability/prometheus/rules/**)",
       "Edit(security/**)",
       "Read(.secrets/**)",
       "Read(~/.aws/**)"
