@@ -11,3 +11,5 @@
 10038	WARN	(Content Security Policy (CSP) Header Not Set)
 10020	WARN	(Missing Anti-clickjacking Header)
 10021	WARN	(X-Content-Type-Options Header Missing)
+# 100000 (server error response) stays a warning for now: the 500s come from the search endpoint under attack
+# strings, which the SQL fix should remove; Kabir reviews it again on 2027-01-31.
