@@ -1,0 +1,8 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 1111111..2222222 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -80,2 +80,3 @@
+   sca:
+     name: dependency scan (SCA)
++    continue-on-error: true

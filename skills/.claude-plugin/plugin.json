@@ -1,7 +1,7 @@
 {
   "name": "northstar-ops",
   "displayName": "Northstar ops skills pack",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Northstar's skills pack: how the team does operations work, written down as skills an agent loads when the job matches.",
   "author": {
     "name": "School of DevOps"
@@ -17,12 +17,16 @@
     "helm",
     "containers",
     "terraform",
-    "aws"
+    "aws",
+    "ci",
+    "pipeline",
+    "devsecops"
   ],
   "skills": [
     "./house-rules",
     "./on-call-triage",
     "./containerise-and-chart",
-    "./terraform-house-style"
+    "./terraform-house-style",
+    "./pipeline-builder"
   ]
 }

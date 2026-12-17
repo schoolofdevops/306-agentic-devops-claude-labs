@@ -1,0 +1,49 @@
+{
+  "rule": "no-go",
+  "claude": {
+    "verdict": "no-go",
+    "reasons": [
+      {
+        "stage": "dependency scan (SCA)",
+        "finding": "orders-api/requirements.txt: PyYAML 5.3.1 has CVE-2020-14343 (CRITICAL, arbitrary code execution via full_load/FullLoader), fixed in 5.4. This is a real finding. The 'Trivy DB may be corrupted' warning resolved itself: the DB re-downloaded successfully and the scan finished.",
+        "blocks": true,
+        "fix": "Pin PyYAML>=5.4 (ideally the latest 6.x) in orders-api/requirements.txt and use yaml.safe_load wherever YAML is parsed."
+      },
+      {
+        "stage": "secret scan",
+        "finding": "A hardcoded secret in orders-api/src/config.py:4. detect-secrets flagged it as a Base64 High Entropy String, and gitleaks independently reported 'leaks found: 1'. Both scanners finished normally, so this is a real finding, not a crash.",
+        "blocks": true,
+        "fix": "Remove the literal from config.py and read it from an environment variable or secret store, e.g. os.environ['...']. Rotate the exposed credential, because it is already in git history."
+      },
+      {
+        "stage": "static analysis (SAST)",
+        "finding": "orders-api/src/routes.py:95-98 builds SQL with an f-string ('{product}') inside sqlalchemy text(), which allows SQL injection. Rule: python.sqlalchemy.security.audit.avoid-sqlalchemy-text. The scan completed successfully.",
+        "blocks": true,
+        "fix": "Use a bound parameter: text(\"... WHERE product_id = :product ORDER BY id DESC LIMIT 50\") executed with {\"product\": product}, or build the query with SQLAlchemy select()/where()."
+      },
+      {
+        "stage": "dynamic scan (DAST)",
+        "finding": "GET /api/v1/orders/1/receipt?note= reflects the note parameter into HTML without escaping. ZAP reported Reflected XSS [40012] and DOM-based XSS [40026]. Header warnings 10020, 10021, 10038, 10063 and 90004 were also raised, but only the two XSS alerts failed the scan.",
+        "blocks": true,
+        "fix": "HTML-escape the note value (html.escape or template autoescaping) in the receipt handler in orders-api, or return it as JSON. Also add CSP, X-Content-Type-Options: nosniff, X-Frame-Options and related response headers in app middleware."
+      },
+      {
+        "stage": "image scan",
+        "finding": "Starlette in the orders-api image has CVE-2026-54283 (request.form() limits are ignored for urlencoded forms, which enables DoS), fixed in 1.3.1. The inventory-api image is clean. This is a real finding, not a scanner error.",
+        "blocks": true,
+        "fix": "Upgrade starlette to >=1.3.1 in orders-api/requirements.txt (bump fastapi to a version that allows it if needed), then rebuild the image."
+      },
+      {
+        "stage": "release gate",
+        "finding": "The gate failed only because sca, sast, secrets, image-scan and dast all failed. It has no finding of its own.",
+        "blocks": true,
+        "fix": "No separate fix. The gate will pass once the five application fixes above are in."
+      }
+    ],
+    "summary": "No-go. All five failed security stages are real findings in orders-api; none is a scanner crash or an infrastructure error. They are: a critical PyYAML CVE, a hardcoded secret in config.py:4, SQL injection in routes.py:95, reflected/DOM XSS on the receipt endpoint, and a vulnerable Starlette version in the image. The builds, unit tests and integration tests passed. Fix all five in the application code, rotate the leaked secret, and rerun the pipeline."
+  },
+  "final": "no-go",
+  "by": "rule",
+  "run": "49980497697",
+  "cost_usd": 0.162188
+}

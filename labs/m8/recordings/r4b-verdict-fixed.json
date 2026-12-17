@@ -1,0 +1,12 @@
+{
+  "rule": "go",
+  "claude": {
+    "verdict": "go",
+    "reasons": [],
+    "summary": "Go. All ten jobs passed: unit tests for orders-api and inventory-api, build images, the dependency scan (SCA), static analysis (SAST), the secret scan, the image scan, integration tests, the dynamic scan (DAST) and the release gate. No job failed, so nothing blocks this release and no fix is needed."
+  },
+  "final": "go",
+  "by": "rule and claude",
+  "run": "49980501549",
+  "cost_usd": 0.034477
+}

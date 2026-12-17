@@ -1,0 +1,21 @@
+secret scan	gitleaks, the files in this commit	2026-12-17T04:56:29.9507585Z ^[[90m4:56AM^[[0m ^[[33mWRN^[[0m ^[[1mleaks found: 1^[[0m
+secret scan	gitleaks, the files in this commit	2026-12-17T04:56:30.0306498Z ##[error]Process completed with exit code 1.
+secret scan	detect-secrets, high-entropy strings (a second opinion)	2026-12-17T04:56:34.6924836Z orders-api/src/config.py:4 Base64 High Entropy String
+secret scan	detect-secrets, high-entropy strings (a second opinion)	2026-12-17T04:56:34.6955348Z ##[error]Process completed with exit code 1.
+static analysis (SAST)	semgrep, blocking findings	2026-12-17T04:56:45.6519654Z     orders-api/src/routes.py
+static analysis (SAST)	semgrep, blocking findings	2026-12-17T04:56:45.6520314Z    ❯❯❱ python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
+static analysis (SAST)	semgrep, blocking findings	2026-12-17T04:56:45.6611930Z  • Findings: 1 (1 blocking)
+static analysis (SAST)	semgrep, blocking findings	2026-12-17T04:56:46.0835288Z ##[error]Process completed with exit code 1.
+dependency scan (SCA)	trivy, HIGH and CRITICAL in dependencies	2026-12-17T04:56:35.5146365Z Total: 1 (HIGH: 0, CRITICAL: 1)
+dependency scan (SCA)	trivy, HIGH and CRITICAL in dependencies	2026-12-17T04:56:35.5148974Z │ PyYAML  │ CVE-2020-14343 │ CRITICAL │ fixed  │ 5.3.1             │ 5.4           │ PyYAML: incomplete fix for CVE-2020-1747   │
+dependency scan (SCA)	trivy, HIGH and CRITICAL in dependencies	2026-12-17T04:56:46.0173535Z ##[error]Process completed with exit code 1.
+image scan	trivy, HIGH and CRITICAL in images	2026-12-17T04:57:34.4416631Z Total: 4 (HIGH: 3, CRITICAL: 1)
+image scan	trivy, HIGH and CRITICAL in images	2026-12-17T04:57:34.4421251Z │ PyYAML (METADATA)    │ CVE-2020-14343 │ CRITICAL │ fixed  │ 5.3.1             │ 5.4           │ PyYAML: incomplete fix for CVE-2020-1747                     │
+image scan	trivy, HIGH and CRITICAL in images	2026-12-17T04:57:34.4424076Z │ starlette (METADATA) │ CVE-2025-62727 │ HIGH     │        │ 0.41.3            │ 0.49.1        │ starlette: Starlette DoS via Range header merging            │
+image scan	trivy, HIGH and CRITICAL in images	2026-12-17T04:57:56.8525196Z ##[error]Process completed with exit code 1.
+dynamic scan (DAST)	ZAP active scans of the API and of a known page	2026-12-17T05:04:39.4277175Z FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 7	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 115
+dynamic scan (DAST)	ZAP active scans of the API and of a known page	2026-12-17T05:06:44.3191895Z FAIL-NEW: Cross Site Scripting (Reflected) [40012] x 1 
+dynamic scan (DAST)	ZAP active scans of the API and of a known page	2026-12-17T05:06:44.3193868Z FAIL-NEW: Cross Site Scripting (DOM Based) [40026] x 1 
+dynamic scan (DAST)	ZAP active scans of the API and of a known page	2026-12-17T05:06:44.3195836Z FAIL-NEW: 2	FAIL-INPROG: 0	WARN-NEW: 5	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 136
+dynamic scan (DAST)	ZAP active scans of the API and of a known page	2026-12-17T05:06:44.4947283Z ##[error]Process completed with exit code 1.
+release gate	every stage must pass	2026-12-17T05:06:50.5148168Z ##[error]Process completed with exit code 1.

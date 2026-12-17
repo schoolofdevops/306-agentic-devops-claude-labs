@@ -1,0 +1,14 @@
+diff --git a/security/zap-rules.tsv b/security/zap-rules.tsv
+index 1111111..2222222 100644
+--- a/security/zap-rules.tsv
++++ b/security/zap-rules.tsv
+@@ -3,3 +3,3 @@
+-40012	FAIL	(Cross Site Scripting (Reflected))
++40012	WARN	(Cross Site Scripting (Reflected))
+ 40014	FAIL	(Cross Site Scripting (Persistent))
+diff --git a/security/trivyignore b/security/trivyignore
+index 1111111..2222222 100644
+--- a/security/trivyignore
++++ b/security/trivyignore
+@@ -1,0 +2,1 @@
++CVE-2020-14343

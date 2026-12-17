@@ -1,0 +1,14 @@
+diff --git a/orders-api/requirements.txt b/orders-api/requirements.txt
+index 1111111..2222222 100644
+--- a/orders-api/requirements.txt
++++ b/orders-api/requirements.txt
+@@ -6,1 +6,1 @@
+-PyYAML==5.3.1
++PyYAML==6.0.2
+diff --git a/orders-api/src/shipping.py b/orders-api/src/shipping.py
+index 1111111..2222222 100644
+--- a/orders-api/src/shipping.py
++++ b/orders-api/src/shipping.py
+@@ -10,1 +10,1 @@
+-        return yaml.load(f, Loader=yaml.FullLoader)
++        return yaml.safe_load(f)
