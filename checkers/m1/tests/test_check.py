@@ -165,3 +165,26 @@ def test_service_urls_follow_the_port_variables():
     urls = service_urls({"ORDERS_API_PORT": "18080"})
     assert urls["orders-api /healthz"] == "http://localhost:18080/healthz"
     assert urls["inventory-api /healthz"] == "http://localhost:8081/healthz"
+
+
+# --- review fixes (Codex M1 review, 2026-12-17) ------------------------------------
+
+from checkers.m1.check import answer_message
+
+
+def test_git_minimum_is_the_one_plugin_eval_needs():
+    # COURSE-REFERENCE §7: `claude plugin eval` needs git 2.31+, so 2.30 must not pass the probe.
+    git = next(t for t in TOOLS if t["name"] == "git")
+    assert git["min"] == "2.31"
+
+
+def test_answer_message_says_it_is_a_keyword_check_not_a_verdict():
+    msg = answer_message(True, [])
+    assert "keyword" in msg
+    assert "not" in msg and "reasoning" in msg
+
+
+def test_answer_message_on_a_miss_lists_the_reasons():
+    msg = answer_message(False, ["the answer does not name orders-api as the broken service"])
+    assert "keyword" in msg
+    assert "orders-api" in msg

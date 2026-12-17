@@ -20,11 +20,13 @@ import sys
 import urllib.error
 import urllib.request
 
-# The course's tool list (course.config.json lab.tools), in the same order. min = oldest version that works.
+# The course's tool list (course.config.json lab.tools), in the same order. min = the oldest version this probe
+# accepts (None: any version). It is a floor, not a tested version: the setup page lists the versions tested together.
+# git 2.31: `claude plugin eval` needs it (COURSE-REFERENCE §7).
 TOOLS = [
     {"name": "claude", "probe": "claude --version", "min": None},
     {"name": "docker", "probe": "docker version --format '{{.Client.Version}}'", "min": None},
-    {"name": "git", "probe": "git --version", "min": "2.30"},
+    {"name": "git", "probe": "git --version", "min": "2.31"},
     {"name": "kubectl", "probe": "kubectl version --client -o json | jq -r '.clientVersion.gitVersion'", "min": None},
     {"name": "kind", "probe": "kind version", "min": None},
     {"name": "helm", "probe": "helm version --short", "min": "3.12"},
@@ -185,10 +187,18 @@ def cmd_services() -> bool:
     return ok
 
 
+def answer_message(ok: bool, notes: list) -> str:
+    """The answer check looks for words, so it says so: it never judges the reasoning or the evidence."""
+    if ok:
+        return ("answer keyword check: passed (it names the service and the cause). "
+                "A keyword check, not a judge: it does not check the reasoning or the evidence.")
+    return ("answer keyword check: did not find the planted fault (a keyword check, not a judge of the reasoning)\n"
+            + "\n".join(f"  - {n}" for n in notes))
+
+
 def cmd_answer(fault: str) -> bool:
     ok, notes = judge_answer(sys.stdin.read(), fault)
-    print("answer: names the planted fault (service and cause)" if ok else
-          "answer: does not match the planted fault\n" + "\n".join(f"  - {n}" for n in notes))
+    print(answer_message(ok, notes))
     return ok
 
 
