@@ -17,7 +17,7 @@ name = "stock-read"
 service = "inventory-api"
 user_action = "a customer sees whether a product is in stock, and every order starts by checking it (GET /api/v1/products/{id})"
 code_path = "inventory-api/internal/handler/handler.go:New"
-objective = 0.999
+objective = 0.99
 total = 'http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}"}'
 errors = 'http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}",status=~"5.."}'
-why = """Every order begins with this read, and it is what shows "in stock" to the customer. 404 (unknown product) is a correct answer and does not count; 5xx, including injected faults, does. It has no dependencies (in-memory store), so it can be stricter than place-order: orders cannot be more reliable than what they depend on. Today (last 30 minutes, about 73 reads): 0 failures, a small sample. 99.9% allows 1 failure in 1,000 reads. Proposed by the agent, decided by the owner."""
+why = """Every order begins with this read, and it is what shows "in stock" to the customer. 404 (unknown product) is a correct answer and does not count; 5xx, including injected faults, does. Changed from 99.9% after the blip test: orders-api retries every failed read up to 3 times, so a 10-second inventory blip that failed 20 customer reads and 3 orders produced about 98 inventory errors, and at 99.9% (fast-burn threshold 1.44%) that paged. The retries are also why this objective may be looser than place-order: an order fails only when 4 reads in a row fail. 99% (threshold 14.4%) still pages on the 70% fault. Decided by the owner."""

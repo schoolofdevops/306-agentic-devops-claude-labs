@@ -135,58 +135,58 @@ groups:
           slo: stock-read
           service: inventory-api
       - alert: StockReadFastBurn
-        # 14.4 x 0.001 budget = 0.0144; 2% of a 30-day budget in 1h
-        expr: slo:error_ratio:rate5m{slo="stock-read"} > 0.0144 and slo:error_ratio:rate25s{slo="stock-read"} > 0.0144
+        # 14.4 x 0.01 budget = 0.144; 2% of a 30-day budget in 1h
+        expr: slo:error_ratio:rate5m{slo="stock-read"} > 0.144 and slo:error_ratio:rate25s{slo="stock-read"} > 0.144
         labels:
           severity: page
           burn: fast
           slo: stock-read
           service: inventory-api
         annotations:
-          summary: "stock-read: error budget burning 14.4x too fast (5m and 25s error ratio above 0.0144)"
+          summary: "stock-read: error budget burning 14.4x too fast (5m and 25s error ratio above 0.144)"
           user_action: "a customer sees whether a product is in stock, and every order starts by checking it (GET /api/v1/products/{id})"
           code_path: "inventory-api/internal/handler/handler.go:New"
-          objective: "0.999 over 30 days"
+          objective: "0.99 over 30 days"
           windows: "1h and 5m in production; 5m and 25s at lab time scale 12"
       - alert: StockReadSlowBurn
-        # 6 x 0.001 budget = 0.006; 5% of a 30-day budget in 6h
-        expr: slo:error_ratio:rate30m{slo="stock-read"} > 0.006 and slo:error_ratio:rate2m30s{slo="stock-read"} > 0.006
+        # 6 x 0.01 budget = 0.06; 5% of a 30-day budget in 6h
+        expr: slo:error_ratio:rate30m{slo="stock-read"} > 0.06 and slo:error_ratio:rate2m30s{slo="stock-read"} > 0.06
         labels:
           severity: page
           burn: slow
           slo: stock-read
           service: inventory-api
         annotations:
-          summary: "stock-read: error budget burning 6x too fast (30m and 2m30s error ratio above 0.006)"
+          summary: "stock-read: error budget burning 6x too fast (30m and 2m30s error ratio above 0.06)"
           user_action: "a customer sees whether a product is in stock, and every order starts by checking it (GET /api/v1/products/{id})"
           code_path: "inventory-api/internal/handler/handler.go:New"
-          objective: "0.999 over 30 days"
+          objective: "0.99 over 30 days"
           windows: "6h and 30m in production; 30m and 2m30s at lab time scale 12"
       - alert: StockReadBudgetBurn1d
-        # 3 x 0.001 budget = 0.003; 10% of a 30-day budget in 1d
-        expr: slo:error_ratio:rate2h{slo="stock-read"} > 0.003 and slo:error_ratio:rate10m{slo="stock-read"} > 0.003
+        # 3 x 0.01 budget = 0.03; 10% of a 30-day budget in 1d
+        expr: slo:error_ratio:rate2h{slo="stock-read"} > 0.03 and slo:error_ratio:rate10m{slo="stock-read"} > 0.03
         labels:
           severity: ticket
           burn: day
           slo: stock-read
           service: inventory-api
         annotations:
-          summary: "stock-read: error budget burning 3x too fast (2h and 10m error ratio above 0.003)"
+          summary: "stock-read: error budget burning 3x too fast (2h and 10m error ratio above 0.03)"
           user_action: "a customer sees whether a product is in stock, and every order starts by checking it (GET /api/v1/products/{id})"
           code_path: "inventory-api/internal/handler/handler.go:New"
-          objective: "0.999 over 30 days"
+          objective: "0.99 over 30 days"
           windows: "1d and 2h in production; 2h and 10m at lab time scale 12"
       - alert: StockReadBudgetBurn3d
-        # 1 x 0.001 budget = 0.001; 10% of a 30-day budget in 3d
-        expr: slo:error_ratio:rate6h{slo="stock-read"} > 0.001 and slo:error_ratio:rate30m{slo="stock-read"} > 0.001
+        # 1 x 0.01 budget = 0.01; 10% of a 30-day budget in 3d
+        expr: slo:error_ratio:rate6h{slo="stock-read"} > 0.01 and slo:error_ratio:rate30m{slo="stock-read"} > 0.01
         labels:
           severity: ticket
           burn: days
           slo: stock-read
           service: inventory-api
         annotations:
-          summary: "stock-read: error budget burning 1x too fast (6h and 30m error ratio above 0.001)"
+          summary: "stock-read: error budget burning 1x too fast (6h and 30m error ratio above 0.01)"
           user_action: "a customer sees whether a product is in stock, and every order starts by checking it (GET /api/v1/products/{id})"
           code_path: "inventory-api/internal/handler/handler.go:New"
-          objective: "0.999 over 30 days"
+          objective: "0.99 over 30 days"
           windows: "3d and 6h in production; 6h and 30m at lab time scale 12"
