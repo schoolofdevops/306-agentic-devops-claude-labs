@@ -1,0 +1,5 @@
+?   	github.com/schoolofdevops/northstar/inventory-api/cmd/server	[no test files]
+ok  	github.com/schoolofdevops/northstar/inventory-api/internal/faults	0.126s
+ok  	github.com/schoolofdevops/northstar/inventory-api/internal/handler	0.131s
+?   	github.com/schoolofdevops/northstar/inventory-api/internal/metrics	[no test files]
+ok  	github.com/schoolofdevops/northstar/inventory-api/internal/store	0.139s

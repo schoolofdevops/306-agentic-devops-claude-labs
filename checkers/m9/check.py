@@ -13,19 +13,29 @@ Modes (run from the labs repository, with the stack from labs/m9/up.sh running w
     python -m checkers.m9.check metrics [--prometheus URL]
         Prometheus scrapes both services, and each exposes a request counter labelled by outcome (status/code).
     python -m checkers.m9.check blip --repo ~/northstar [--prometheus URL --alertmanager URL --orders URL --inventory URL]
-        Drives traffic, fails EVERY inventory call for 10 s, then watches: no fast-burn page may fire.
+        Drives traffic, fails EVERY inventory call for 10 s, then watches for 90 s more. No fast-burn page may fire
+        from the moment the fault is switched on: judged from Prometheus's stored ALERTS series (one sample per rule
+        evaluation while an alert fires), so a page that fired and resolved between two polls still counts, and only
+        if Prometheus evaluated the rules all through that interval.
     python -m checkers.m9.check fire --repo ~/northstar [same URLs] [--error-rate 0.7] [--within 300]
         Drives traffic, fails 70% of inventory calls: a fast-burn page must fire within the window and reach
         Alertmanager. Prints how long it took. The fault is always removed at the end.
-    In both, every objective whose service answered with 5xx must have counted some of them: an objective that
-    counts none cannot see its own failures, and its "quiet" proves nothing.
+        Slow-burn pages fail the blip only when Prometheus held at least 90% of their long window (30 minutes at the
+        lab's time scale) before the blip and the objectives counted no errors in it; otherwise they are reported
+        with the reason they are not judged.
+    Both (and yourcall) refuse to start while the fast-burn window is not full, still holds errors from an earlier
+    fault test, or has a fast-burn page firing.
+    In both, every objective whose service answered with 5xx must have counted some of them (more than 0): an
+    objective that counts none cannot see its own failures, and its "quiet" proves nothing. "Some" is all this
+    proves: not that it counted every failure.
     python -m checkers.m9.check yourcall --repo ~/northstar [--latency-ms 3000] [--within 300]
         Your call: slo passes, and with inventory-api 3000 ms slow (no errors) a fast-burn page fires from a latency
         objective (one with a `good` selector).
     python -m checkers.m9.check traffic [--seconds 1800]
         Not a check: steady customer traffic (an order a second, two stock lookups a second) for dashboards to show.
     python -m checkers.m9.check all --repo ~/northstar
-        metrics, slo, blip, then fire (blip first: after a real fault the long window stays hot for minutes).
+        slo, metrics, blip, then fire (blip first: after a real fault the long window stays hot for minutes). Between
+        the two it waits (up to about 5 minutes) for the blip's errors to leave the fast-burn window.
 
 A "fast-burn page" is any alerting rule labelled severity="page" and burn="fast" (what burn_rules.py writes). The
 checker never compares your files with an answer. URLs default to the ports in PROMETHEUS_PORT, ALERTMANAGER_PORT,
@@ -217,6 +227,17 @@ def prom_alerts(prom):
     return body["data"]["alerts"]
 
 
+def prom_alert_history(prom, seconds):
+    """Every stored ALERTS{alertstate="firing"} sample of the last `seconds`, with its timestamp."""
+    return prom_query(prom, f'ALERTS{{alertstate="firing"}}[{int(seconds)}s]')
+
+
+def prom_evaluations(prom, record, seconds):
+    """How many times Prometheus evaluated the rule group that writes `record`, over the last `seconds`."""
+    res = prom_query(prom, f'max(count_over_time({record}[{int(seconds)}s]))')
+    return int(float(res[0]["value"][1])) if res else 0
+
+
 def is_fast_page(a):
     return a["labels"].get("severity") == "page" and a["labels"].get("burn") == "fast"
 
@@ -271,25 +292,75 @@ def judge_fire(fired, within, delivered, failed, total):
     return ok, notes
 
 
-def other_page_notes(seen):
-    """Pages that are not fast burns (the slow burn) are reported so nobody is surprised, but not judged: their long
-    window (30 minutes at the lab's time scale) is often not full in a lab, which makes a blip look bigger."""
-    return [f"also firing: {name} ({labels.get('burn', '?')} burn, severity {labels.get('severity')}); not judged "
-            f"here: its long window may hold less data than it needs (see 'What this check does not prove')"
-            for name, labels in sorted(seen.items())]
+def judge_other_pages(seen, held_seconds, long_seconds, earlier_errors=0.0):
+    """Pages that are not fast burns (the slow burn: 30 minutes at the lab's time scale). A short blip should page
+    nobody, but a long window that is mostly empty makes a blip look bigger, and one that still holds an earlier fault
+    test is not judging the blip alone: judge them only when Prometheus held (nearly) the whole long window before the
+    blip and the objectives counted no errors in it; otherwise report them and say why they are not judged."""
+    window = f"its {int(long_seconds)} s window"
+    if held_seconds >= 0.9 * long_seconds and earlier_errors >= 1:
+        names = ", ".join(sorted(seen)) or "no slow-burn page"
+        return True, [f"slow burn not judged ({names}): {window} still held about {earlier_errors:.0f} errors from "
+                      f"before the blip (an earlier fault test), so the blip was not alone in it"]
+    full = held_seconds >= 0.9 * long_seconds
+    if not seen:
+        if full:
+            return True, [f"no slow-burn page either; {window} was full (about {int(held_seconds)} s of samples)"]
+        return True, [f"slow burn not judged: {window} held only about {int(held_seconds)} s of samples"]
+    notes = []
+    for name, labels in sorted(seen.items()):
+        what = f"{name} ({labels.get('burn', '?')} burn, severity {labels.get('severity')})"
+        if full:
+            notes.append(f"{what} fired with {window} full (about {int(held_seconds)} s of samples): a short blip "
+                         f"should not page anyone")
+        else:
+            notes.append(f"also firing: {what}; not judged here: {window} held only about {int(held_seconds)} s of "
+                         f"samples, so the blip weighed more than it would in a full window")
+    return not full, notes
 
 
-def judge_blip(fired, failed, total):
+def pages_from_history(matrix, fault_start):
+    """From Prometheus's stored ALERTS{alertstate="firing"} samples (one per rule evaluation while an alert fires):
+    {fast-burn page: seconds after the fault when first recorded firing}, and {other page: labels}. Samples from
+    before the fault are ignored."""
+    fast, other = {}, {}
+    for series in matrix:
+        labels = series["metric"]
+        times = [float(t) for t, _ in series.get("values", []) if float(t) >= fault_start]
+        if not times or labels.get("severity") != "page":
+            continue
+        name = labels.get("alertname", "?")
+        if labels.get("burn") == "fast":
+            fast[name] = min(fast.get(name, float("inf")), round(min(times) - fault_start, 1))
+        else:
+            other[name] = labels
+    return fast, other
+
+
+def judge_coverage(evaluations, seconds, interval):
+    """A quiet record proves something only if Prometheus evaluated the rules all through the interval."""
+    expected = int(seconds // interval)
+    if evaluations < int(expected * 0.9):
+        return (f"Prometheus evaluated the alert rules only {evaluations} times in the {int(seconds)} s from the fault "
+                f"on, where {expected} were due (one every {interval} s): it was stalled, so a quiet result proves "
+                f"nothing. Run again")
+    return None
+
+
+def judge_blip(fired, failed, total, evaluations=None, seconds=None):
     notes = [f"traffic during the test: {total} requests, {failed} failed during the blip"]
     if failed == 0:
         notes.append("the blip did not reach the services (no failed requests): this run proves nothing")
         return False, notes
     if fired:
-        for name, t in fired.items():
-            notes.append(f"{name} was firing {t:.0f} s after the blip started (first seen by the watch, which begins "
-                         f"10 s after the blip ends): a short blip should not page anyone")
+        for name, t in sorted(fired.items(), key=lambda kv: kv[1]):
+            notes.append(f"{name} was firing {t:.0f} s after the blip started: a short blip should not page anyone")
         return False, notes
-    notes.append("no fast-burn page: the long window kept a short blip from paging")
+    if evaluations is not None:
+        notes.append(f"no fast-burn page in any of the {evaluations} rule evaluations Prometheus recorded in the "
+                     f"{int(seconds)} s from the start of the blip to the end of the watch")
+    else:
+        notes.append("no fast-burn page: the long window kept a short blip from paging")
     return True, notes
 
 
@@ -425,6 +496,41 @@ def judge_history(samples, long_seconds, scrape_seconds):
     return None
 
 
+def window_held(prom, job, seconds, interval):
+    """About how many seconds of the last `seconds` Prometheus holds samples for (from the job's `up` series)."""
+    res = prom_query(prom, f'count_over_time(up{{job="{job}"}}[{int(seconds)}s])')
+    return (int(float(res[0]["value"][1])) if res else 0) * interval
+
+
+def errors_in_window(prom, slos, seconds):
+    """Errors all objectives counted over the last `seconds` (error objectives only)."""
+    total = 0.0
+    for slo in slos:
+        if "errors" in slo:
+            res = prom_query(prom, f'sum(increase({slo["errors"]}[{int(seconds)}s]))')
+            total += float(res[0]["value"][1]) if res else 0.0
+    return total
+
+
+def judge_clean_window(earlier_errors, long_seconds):
+    """A fast-burn long window that still holds an earlier fault test is not quiet, only not firing: a blip on top of it
+    pages, and a fault pages sooner. Refuse until the window has rolled past the earlier errors."""
+    if earlier_errors >= 1:
+        return (f"the objectives' {int(long_seconds)} s fast-burn window still holds about {earlier_errors:.0f} errors "
+                f"from an earlier fault test: wait up to {int(long_seconds)} s (with traffic running) and run again")
+    return None
+
+
+def wait_clean(errors, limit, every=10, clock=RealClock):
+    """Wait until `errors()` (errors in the fast-burn window) is below 1; seconds waited, or None after `limit`."""
+    begin = clock.now()
+    while errors() >= 1:
+        if clock.now() - begin >= limit:
+            return None
+        clock.sleep(every)
+    return round(clock.now() - begin)
+
+
 def history_problem(args):
     try:
         spec = burn_rules().load_spec(Path(args.repo).expanduser() / "observability" / "slo.toml")
@@ -434,7 +540,9 @@ def history_problem(args):
     job = spec["slo"][0]["service"]
     res = prom_query(args.prometheus, f'count_over_time(up{{job="{job}"}}[{int(fast["long_seconds"])}s])')
     samples = int(float(res[0]["value"][1])) if res else 0
-    return judge_history(samples, fast["long_seconds"], spec["scrape_interval_seconds"])
+    return (judge_history(samples, fast["long_seconds"], spec["scrape_interval_seconds"])
+            or judge_clean_window(errors_in_window(args.prometheus, spec["slo"], fast["long_seconds"]),
+                                  fast["long_seconds"]))
 
 
 def preflight(args):
@@ -454,29 +562,42 @@ def run_blip(args):
     problem = preflight(args)
     if problem:
         return report("a 10-second blip does not page", False, [problem])
+    spec = burn_rules().load_spec(Path(args.repo).expanduser() / "observability" / "slo.toml")
+    plan = burn_rules().alert_plan(spec["slo"][0], spec)
+    fast_plan = next(a for a in plan if a["burn"] == "fast")
+    slow_plan = next(a for a in plan if a["burn"] == "slow")
+    record = burn_rules().ratio_name(fast_plan["short_seconds"])
+    interval = spec["scrape_interval_seconds"]
     shopper = Shopper(args.orders, args.inventory).start()
+    other = {}
+
+    def fetch():
+        alerts = prom_alerts(args.prometheus)
+        for a in alerts:
+            if a["state"] == "firing" and a["labels"].get("severity") == "page" and not is_fast_page(a):
+                other[a["labels"]["alertname"]] = a["labels"]
+        return alerts
     try:
         print(f"  traffic for {args.warmup} s, then every inventory call fails for {args.blip} s ...", flush=True)
         time.sleep(args.warmup)
         before = shopper.snapshot()
+        held = window_held(args.prometheus, spec["slo"][0]["service"], slow_plan["long_seconds"], interval)
+        earlier = errors_in_window(args.prometheus, spec["slo"], slow_plan["long_seconds"])
         set_fault(args.inventory, 1.0)
-        fault_start = time.monotonic()
+        fault_start, fault_wall = time.monotonic(), time.time()
         try:
-            time.sleep(args.blip)
+            polled = watch_pages(fetch, seconds=args.blip, every=interval, start=fault_start)
         finally:
             set_fault(args.inventory, 0)
         time.sleep(10)  # failing orders still retrying when the blip ended
         after = shopper.snapshot()
         print(f"  blip over; watching alerts for {args.watch} s ...", flush=True)
-        other = {}
-
-        def fetch():
-            alerts = prom_alerts(args.prometheus)
-            for a in alerts:
-                if a["state"] == "firing" and a["labels"].get("severity") == "page" and not is_fast_page(a):
-                    other[a["labels"]["alertname"]] = a["labels"]
-            return alerts
-        fired = watch_pages(fetch, seconds=args.watch, every=5, start=fault_start)
+        polled.update({k: v for k, v in watch_pages(fetch, seconds=args.watch, every=interval,
+                                                     start=fault_start).items() if k not in polled})
+        time.sleep(interval)  # let the last evaluation land in the stored series
+        span = time.time() - fault_wall
+        fast, hist_other = pages_from_history(prom_alert_history(args.prometheus, span + interval), fault_wall)
+        evaluations = prom_evaluations(args.prometheus, record, span)
         failed = after["failed"] - before["failed"]
         total = shopper.snapshot()["total"]
         caused = {k: after["failed_by"][k] - before["failed_by"].get(k, 0) for k in after["failed_by"]}
@@ -484,8 +605,15 @@ def run_blip(args):
     finally:
         shopper.stop()
         set_fault(args.inventory, 0)
-    ok, notes = judge_blip(fired, failed, total)
-    notes += other_page_notes(other)
+    fired = {**polled, **{k: v for k, v in fast.items() if v <= polled.get(k, v)}}
+    other.update(hist_other)
+    gap = judge_coverage(evaluations, span, interval)
+    slow_ok, slow_notes = judge_other_pages(other, held, slow_plan["long_seconds"], earlier)
+    ok, notes = judge_blip(fired, failed, total, evaluations=evaluations, seconds=span)
+    if gap and not fired:
+        ok = False
+        notes.append(gap)
+    ok, notes = ok and slow_ok, notes + slow_notes
     if seen:
         seen_ok, seen_notes = judge_seen(*seen, caused=caused)
         ok, notes = ok and seen_ok, notes + seen_notes
@@ -622,6 +750,13 @@ def main(argv=None):
             results.append(run_metrics(args))
         if args.mode in ("blip", "all"):
             results.append(run_blip(args))
+        if args.mode == "all":
+            spec = burn_rules().load_spec(repo / "observability" / "slo.toml")
+            long_s = burn_rules().alert_plan(spec["slo"][0], spec)[0]["long_seconds"]
+            print(f"  waiting for the blip's errors to leave the {int(long_s)} s fast-burn window ...", flush=True)
+            waited = wait_clean(lambda: errors_in_window(args.prometheus, spec["slo"], long_s), limit=long_s + 30)
+            if waited is not None:
+                print(f"  window clean after {waited} s", flush=True)
         if args.mode in ("fire", "all"):
             results.append(run_fire(args))
         if args.mode == "yourcall":

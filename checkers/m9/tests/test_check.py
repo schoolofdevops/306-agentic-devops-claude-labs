@@ -363,8 +363,105 @@ def test_watch_stops_when_every_expected_page_fired():
     assert clock.t == 70
 
 
-def test_other_pages_are_reported_not_judged():
-    seen = {"StockReadSlowBurn": {"severity": "page", "burn": "slow"}}
-    notes = c.other_page_notes(seen)
-    assert any("StockReadSlowBurn" in n and "not judged" in n for n in notes)
-    assert c.other_page_notes({}) == []
+# --- the blip: judged from Prometheus's own record of every rule evaluation, from the fault on -----------------
+
+def alerts_matrix(*series):
+    """A range-vector answer for ALERTS{alertstate="firing"}[...]: (labels, [timestamps])."""
+    return [{"metric": {"__name__": "ALERTS", "alertstate": "firing", **labels},
+             "values": [[t, "1"] for t in ts]} for labels, ts in series]
+
+
+def test_history_finds_a_page_that_fired_and_resolved_before_the_watch():
+    # fault at t=1000; a fast page fired at 1005 and 1010 and was gone by the time a poll at 1020 could see it
+    m = alerts_matrix(({"alertname": "StockReadFastBurn", "severity": "page", "burn": "fast"}, [1005.0, 1010.0]))
+    fast, other = c.pages_from_history(m, fault_start=1000.0)
+    assert fast == {"StockReadFastBurn": 5.0}
+    assert other == {}
+
+
+def test_history_ignores_samples_before_the_fault_and_reports_other_pages():
+    m = alerts_matrix(({"alertname": "A", "severity": "page", "burn": "fast"}, [990.0]),
+                      ({"alertname": "StockReadSlowBurn", "severity": "page", "burn": "slow"}, [1030.0]),
+                      ({"alertname": "T", "severity": "ticket", "burn": "day"}, [1030.0]))
+    fast, other = c.pages_from_history(m, fault_start=1000.0)
+    assert fast == {}
+    assert set(other) == {"StockReadSlowBurn"}
+
+
+def test_coverage_counts_rule_evaluations():
+    # 110 s at one evaluation every 5 s: 22 expected; 21 is enough, 10 is not
+    assert c.judge_coverage(evaluations=21, seconds=110, interval=5) is None
+    msg = c.judge_coverage(evaluations=10, seconds=110, interval=5)
+    assert msg and "10" in msg and "22" in msg
+
+
+def test_blip_pass_states_what_was_observed():
+    ok, notes = c.judge_blip({}, failed=6, total=150, evaluations=22, seconds=110)
+    assert ok
+    assert any("22 rule evaluations" in n and "110 s" in n for n in notes)
+
+
+def test_blip_page_seen_only_in_history_fails():
+    ok, notes = c.judge_blip({"StockReadFastBurn": 5.0}, failed=6, total=150, evaluations=22, seconds=110)
+    assert not ok
+    assert any("StockReadFastBurn" in n and "5 s" in n for n in notes)
+
+
+# --- other pages (the slow burn): judged only when their long window is full -------------------------------------
+
+def test_slow_page_on_a_full_window_fails_the_blip():
+    ok, notes = c.judge_other_pages({"StockReadSlowBurn": {"severity": "page", "burn": "slow"}},
+                                    held_seconds=1800, long_seconds=1800)
+    assert not ok
+    assert any("StockReadSlowBurn" in n and "full" in n for n in notes)
+
+
+def test_slow_page_on_a_part_empty_window_is_reported_not_judged():
+    ok, notes = c.judge_other_pages({"StockReadSlowBurn": {"severity": "page", "burn": "slow"}},
+                                    held_seconds=400, long_seconds=1800)
+    assert ok
+    assert any("not judged" in n and "400" in n and "1800" in n for n in notes)
+
+
+def test_no_slow_page_on_a_full_window_is_said():
+    ok, notes = c.judge_other_pages({}, held_seconds=1800, long_seconds=1800)
+    assert ok
+    assert any("no slow-burn page" in n for n in notes)
+
+
+def test_no_slow_page_on_a_part_empty_window_says_nothing_much():
+    ok, notes = c.judge_other_pages({}, held_seconds=400, long_seconds=1800)
+    assert ok
+    assert any("400" in n for n in notes)
+
+
+def test_slow_page_on_a_window_holding_an_earlier_fault_is_not_judged():
+    # a full window, but it still holds the errors of an earlier fault test: the blip is not alone in it
+    ok, notes = c.judge_other_pages({"StockReadSlowBurn": {"severity": "page", "burn": "slow"}},
+                                    held_seconds=1800, long_seconds=1800, earlier_errors=412.0)
+    assert ok
+    assert any("not judged" in n and "412" in n for n in notes)
+
+
+# --- a fast-burn window that still holds an earlier fault test: refuse, do not judge -------------------------------
+
+def test_window_with_earlier_errors_is_refused():
+    msg = c.judge_clean_window(earlier_errors=644.0, long_seconds=300)
+    assert msg and "644" in msg and "300 s" in msg and "wait" in msg
+
+
+def test_clean_window_is_accepted():
+    assert c.judge_clean_window(earlier_errors=0.0, long_seconds=300) is None
+
+
+def test_all_waits_for_the_blip_to_leave_the_window():
+    clock = Clock()
+    left = iter([300.0, 120.0, 4.0, 0.0])
+    waited = c.wait_clean(lambda: next(left), limit=330, every=10, clock=clock)
+    assert waited == 30 and clock.t == 30
+
+
+def test_wait_clean_gives_up_at_the_limit():
+    clock = Clock()
+    waited = c.wait_clean(lambda: 50.0, limit=60, every=10, clock=clock)
+    assert waited is None
