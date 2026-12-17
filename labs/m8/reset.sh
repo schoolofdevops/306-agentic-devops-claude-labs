@@ -16,10 +16,12 @@ if [[ -f "$REPO/compose.yaml" ]] && command -v docker >/dev/null && docker compo
 fi
 if [[ "$DRY" == "--dry-run" ]]; then
   echo "would be lost by a reset of $REPO:"
-  echo "- uncommitted changes and untracked files:"; git -C "$REPO" status --short | sed 's/^/    /'
-  echo "- commits on main after m8-start:"; git -C "$REPO" log --oneline m8-start..main | sed 's/^/    /'
+  show() { if [[ -n "$1" ]]; then sed 's/^/    /' <<<"$1"; else echo "    (none)"; fi; }
+  echo "- uncommitted changes and untracked files:"; show "$(git -C "$REPO" status --short)"
+  echo "- commits on main after m8-start:"; show "$(git -C "$REPO" log --oneline m8-start..main)"
   [[ -n "$running" ]] && echo "- the running compose application and its database volume"
-  echo "(other branches are kept: $(git -C "$REPO" branch --format='%(refname:short)' | grep -vx main | tr '\n' ' '))"
+  others="$(git -C "$REPO" branch --format='%(refname:short)' | grep -vx main | tr '\n' ' ' || true)"
+  echo "other branches are kept: ${others:-(none)}"
   exit 0
 fi
 if [[ -n "$running" ]]; then

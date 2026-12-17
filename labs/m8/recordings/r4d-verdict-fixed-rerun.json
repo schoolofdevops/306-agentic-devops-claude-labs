@@ -1,0 +1,12 @@
+{
+  "rule": "go",
+  "claude": {
+    "verdict": "go",
+    "reasons": [],
+    "summary": "All 10 jobs passed: the dependency scan, secret scan, static analysis, both unit test jobs (inventory-api and orders-api), building the images, the dynamic scan, integration tests, image scan and the release gate. No security stage failed and there are no findings to judge, so this commit can be released."
+  },
+  "final": "go",
+  "by": "rule and claude",
+  "run": "49988662147",
+  "cost_usd": 0.011778199999999999
+}

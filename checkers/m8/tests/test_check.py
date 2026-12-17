@@ -5,7 +5,7 @@ import pytest
 
 from checkers.m8.check import (
     STAGES, classify, judge_planted, judge_fixed, judge_codeowners, split_log, stage_evidence,
-    judge_findings, parse_diff, judge_relax, judge_yourcall, judge_fresh,
+    judge_findings, parse_diff, judge_relax, judge_yourcall, judge_fresh, pick_completed,
 )
 
 FIX = Path(__file__).parent / "fixtures"
@@ -202,3 +202,12 @@ def test_yourcall_needs_the_rule_to_block_and_the_pipeline_green():
     red = classify(jobs(**{**{s: "success" for s in STAGES}, "dast": "failure", "gate": "failure"}))
     ok, notes = judge_yourcall(RULES_AFTER, red)
     assert not ok and any("dast" in n for n in notes)
+
+
+def test_the_newest_completed_run_is_picked_from_the_full_list():
+    # gh's --status completed filter lagged behind a run that had finished (2026-12-17): filter here instead
+    runs = [{"databaseId": 3, "headSha": "c", "status": "in_progress"},
+            {"databaseId": 2, "headSha": "b", "status": "completed"},
+            {"databaseId": 1, "headSha": "a", "status": "completed"}]
+    assert pick_completed(runs)["databaseId"] == 2
+    assert pick_completed([{"databaseId": 3, "headSha": "c", "status": "queued"}]) is None

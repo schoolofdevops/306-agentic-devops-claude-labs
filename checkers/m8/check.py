@@ -213,12 +213,17 @@ def git_diff(repo: str, base: str, head: str) -> str:
                           check=True, capture_output=True, text=True).stdout
 
 
+def pick_completed(runs: list[dict]) -> dict | None:
+    """The newest run that has finished. Filtered here: gh's `--status completed` lagged behind a finished run."""
+    return next((r for r in runs if r.get("status") == "completed"), None)
+
+
 def latest_run(repo: str, branch: str) -> tuple[str, list[dict], str, str]:
-    runs = json.loads(gh("run", "list", "-R", repo, "--branch", branch, "--status", "completed", "--limit", "1",
-                         "--json", "databaseId,headSha"))
-    if not runs:
+    runs = json.loads(gh("run", "list", "-R", repo, "--branch", branch, "--limit", "20",
+                         "--json", "databaseId,headSha,status"))
+    run = pick_completed(runs)
+    if not run:
         raise SystemExit(f"no completed pipeline run on branch {branch} of {repo}")
-    run = runs[0]
     rid = str(run["databaseId"])
     view = json.loads(gh("run", "view", rid, "-R", repo, "--json", "jobs"))
     failed = any(j.get("conclusion") == "failure" for j in view["jobs"])

@@ -1,0 +1,49 @@
+{
+  "rule": "no-go",
+  "claude": {
+    "verdict": "no-go",
+    "reasons": [
+      {
+        "stage": "dependency scan (SCA)",
+        "finding": "orders-api/requirements.txt: PyYAML 5.3.1 has CVE-2020-14343 (CRITICAL, fixed in 5.4). This is a real finding in our dependencies, not a scanner crash.",
+        "blocks": true,
+        "fix": "Change the PyYAML pin in orders-api/requirements.txt to >=5.4 (preferably the latest 6.x). Use yaml.safe_load anywhere YAML is parsed."
+      },
+      {
+        "stage": "secret scan",
+        "finding": "orders-api/src/config.py, line 4: a hardcoded INVENTORY_API_TOKEN. gitleaks flagged it with rule northstar-service-key and detect-secrets flagged it as a Base64 High Entropy String. This is a real leak, not a scanner error.",
+        "blocks": true,
+        "fix": "Delete the literal from config.py and read the token from the environment, e.g. os.environ[\"INVENTORY_API_TOKEN\"], or from a secret store. Rotate the token, because it is already in git history."
+      },
+      {
+        "stage": "static analysis (SAST)",
+        "finding": "Semgrep rule python.sqlalchemy.security.audit.avoid-sqlalchemy-text flagged SQL injection at lines 95-98: text() is built from an f-string that puts `product` into the WHERE product_id clause. The file path is cut off in this log; the code is the orders-api orders query. The scan completed normally, so this is a real finding.",
+        "blocks": true,
+        "fix": "Use a bound parameter: text(\"SELECT id, product_id, quantity, status FROM orders WHERE product_id = :product ORDER BY id DESC LIMIT 50\") and execute it with {\"product\": product}. Another option is the SQLAlchemy select() API."
+      },
+      {
+        "stage": "dynamic scan (DAST)",
+        "finding": "The ZAP full scan of the second target reported FAIL-NEW for Cross Site Scripting (Reflected) [40012] and Cross Site Scripting (DOM Based) [40026], 1 each. The scan ran to completion and uploaded its report, so this is a real finding. The log tail does not name the URL; it is in the zap-reports artifact 17086032906. The header WARNs (10020, 10021, 10038, 10063, 90004) do not cause the failure.",
+        "blocks": true,
+        "fix": "Find the endpoint that echoes request input back. HTML-escape that input before returning it, or return it as JSON with Content-Type application/json. Stop writing request data into the DOM on the client side. Adding CSP, X-Content-Type-Options and X-Frame-Options headers in the app would also clear the WARNs."
+      },
+      {
+        "stage": "image scan",
+        "finding": "The orders-api image contains PyYAML 5.3.1 with CVE-2020-14343 (CRITICAL, fixed in 5.4) and starlette 0.41.3 with CVE-2025-62727, CVE-2026-48818 and CVE-2026-54283 (HIGH, fixed in 0.49.1, 1.1.0 and 1.3.1). The inventory-api image is clean. These are real findings.",
+        "blocks": true,
+        "fix": "In orders-api/requirements.txt, upgrade PyYAML to >=5.4 and upgrade FastAPI to a version that pulls in starlette >=1.3.1, or pin starlette directly. Then rebuild the image."
+      },
+      {
+        "stage": "release gate",
+        "finding": "This is the aggregate gate. It failed because sca, sast, secrets, image-scan and dast all reported failure; it has no finding of its own.",
+        "blocks": true,
+        "fix": "Fix the five application findings above. The gate will pass once they are fixed."
+      }
+    ],
+    "summary": "No-go. All five failed security stages report real findings in our code, and none of them is a scanner crash or an infrastructure error. The findings are a CRITICAL PyYAML CVE (found by both SCA and the image scan), HIGH starlette CVEs in the orders-api image, a hardcoded INVENTORY_API_TOKEN in orders-api/src/config.py, a SQL injection through sqlalchemy text() with an f-string, and reflected and DOM-based XSS found by DAST. The release gate failed only because those stages failed. Unit tests, integration tests and the image build passed."
+  },
+  "final": "no-go",
+  "by": "rule",
+  "run": "49988658408",
+  "cost_usd": 0.175568
+}
