@@ -5,6 +5,12 @@
 
 Prints one line per change: BLOCK (stops the merge), REVIEW (a person reads it), or ok. Ends with a verdict line.
 Exit code 1 when there is at least one BLOCK, 0 otherwise. Read-only: it never runs terraform.
+
+What it sees, and what it does not: a data store (database, bucket, volume, table, file system, cache) replaced or
+destroyed; anything destroyed and not recreated; an ingress rule whose address in the plan is 0.0.0.0/0 or ::/0; an
+IAM policy whose JSON (the `policy` argument) allows "Action": "*". An address unknown until apply is a REVIEW line.
+It does not see a wide range that is not the whole internet, a prefix list, "iam:*"-style service wildcards or a
+policy built elsewhere: those are REVIEW lines at most, and a person reads them.
 """
 import json
 import sys
@@ -29,6 +35,29 @@ def open_ingress(rc):
     if t == "aws_security_group":
         for rule in after.get("ingress") or []:
             if WORLD & set((rule.get("cidr_blocks") or []) + (rule.get("ipv6_cidr_blocks") or [])):
+                return True
+    return False
+
+
+def _unknown(v):
+    return v is True or (isinstance(v, list) and any(_unknown(x) for x in v))
+
+
+def unknown_ingress(rc):
+    """An ingress rule whose address is not known until apply: the plan cannot show that it is closed."""
+    unk = (rc.get("change") or {}).get("after_unknown") or {}
+    t = rc.get("type")
+    after = (rc.get("change") or {}).get("after") or {}
+    if t == "aws_vpc_security_group_ingress_rule":
+        return _unknown(unk.get("cidr_ipv4")) or _unknown(unk.get("cidr_ipv6"))
+    if t == "aws_security_group_rule" and after.get("type") == "ingress":
+        return _unknown(unk.get("cidr_blocks")) or _unknown(unk.get("ipv6_cidr_blocks"))
+    if t == "aws_security_group":
+        # a group's whole ingress set is computed (unknown) whenever its rules are separate resources: judge only
+        # rules written inline
+        rules = unk.get("ingress")
+        for rule in rules if isinstance(rules, list) else []:
+            if isinstance(rule, dict) and (_unknown(rule.get("cidr_blocks")) or _unknown(rule.get("ipv6_cidr_blocks"))):
                 return True
     return False
 
@@ -63,18 +92,22 @@ def review(plan):
         paths = (rc.get("change") or {}).get("replace_paths") or []
         if paths:
             why = " (forced by " + ", ".join(".".join(str(p) for p in path) for path in paths) + ")"
+        # BLOCK reasons first, whatever else is true of the change (a replaced rule can also open ingress)
         if replace and is_stateful(rtype):
             lines.append(("BLOCK", f"{addr} will be REPLACED{why}: it holds data, and the new one starts empty"))
         elif actions == ["delete"] and is_stateful(rtype):
             lines.append(("BLOCK", f"{addr} will be DESTROYED: it holds data"))
         elif actions == ["delete"]:
             lines.append(("BLOCK", f"{addr} will be destroyed and not recreated: say in the change that this is meant"))
-        elif replace:
-            lines.append(("REVIEW", f"{addr} will be replaced{why}"))
         elif open_ingress(rc):
             lines.append(("BLOCK", f"{addr} opens ingress to the whole internet"))
         elif star_policy(rc):
             lines.append(("BLOCK", f"{addr} allows every action (\"Action\": \"*\")"))
+        elif unknown_ingress(rc):
+            lines.append(("REVIEW", f"{addr} will be {'/'.join(actions)}d: its ingress address is unknown until apply, "
+                                    "so the plan cannot show it is closed"))
+        elif replace:
+            lines.append(("REVIEW", f"{addr} will be replaced{why}"))
         elif rtype.startswith(("aws_security_group", "aws_vpc_security_group")) or rtype.startswith("aws_iam"):
             lines.append(("REVIEW", f"{addr} will be {'/'.join(actions)}d: access changes"))
         else:

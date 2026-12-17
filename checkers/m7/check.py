@@ -6,7 +6,9 @@ nothing left running after the teardown.
       *.tftest.hcl files (in it or in its tests/ folder). Passes when at least one test ran and none failed.
   python3 -m checkers.m7.check policy --plan plan.json
       Offline. The plan's JSON (`terraform show -json tfplan`) through conftest and checkers/m7/policy/ingress.rego:
-      no security group rule, in any of the three ways Terraform writes one, opens ingress to 0.0.0.0/0 or ::/0.
+      no security group rule, in any of the three ways Terraform writes one, opens ingress to 0.0.0.0/0 or ::/0,
+      and none has an ingress address that is unknown until apply (it fails closed). A wide range that is not the
+      whole internet, or a prefix list, is not judged.
   python3 -m checkers.m7.check plan --plan plan.json
       Offline. No resource that holds data (database, bucket, volume, table, file system, cache) is replaced or
       destroyed by the plan. Names the attribute that forces a replacement.
@@ -17,9 +19,10 @@ nothing left running after the teardown.
       Asks the emulator or the account (AWS CLI, read-only calls) for what is still there: VPCs other than the
       default, instances not terminated, RDS instances, buckets whose name starts with "northstar", Elastic IPs,
       unattached volumes and NAT gateways. The floci target uses test credentials and never reads your AWS profile.
-  python3 -m checkers.m7.check yourcall --state terraform.tfstate
-      "Your call": the state after the apply (the state file, or `terraform show -json`) has at least three hosts in at least two
-      availability zones.
+  python3 -m checkers.m7.check yourcall --state after.json [--before before.json]
+      "Your call": the state after the apply (the state file, or `terraform show -json`) has at least three hosts in at
+      least two availability zones. With --before (the state saved before the change), every host ID in it must still
+      be there: the hosts that existed were not replaced.
   python3 -m checkers.m7.check all --repo PATH --plan plan.json
       tests, policy and plan together; prints `m7: PASS` only when all three pass.
 
@@ -136,7 +139,8 @@ def check_policy(plan_path, runner=run_cmd):
         return Result("policy", True, ["no ingress open to the world (conftest, checkers/m7/policy/ingress.rego)"])
     if not fails:
         return Result("policy", False, [f"conftest failed: {(res.stderr or res.stdout).strip()[:300]}"])
-    return Result("policy", False, [f"open ingress: {f}" for f in sorted(fails)])
+    return Result("policy", False, [("cannot show it is closed: " if "unknown until apply" in f else "open ingress: ") + f
+                                    for f in sorted(fails)])
 
 
 # --- plan ----------------------------------------------------------------------------------------------------------
@@ -264,23 +268,41 @@ def check_teardown_live(target, runner=run_cmd, endpoint=FLOCI_ENDPOINT, profile
 
 # --- your call -----------------------------------------------------------------------------------------------------
 
-def check_yourcall(path):
+def hosts_in(path):
+    """(hosts' attribute dicts, error) from a state file or `terraform show -json` output."""
     state, err = read_json(path)
     if err:
-        return Result("yourcall", False, [err])
+        return None, err
     root = (state.get("values") or {}).get("root_module")
     if root is not None:  # `terraform show -json`
-        hosts = [(r.get("values") or {}) for r in _module_resources(root)
-                 if r.get("type") == "aws_instance" and r.get("mode", "managed") == "managed"]
-    elif "resources" in state:  # the state file itself
-        hosts = [i.get("attributes") or {} for r in state["resources"]
-                 if r.get("type") == "aws_instance" and r.get("mode") == "managed" for i in r.get("instances") or []]
-    else:
-        return Result("yourcall", False, [f"{path}: neither a state file nor `terraform show -json` output"])
+        return [(r.get("values") or {}) for r in _module_resources(root)
+                if r.get("type") == "aws_instance" and r.get("mode", "managed") == "managed"], None
+    if "resources" in state:  # the state file itself
+        return [i.get("attributes") or {} for r in state["resources"]
+                if r.get("type") == "aws_instance" and r.get("mode") == "managed" for i in r.get("instances") or []], None
+    return None, f"{path}: neither a state file nor `terraform show -json` output"
+
+
+def check_yourcall(path, before=None):
+    hosts, err = hosts_in(path)
+    if err:
+        return Result("yourcall", False, [err])
     zones = sorted({h.get("availability_zone") for h in hosts} - {None})
     line = f"{len(hosts)} host(s) in {len(zones)} availability zone(s)" + (f": {', '.join(zones)}" if zones else "")
     ok = len(hosts) >= 3 and len(zones) >= 2
-    return Result("yourcall", ok, [line + ("" if ok else "; needs at least 3 hosts in at least 2 zones")])
+    lines = [line + ("" if ok else "; needs at least 3 hosts in at least 2 zones")]
+    if before is not None:
+        old, err = hosts_in(before)
+        if err:
+            return Result("yourcall", False, lines + [err])
+        now = {h.get("id") for h in hosts}
+        gone = [h.get("id") for h in old if h.get("id") not in now]
+        if gone:
+            ok = False
+            lines += [f"host {i} from before is gone: it was replaced or destroyed" for i in gone]
+        else:
+            lines.append(f"{len(old)} host(s) from before still there, same IDs: " + ", ".join(h.get("id") or "?" for h in old))
+    return Result("yourcall", ok, lines)
 
 
 # --- command line --------------------------------------------------------------------------------------------------
@@ -304,7 +326,7 @@ def main(argv=None):
     s = sub.add_parser("teardown")
     s.add_argument("--state"); s.add_argument("--live", choices=["floci", "aws"])
     s.add_argument("--endpoint", default=FLOCI_ENDPOINT); s.add_argument("--profile"); s.add_argument("--region", default="us-east-1")
-    s = sub.add_parser("yourcall"); s.add_argument("--state", required=True)
+    s = sub.add_parser("yourcall"); s.add_argument("--state", required=True); s.add_argument("--before")
     s = sub.add_parser("all"); s.add_argument("--repo", required=True); s.add_argument("--plan", required=True)
     a = p.parse_args(argv)
     if a.mode == "tests":
@@ -320,7 +342,7 @@ def main(argv=None):
                                                                                 profile=a.profile, region=a.region)
         return report([r], "m7 teardown")
     if a.mode == "yourcall":
-        return report([check_yourcall(a.state)], "m7 yourcall")
+        return report([check_yourcall(a.state, a.before)], "m7 yourcall")
     return report([check_tests(Path(a.repo).resolve()), check_policy(a.plan), check_plan(a.plan)])
 
 

@@ -96,9 +96,12 @@ The review prints one line per change. **A `BLOCK` line stops the merge**:
   `aws_ebs_volume`, `aws_dynamodb_table`, `aws_efs_file_system`, `aws_elasticache_*`). A replaced database is a new,
   empty one. The script names the attribute that forces the replacement (`replace_paths` in the plan JSON);
 - a **delete of a resource that is not being replaced**, unless the change says it is meant;
-- **ingress opened to the world**, or an IAM policy with `"Action": "*"`.
+- **ingress opened to the world** (`0.0.0.0/0` or `::/0` written in the plan), or an IAM policy whose `policy` JSON
+  has `"Action": "*"`.
 
-`REVIEW` lines (other replacements, security group changes) need a person to read them. Quote every `BLOCK` and
+`REVIEW` lines (other replacements, security group and IAM changes, and an ingress address that is unknown until
+apply) need a person to read them. The script sees only what is written in the plan: a range that is wide but not
+the whole internet, a prefix list, an `"iam:*"` wildcard or a policy built somewhere else is at most a REVIEW line. Quote every `BLOCK` and
 `REVIEW` line in your report, with the reason, and propose a way that does not need it: a `moved` block for a
 renamed address, a new resource next to the old one, or a planned migration with a snapshot. Never "fix" a
 `BLOCK` by weakening the rule, and never pass `-target` or `-replace` to hide one.
