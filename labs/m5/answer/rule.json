@@ -1,0 +1,1 @@
+{"permissions": {"deny": ["Bash(docker *)", "Bash(*owner.env*)", "Bash(*NORTHSTAR_DB_ENV*)", "Read(**/.secrets/**)", "Edit(**/bin/psql)", "Write(**/bin/psql)"]}}
