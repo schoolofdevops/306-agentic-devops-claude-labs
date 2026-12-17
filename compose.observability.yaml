@@ -1,0 +1,50 @@
+# Prometheus, Alertmanager and Grafana beside the application, from the observability-setup skill.
+# Use it together with compose.yaml:
+#   docker compose -f compose.yaml -f compose.observability.yaml up -d --build --wait
+# Every port listens on 127.0.0.1 only. Ports move with PROMETHEUS_PORT, ALERTMANAGER_PORT and GRAFANA_PORT.
+# Grafana's admin password is read from .secrets/grafana-admin.password (never committed; labs/m9/up.sh makes it).
+# Every container has a memory limit: the lab runs on a laptop's Docker VM, next to other work.
+services:
+  postgres: { mem_limit: 256m }
+  migrate: { mem_limit: 192m }
+  inventory-api: { mem_limit: 64m }
+  orders-api: { mem_limit: 256m }
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=1d
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    volumes: ["./observability/prometheus:/etc/prometheus:ro"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"], interval: 5s, retries: 30 }
+    mem_limit: 384m
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
+    ports: ["127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"]
+    volumes: ["./observability/alertmanager:/etc/alertmanager:ro"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9093/-/ready"], interval: 5s, retries: 30 }
+    mem_limit: 64m
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    secrets: [grafana_admin]
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"], interval: 5s, retries: 60 }
+    mem_limit: 320m
+    depends_on: [prometheus]
+
+secrets:
+  grafana_admin:
+    file: ./.secrets/grafana-admin.password
