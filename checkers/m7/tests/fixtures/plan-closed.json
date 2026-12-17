@@ -1,0 +1,10 @@
+{"format_version":"1.2","resource_changes":[
+{"address":"module.ns.aws_vpc_security_group_ingress_rule.ssh","type":"aws_vpc_security_group_ingress_rule","change":{"actions":["create"],"after":{"cidr_ipv4":"203.0.113.10/32","from_port":22}}},
+{"address":"module.ns.aws_vpc_security_group_ingress_rule.db","type":"aws_vpc_security_group_ingress_rule","change":{"actions":["create"],"after":{"cidr_ipv4":null,"referenced_security_group_id":null,"from_port":5432}}},
+{"address":"module.ns.aws_vpc_security_group_egress_rule.all","type":"aws_vpc_security_group_egress_rule","change":{"actions":["create"],"after":{"cidr_ipv4":"0.0.0.0/0"}}},
+{"address":"module.ns.aws_security_group.hosts","type":"aws_security_group","change":{"actions":["create"],"after":{"ingress":[]}}},
+{"address":"module.ns.aws_db_instance.this","type":"aws_db_instance","change":{"actions":["update"],"after":{"engine_version":"17"}}},
+{"address":"module.ns.aws_instance.host[0]","type":"aws_instance","change":{"actions":["delete","create"],"after":{"ami":"ami-2"},"replace_paths":[["ami"]]}},
+{"address":"module.ns.aws_s3_bucket.assets","type":"aws_s3_bucket","change":{"actions":["no-op"],"after":{}}},
+{"address":"module.ns.aws_vpc_security_group_ingress_rule.old","type":"aws_vpc_security_group_ingress_rule","change":{"actions":["delete"],"after":null}}
+]}

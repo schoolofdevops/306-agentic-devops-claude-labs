@@ -1,0 +1,4 @@
+{"format_version":"1.2","resource_changes":[
+{"address":"module.northstar.aws_db_instance.orders","type":"aws_db_instance","change":{"actions":["delete","create"],"after":{"username":"orders"},"replace_paths":[["username"]]}},
+{"address":"module.northstar.aws_s3_bucket.assets","type":"aws_s3_bucket","change":{"actions":["update"],"after":{}}}
+]}

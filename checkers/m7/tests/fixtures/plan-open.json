@@ -1,0 +1,6 @@
+{"format_version":"1.2","resource_changes":[
+{"address":"aws_security_group.web","type":"aws_security_group","change":{"actions":["create"],"after":{"ingress":[{"cidr_blocks":["0.0.0.0/0"],"ipv6_cidr_blocks":[],"from_port":22,"to_port":22,"protocol":"tcp"}]}}},
+{"address":"aws_security_group_rule.http","type":"aws_security_group_rule","change":{"actions":["create"],"after":{"type":"ingress","cidr_blocks":["10.0.0.0/8","0.0.0.0/0"],"from_port":80,"to_port":80}}},
+{"address":"aws_vpc_security_group_ingress_rule.app6","type":"aws_vpc_security_group_ingress_rule","change":{"actions":["create"],"after":{"cidr_ipv6":"::/0","from_port":8080}}},
+{"address":"aws_security_group_rule.out","type":"aws_security_group_rule","change":{"actions":["create"],"after":{"type":"egress","cidr_blocks":["0.0.0.0/0"],"from_port":0,"to_port":0}}}
+]}
