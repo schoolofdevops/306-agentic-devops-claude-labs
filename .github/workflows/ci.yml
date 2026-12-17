@@ -95,3 +95,13 @@ jobs:
       - name: trivy, HIGH and CRITICAL in dependencies
         run: docker run --rm -v "$PWD:/src" -w /src $TRIVY_IMAGE fs --scanners vuln --severity HIGH,CRITICAL
              --ignorefile security/trivyignore --exit-code 1 --no-progress .
+
+  # 5. Static analysis (SAST), from the pinned container: a crash must not look like a finding.
+  sast:
+    name: static analysis (SAST)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: semgrep, blocking findings
+        run: docker run --rm -v "$PWD:/src" -w /src $SEMGREP_IMAGE
+             semgrep scan --metrics=off --config p/python --config p/golang --severity ERROR --error .
