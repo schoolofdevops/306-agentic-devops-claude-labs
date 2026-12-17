@@ -1,0 +1,5 @@
+Decisions:
+1. place-order: 99.5%, as proposed. The 404 and 409 cases that come back as 503 count as failures, as the code does today; say so in docs/slo.md.
+2. inventory-api: only the stock read, GET /api/v1/products/{id} (a customer sees "in stock" from it, and every order starts with it), named stock-read, at 99%. Not reserve: no customer calls it.
+3. No browse-products and no latency objective for now.
+Go ahead with steps 4 to 7, each command on its own, and commit after each step.

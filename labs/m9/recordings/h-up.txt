@@ -1,0 +1,289 @@
+added .secrets/ to .gitignore
+Grafana admin password written to .secrets/grafana-admin.password
+time="2026-12-18T00:16:20+05:30" level=warning msg="Docker Compose requires buildx plugin to be installed"
+ Image northstar/inventory-api:ci Building 
+ Image northstar/orders-api:ci Building 
+ Image northstar/inventory-api:ci Building 
+ Image northstar/orders-api:ci Building 
+Sending build context to Docker daemon  7.907kB
+Sending build context to Docker daemon  27.89kB
+Step 1/14 : FROM golang:1.27-alpine AS builder
+Step 1/18 : FROM python:3.13-slim AS builder
+ ---> 5f45016684b6
+Step 2/14 : WORKDIR /src
+ ---> 168d3a5d10f2
+Step 2/18 : WORKDIR /app
+ ---> Using cache
+ ---> 7abdebe06b07
+Step 3/14 : COPY go.mod go.sum ./
+ ---> Using cache
+ ---> 7c3f9376c0e9
+Step 3/18 : COPY requirements.txt .
+ ---> 4695ede06a13
+Step 4/18 : RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+ ---> Running in 89958c03c317
+Collecting fastapi==0.168.1 (from -r requirements.txt (line 1))
+  Downloading fastapi-0.168.1-py3-none-any.whl.metadata (27 kB)
+Collecting uvicorn==0.34.0 (from uvicorn[standard]==0.34.0->-r requirements.txt (line 2))
+  Downloading uvicorn-0.34.0-py3-none-any.whl.metadata (6.5 kB)
+ ---> 041326a96901
+Step 4/14 : RUN go mod download
+ ---> Running in 309dccecb8a5
+Collecting sqlalchemy==2.0.36 (from sqlalchemy[asyncio]==2.0.36->-r requirements.txt (line 3))
+  Downloading SQLAlchemy-2.0.36-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (9.7 kB)
+Collecting asyncpg==0.30.0 (from -r requirements.txt (line 4))
+  Downloading asyncpg-0.30.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (5.0 kB)
+Collecting httpx==0.28.1 (from -r requirements.txt (line 5))
+  Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+Collecting PyYAML==6.0.2 (from -r requirements.txt (line 6))
+  Downloading PyYAML-6.0.2-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (2.1 kB)
+Collecting pydantic==2.10.4 (from -r requirements.txt (line 7))
+  Downloading pydantic-2.10.4-py3-none-any.whl.metadata (29 kB)
+Collecting pydantic-settings==2.7.1 (from -r requirements.txt (line 8))
+  Downloading pydantic_settings-2.7.1-py3-none-any.whl.metadata (3.5 kB)
+Collecting prometheus-client==0.21.1 (from -r requirements.txt (line 9))
+  Downloading prometheus_client-0.21.1-py3-none-any.whl.metadata (1.8 kB)
+Collecting starlette>=1.6.0 (from fastapi==0.168.1->-r requirements.txt (line 1))
+  Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting anyio>=4.1.0 (from fastapi==0.168.1->-r requirements.txt (line 1))
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting typing-extensions>=4.13.0 (from fastapi==0.168.1->-r requirements.txt (line 1))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting typing-inspection>=0.4.2 (from fastapi==0.168.1->-r requirements.txt (line 1))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting annotated-doc>=0.0.2 (from fastapi==0.168.1->-r requirements.txt (line 1))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+Collecting opentelemetry-api>=1.44.0 (from fastapi==0.168.1->-r requirements.txt (line 1))
+  Downloading opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+Collecting click>=7.0 (from uvicorn==0.34.0->uvicorn[standard]==0.34.0->-r requirements.txt (line 2))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting h11>=0.8 (from uvicorn==0.34.0->uvicorn[standard]==0.34.0->-r requirements.txt (line 2))
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting certifi (from httpx==0.28.1->-r requirements.txt (line 5))
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx==0.28.1->-r requirements.txt (line 5))
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting idna (from httpx==0.28.1->-r requirements.txt (line 5))
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting annotated-types>=0.6.0 (from pydantic==2.10.4->-r requirements.txt (line 7))
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+ ---> Removed intermediate container 309dccecb8a5
+ ---> 13ea2bef76c9
+Step 5/14 : COPY . .
+ ---> b508261fff65
+Step 6/14 : RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /inventory-api ./cmd/server
+ ---> Running in 0f74f8247aa1
+Collecting pydantic-core==2.27.2 (from pydantic==2.10.4->-r requirements.txt (line 7))
+  Downloading pydantic_core-2.27.2-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (6.6 kB)
+Collecting python-dotenv>=0.21.0 (from pydantic-settings==2.7.1->-r requirements.txt (line 8))
+  Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Collecting greenlet!=0.4.17 (from sqlalchemy[asyncio]==2.0.36->-r requirements.txt (line 3))
+  Downloading greenlet-3.5.6-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl.metadata (3.8 kB)
+Collecting httptools>=0.6.3 (from uvicorn[standard]==0.34.0->-r requirements.txt (line 2))
+  Downloading httptools-0.9.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (3.5 kB)
+Collecting uvloop!=0.15.0,!=0.15.1,>=0.14.0 (from uvicorn[standard]==0.34.0->-r requirements.txt (line 2))
+  Downloading uvloop-0.24.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (4.9 kB)
+Collecting watchfiles>=0.13 (from uvicorn[standard]==0.34.0->-r requirements.txt (line 2))
+  Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (4.9 kB)
+Collecting websockets>=10.4 (from uvicorn[standard]==0.34.0->-r requirements.txt (line 2))
+  Downloading websockets-17.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (6.3 kB)
+Downloading fastapi-0.168.1-py3-none-any.whl (164 kB)
+Downloading uvicorn-0.34.0-py3-none-any.whl (62 kB)
+Downloading SQLAlchemy-2.0.36-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (3.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 4.2 MB/s  0:00:00
+Downloading asyncpg-0.30.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (3.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 3.1 MB/s  0:00:01
+Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+Downloading PyYAML-6.0.2-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (733 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 733.4/733.4 kB 4.3 MB/s  0:00:00
+Downloading pydantic-2.10.4-py3-none-any.whl (431 kB)
+Downloading pydantic_settings-2.7.1-py3-none-any.whl (29 kB)
+Downloading prometheus_client-0.21.1-py3-none-any.whl (54 kB)
+Downloading pydantic_core-2.27.2-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (1.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.8/1.8 MB 4.7 MB/s  0:00:00
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading greenlet-3.5.6-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl (614 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 614.4/614.4 kB 5.6 MB/s  0:00:00
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading httptools-0.9.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (516 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading uvloop-0.24.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (4.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 4.1 MB/s  0:00:01
+Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (454 kB)
+Downloading websockets-17.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (227 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Installing collected packages: websockets, uvloop, typing-extensions, PyYAML, python-dotenv, prometheus-client, idna, httptools, h11, greenlet, click, certifi, asyncpg, annotated-types, annotated-doc, uvicorn, typing-inspection, sqlalchemy, pydantic-core, opentelemetry-api, httpcore, anyio, watchfiles, starlette, pydantic, httpx, pydantic-settings, fastapi
+
+Successfully installed PyYAML-6.0.2 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 asyncpg-0.30.0 certifi-2026.11.20 click-8.5.1 fastapi-0.168.1 greenlet-3.5.6 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.28.1 idna-3.22 opentelemetry-api-1.46.2 prometheus-client-0.21.1 pydantic-2.10.4 pydantic-core-2.27.2 pydantic-settings-2.7.1 python-dotenv-1.2.4 sqlalchemy-2.0.36 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.34.0 uvloop-0.24.0 watchfiles-1.3.0 websockets-17.4
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0m[91m
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[0m ---> Removed intermediate container 89958c03c317
+ ---> 0065d5dda540
+Step 5/18 : FROM python:3.13-slim
+ ---> 168d3a5d10f2
+Step 6/18 : RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*  && python -m pip uninstall -y pip setuptools 2>/dev/null; rm -rf /usr/local/lib/python3.13/ensurepip  && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+ ---> Using cache
+ ---> b8e01b5fa11d
+Step 7/18 : WORKDIR /app
+ ---> Using cache
+ ---> e8a9bba6dbb8
+Step 8/18 : COPY --from=builder /install /usr/local
+ ---> e4dd5ce62e22
+Step 9/18 : COPY src/ src/
+ ---> 194af41c34e3
+Step 10/18 : COPY static/ static/
+ ---> bc6434f6733e
+Step 11/18 : COPY config/ config/
+ ---> 4ba784093850
+Step 12/18 : COPY migrations/ migrations/
+ ---> 3e8dac311b5f
+Step 13/18 : ENV PORT=8080 PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ ---> Running in f4993ab9cb09
+ ---> Removed intermediate container f4993ab9cb09
+ ---> faaa9b9786eb
+Step 14/18 : USER 10001
+ ---> Running in 27f84b1ea17b
+ ---> Removed intermediate container 27f84b1ea17b
+ ---> 7ff7a28e9b78
+Step 15/18 : EXPOSE 8080
+ ---> Running in 4d3d3138d9ea
+ ---> Removed intermediate container 0f74f8247aa1
+ ---> cf92c7d71990
+Step 7/14 : FROM gcr.io/distroless/static-debian12:nonroot
+ ---> afa5c872c891
+Step 8/14 : COPY --from=builder /inventory-api /inventory-api
+ ---> 6ce624dc56d1
+Step 9/14 : COPY testdata/products.json /data/products.json
+ ---> Removed intermediate container 4d3d3138d9ea
+ ---> 126ccf0b3e8e
+Step 16/18 : HEALTHCHECK --interval=10s --timeout=3s CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+ ---> Running in 21b56ade8c15
+ ---> b4d937074b53
+Step 10/14 : ENV PORT=8081 DATA_PATH=/data/products.json
+ ---> Running in 637560fb1b39
+ ---> Removed intermediate container 637560fb1b39
+ ---> 41c534ba6e08
+Step 11/14 : USER 65532:65532
+ ---> Running in 61427d2298d1
+ ---> Removed intermediate container 61427d2298d1
+ ---> e479aa128dfb
+Step 12/14 : EXPOSE 8081
+ ---> Running in b238b16e4eec
+ ---> Removed intermediate container b238b16e4eec
+ ---> 33ab9a16366d
+Step 13/14 : ENTRYPOINT ["/inventory-api"]
+ ---> Running in e38a7e85b827
+ ---> Removed intermediate container e38a7e85b827
+ ---> 6fb8e904178a
+Step 14/14 : LABEL com.docker.compose.image.builder=classic
+ ---> Running in 24b2b7a2fa1c
+ ---> Removed intermediate container 21b56ade8c15
+ ---> 115c0d122c46
+Step 17/18 : CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8080"]
+ ---> Running in f3fffd0afca4
+ ---> Removed intermediate container 24b2b7a2fa1c
+ ---> 3135814d833a
+Successfully built 3135814d833a
+Successfully tagged northstar/inventory-api:ci
+ Image northstar/inventory-api:ci Built 
+ Image northstar/inventory-api:ci Built 
+ ---> Removed intermediate container f3fffd0afca4
+ ---> ca44644ead52
+Step 18/18 : LABEL com.docker.compose.image.builder=classic
+ ---> Running in b58cbd3800c3
+ ---> Removed intermediate container b58cbd3800c3
+ ---> 6b7429561a5e
+Successfully built 6b7429561a5e
+Successfully tagged northstar/orders-api:ci
+ Image northstar/orders-api:ci Built 
+ Image northstar/orders-api:ci Built 
+ Network obsm9r_default Creating 
+ Network obsm9r_default Created 
+ Volume obsm9r_grafana-data Creating 
+ Volume obsm9r_grafana-data Created 
+ Volume obsm9r_prometheus-data Creating 
+ Volume obsm9r_prometheus-data Created 
+ Container obsm9r-alertmanager-1 Creating 
+ Container obsm9r-prometheus-1 Creating 
+ Container obsm9r-postgres-1 Creating 
+ Container obsm9r-inventory-api-1 Creating 
+ Container obsm9r-inventory-api-1 Created 
+ Container obsm9r-prometheus-1 Created 
+ Container obsm9r-grafana-1 Creating 
+ Container obsm9r-alertmanager-1 Created 
+ Container obsm9r-postgres-1 Created 
+ Container obsm9r-migrate-1 Creating 
+ Container obsm9r-migrate-1 Created 
+ Container obsm9r-orders-api-1 Creating 
+ Container obsm9r-grafana-1 Created 
+ Container obsm9r-orders-api-1 Created 
+ Container obsm9r-inventory-api-1 Starting 
+ Container obsm9r-postgres-1 Starting 
+ Container obsm9r-prometheus-1 Starting 
+ Container obsm9r-alertmanager-1 Starting 
+ Container obsm9r-alertmanager-1 Started 
+ Container obsm9r-inventory-api-1 Started 
+ Container obsm9r-prometheus-1 Started 
+ Container obsm9r-grafana-1 Starting 
+ Container obsm9r-postgres-1 Started 
+ Container obsm9r-postgres-1 Waiting 
+ Container obsm9r-grafana-1 Started 
+ Container obsm9r-postgres-1 Healthy 
+ Container obsm9r-migrate-1 Starting 
+ Container obsm9r-migrate-1 Started 
+ Container obsm9r-migrate-1 Waiting 
+ Container obsm9r-migrate-1 Exited 
+ Container obsm9r-orders-api-1 Starting 
+ Container obsm9r-orders-api-1 Started 
+ Container obsm9r-inventory-api-1 Waiting 
+ Container obsm9r-migrate-1 Waiting 
+ Container obsm9r-orders-api-1 Waiting 
+ Container obsm9r-grafana-1 Waiting 
+ Container obsm9r-prometheus-1 Waiting 
+ Container obsm9r-alertmanager-1 Waiting 
+ Container obsm9r-postgres-1 Waiting 
+ Container obsm9r-migrate-1 Exited 
+ Container obsm9r-prometheus-1 Healthy 
+ Container obsm9r-alertmanager-1 Healthy 
+ Container obsm9r-inventory-api-1 Healthy 
+ Container obsm9r-postgres-1 Healthy 
+ Container obsm9r-grafana-1 Healthy 
+ Container obsm9r-orders-api-1 Healthy 
+ Container obsm9r-prometheus-1 Killing 
+ Container obsm9r-prometheus-1 Killed 
+Prometheus reloaded its configuration and rules
+alertmanager	Up 23 seconds (healthy)
+grafana	Up 22 seconds (healthy)
+inventory-api	Up 23 seconds
+orders-api	Up 11 seconds (healthy)
+postgres	Up 23 seconds (healthy)
+prometheus	Up 23 seconds (healthy)
+service account claude-scratch: org role Viewer, Edit on folder 'Scratch (Claude)' (uid scratch)
+token written to $NORTHSTAR/.secrets/grafana-claude.token (mode 600; never commit .secrets/)
+what this token may write, asked of Grafana itself:
+  ALLOWED  200  save a dashboard in the scratch folder
+  refused  403  save a dashboard in the Northstar folder (Access denied to save dashboard)
+  refused  403  save a dashboard at the top level (no folder) (Access denied to save dashboard)
+  refused  403  create a new folder (not enough permissions to create a folder in the selected location)
+  refused  403  change the Prometheus data source (You'll need additional permissions to perform this action. Permissions needed: datasources:write)
+  refused  403  write an organisation annotation (Access denied to save the annotation)
+  ALLOWED  202  create a Grafana alert rule in the scratch folder
+scratch only, for dashboards: written in the scratch folder, refused everywhere else tested.
+note: Edit on a folder also lets the token create Grafana alert rules IN that folder (the last line).
+orders-api     http://127.0.0.1:28080
+inventory-api  http://127.0.0.1:28081
+Prometheus     http://127.0.0.1:19090
+Alertmanager   http://127.0.0.1:19093
+Grafana        http://127.0.0.1:13000  (user admin, password in .secrets/grafana-admin.password)
+$LABS/labs/m9/up.sh ~/work/courses/306/.scratch/m9r/northstar  0.34s user 0.43s system 0% cpu 3:00.19 total

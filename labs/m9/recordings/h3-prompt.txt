@@ -1,0 +1,2 @@
+Use our observability-setup skill: steps 4 to 7 (objectives, alerts, a dashboard per service, docs/slo.md). Prometheus is reachable only through the Grafana MCP server; its token may write only in the Scratch folder.
+Show me the step 1 table and propose each objective with its reason. Do not write slo.toml until I decide.

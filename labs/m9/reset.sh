@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Put Module 9 back to its start. It DELETES work: the running stack AND its data (database, metrics, Grafana:
-# docker compose down -v), every uncommitted change, every untracked file (git clean -fd), and every commit on main
-# after the m9-start tag (git reset --hard). Ignored files (.secrets/) and your other branches are kept.
+# docker compose down -v), every uncommitted change, every untracked file (git clean -fd), every commit on main after
+# the m9-start tag (git reset --hard), and the module's work branch `observability` (git branch -D). Ignored files
+# (.secrets/) and your other branches are kept.
 #   labs/m9/reset.sh ~/northstar --dry-run    # print what would be lost, change nothing
 #   labs/m9/reset.sh ~/northstar              # reset
 set -euo pipefail
@@ -20,13 +21,17 @@ if [[ "$DRY" == "--dry-run" ]]; then
   show() { if [[ -n "$1" ]]; then sed 's/^/    /' <<<"$1"; else echo "    (none)"; fi; }
   echo "- uncommitted changes and untracked files:"; show "$(git -C "$REPO" status --short)"
   echo "- commits on main after m9-start:"; show "$(git -C "$REPO" log --oneline m9-start..main)"
+  if git -C "$REPO" rev-parse -q --verify observability >/dev/null; then
+    echo "- the branch observability, deleted with its commits:"; show "$(git -C "$REPO" log --oneline m9-start..observability)"
+  fi
   [[ -n "$running" ]] && echo "- the running stack and its data (database, metrics, Grafana)"
-  others="$(git -C "$REPO" branch --format='%(refname:short)' | grep -vx main | tr '\n' ' ' || true)"
+  others="$(git -C "$REPO" branch --format='%(refname:short)' | grep -vx -e main -e observability | tr '\n' ' ' || true)"
   echo "other branches are kept: ${others:-(none)}"
   exit 0
 fi
 if [[ -n "$running" ]]; then
   docker compose "${files[@]}" down -v --remove-orphans >/dev/null 2>&1 && echo "stack stopped (docker compose down -v)"
 fi
-git -C "$REPO" checkout -q main && git -C "$REPO" reset -q --hard m9-start && git -C "$REPO" clean -qfd
+git -C "$REPO" checkout -q -f main && git -C "$REPO" reset -q --hard m9-start && git -C "$REPO" clean -qfd
+git -C "$REPO" branch -q -D observability 2>/dev/null && echo "branch observability deleted"
 echo "repository reset to m9-start ($(git -C "$REPO" log -1 --format=%h))"

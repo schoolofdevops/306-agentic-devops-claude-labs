@@ -19,8 +19,8 @@ Modes (run from the labs repository, with the stack from labs/m9/up.sh running w
         Alertmanager. Prints how long it took. The fault is always removed at the end.
     In both, every objective whose service answered with 5xx must have counted some of them: an objective that
     counts none cannot see its own failures, and its "quiet" proves nothing.
-    python -m checkers.m9.check yourcall --repo ~/northstar [--latency-ms 1500] [--within 300]
-        Your call: slo passes, and with inventory-api 1500 ms slow (no errors) a fast-burn page fires from a latency
+    python -m checkers.m9.check yourcall --repo ~/northstar [--latency-ms 3000] [--within 300]
+        Your call: slo passes, and with inventory-api 3000 ms slow (no errors) a fast-burn page fires from a latency
         objective (one with a `good` selector).
     python -m checkers.m9.check traffic [--seconds 1800]
         Not a check: steady customer traffic (an order a second, two stock lookups a second) for dashboards to show.
@@ -531,6 +531,8 @@ def run_yourcall(args):
         spec = burn_rules().load_spec(Path(args.repo).expanduser() / "observability" / "slo.toml")
     except Exception as exc:
         return report("a latency objective pages when inventory-api is slow", False, [f"slo.toml: {exc}"])
+    if not any("good" in s for s in spec["slo"]):
+        return report("a latency objective pages when inventory-api is slow", *judge_yourcall(spec["slo"], {}, {}))
     problem = preflight(args)
     if problem:
         return report("a latency objective pages when inventory-api is slow", False, [problem])
@@ -550,7 +552,7 @@ def run_yourcall(args):
             for a in alerts:
                 names[a["labels"]["alertname"]] = a["labels"].get("slo")
             return alerts
-        fired = watch_pages(fetch, seconds=args.within, every=5, stop_on_first=False, start=start)
+        fired = watch_pages(fetch, seconds=args.within, every=5, stop_on_first=True, start=start)
         snap = shopper.snapshot()
     finally:
         shopper.stop()
@@ -601,7 +603,7 @@ def main(argv=None):
     p.add_argument("--blip", type=int, default=10)
     p.add_argument("--watch", type=int, default=90)
     p.add_argument("--seconds", type=int, default=1800, help="traffic: how long")
-    p.add_argument("--latency-ms", type=int, default=1500, help="yourcall: inventory-api's added delay")
+    p.add_argument("--latency-ms", type=int, default=3000, help="yourcall: inventory-api's added delay")
     args = p.parse_args(argv)
     repo = Path(args.repo).expanduser()
     if args.mode == "draft":

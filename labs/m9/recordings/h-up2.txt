@@ -1,0 +1,2 @@
+Prometheus reloaded its configuration and rules
+scratch only, for dashboards: written in the scratch folder, refused everywhere else tested.

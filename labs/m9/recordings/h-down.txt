@@ -1,0 +1,3 @@
+ Volume obsm9r_grafana-data Removed 
+ Network obsm9r_default Removed 
+stack stopped, its volumes deleted

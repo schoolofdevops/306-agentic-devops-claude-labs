@@ -1,0 +1,26 @@
+traffic to http://127.0.0.1:28080 and http://127.0.0.1:28081 for 3600 s (Ctrl-C stops it)
+  177 requests, 0 failed
+  356 requests, 0 failed
+  535 requests, 0 failed
+  713 requests, 0 failed
+  891 requests, 0 failed
+  1066 requests, 23 failed
+  1245 requests, 23 failed
+  1407 requests, 23 failed
+  1583 requests, 119 failed
+  1770 requests, 149 failed
+  1955 requests, 217 failed
+  2133 requests, 338 failed
+  2293 requests, 358 failed
+  2458 requests, 400 failed
+  2655 requests, 401 failed
+  2840 requests, 404 failed
+  3016 requests, 404 failed
+  3195 requests, 404 failed
+  3372 requests, 404 failed
+  3537 requests, 404 failed
+  3712 requests, 404 failed
+  3893 requests, 404 failed
+  4071 requests, 404 failed
+  4249 requests, 404 failed
+  4440 requests, 404 failed

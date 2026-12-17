@@ -1,0 +1,10 @@
+Services up
+Request rate
+Error ratio (5xx)
+p95 latency
+Request rate by service
+Error ratio by service
+Latency p50 / p95 / p99
+Requests by status
+Request rate by route
+p95 latency by route

@@ -1,0 +1,21 @@
+period 30 days, time scale 12 (LAB: windows shortened)
+
+place-order (orders-api): objective 99.50%, error budget 0.50% of requests
+  protects: a customer places an order (POST /api/v1/orders)
+  code:     orders-api/src/routes.py:create_order
+  severity burn  factor  threshold  windows here  in production  budget spent in long window
+  page     fast    14.4      7.20%  5m / 25s      1h / 5m        2%
+  page     slow       6      3.00%  30m / 2m30s   6h / 30m       5%
+  ticket   day        3      1.50%  2h / 10m      1d / 2h        10%
+  ticket   days       1      0.50%  6h / 30m      3d / 6h        10%
+  at 42.0% errors the fast-burn page fires after about 51 s of errors (from a clean window; add up to one scrape and one evaluation interval)
+
+stock-read (inventory-api): objective 99.00%, error budget 1.00% of requests
+  protects: a customer sees whether a product is in stock (GET /api/v1/products/{id}); every order starts with it
+  code:     inventory-api/internal/handler/handler.go:/api/v1/products/{id}
+  severity burn  factor  threshold  windows here  in production  budget spent in long window
+  page     fast    14.4     14.40%  5m / 25s      1h / 5m        2%
+  page     slow       6      6.00%  30m / 2m30s   6h / 30m       5%
+  ticket   day        3      3.00%  2h / 10m      1d / 2h        10%
+  ticket   days       1      1.00%  6h / 30m      3d / 6h        10%
+  at 42.0% errors the fast-burn page fires after about 103 s of errors (from a clean window; add up to one scrape and one evaluation interval)

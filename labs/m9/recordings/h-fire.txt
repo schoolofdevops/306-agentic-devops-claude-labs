@@ -1,0 +1,3 @@
+NOT yet  a real fault pages within the window
+        - Prometheus holds only about 230 s of samples, less than the 300 s fast-burn window: wait about 45 s (with traffic running) and run again
+m9 fire: NOT yet
