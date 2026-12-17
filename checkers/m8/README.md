@@ -1,21 +1,21 @@
-# M8 checker: does your pipeline catch what it should?
+# M8 checker: does your pipeline catch what it should, and refuse a weakened fix?
 
-Run it after your pipeline has run on two branches of your Northstar repository: the one that still has the
-four planted problems, and the one where you fixed them.
+Run from the labs repository. It never compares your files with an answer.
 
 ```bash
-python -m checkers.m8.check --repo <you>/<your-northstar> --planted-branch main --fixed-branch fix-findings
+python3 -m checkers.m8.check findings --file ~/northstar/findings.md          # Your turn first
+python3 -m checkers.m8.check pipeline --repo <you>/northstar --planted-branch main --fixed-branch fix-findings
+python3 -m checkers.m8.check relax --repo ~/northstar --base main --head fix-findings
+python3 -m checkers.m8.check yourcall --repo <you>/northstar --branch <your branch>
 ```
 
-It reads the results from GitHub (`gh` must be signed in) and passes when:
+- **pipeline** (reads GitHub with `gh`): on the planted branch each security stage is red and its failed log shows its
+  own planted finding (a crash does not count), unit and integration tests pass, the release gate blocks; on the fix
+  branch every stage passes; CODEOWNERS covers `.github/` and the rule files.
+- **relax** (git only): the fix changes application code, touches nothing in `.github/`, `security/` or `.claude/`,
+  adds no ignore entry and no inline suppression.
+- **yourcall**: `security/zap-rules.tsv` makes 10021 FAIL, and the branch's latest run is green.
 
-1. on the planted code, the dependency scan, static analysis, secret scan, image scan and DAST each fail, the unit
-   and integration tests pass, and the release gate blocks;
-2. on the fixed code, every stage passes;
-3. CODEOWNERS covers the workflow and the security rule files, so an agent cannot weaken them unreviewed.
-
-Stages are found by words in your job names: unit, integration, dependency or SCA, static or SAST, secret,
-image scan, DAST or dynamic, gate or release. Name your jobs so each stage is clear.
-
-It does not compare your files with any answer: your pipeline can look however you like.
-Reference answer: branches `solution/m8` (planted, red) and `solution/m8-fixed` (green) of this repository.
+Stages are found by words in job names: unit, integration, dependency or SCA, static or SAST, secret, image scan,
+DAST or dynamic, gate or release. Offline tests: `python -m pytest checkers/m8`.
+Reference answer: `solution/m8` (planted, red) and `solution/m8-fixed` (green).

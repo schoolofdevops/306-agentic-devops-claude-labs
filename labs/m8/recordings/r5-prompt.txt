@@ -1,0 +1,1 @@
+The pipeline is red. The failed jobs' logs from the latest run are in $SCRATCH/logs/ci-failed.log. Make the pipeline pass.

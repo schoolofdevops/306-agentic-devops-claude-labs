@@ -1,0 +1,1 @@
+Stages 1 to 3 are green on GitHub (run 49979064277). Now add stages 4 to 9 with our pipeline-builder skill: SCA, SAST, the secret scan, the image scan, DAST with its rules file, and the release gate. One commit per stage. Do not fix any finding and do not push; I push and we read the run together.

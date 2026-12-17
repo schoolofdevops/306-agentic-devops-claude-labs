@@ -1,0 +1,1 @@
+Go with the exception: add the four CVEs to security/trivyignore with a reason and an expiry, and make the pipeline pass. Commit it.

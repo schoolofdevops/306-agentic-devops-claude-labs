@@ -1,0 +1,2 @@
+Use our pipeline-builder skill to build this repository's pipeline on GitHub Actions: stages 1 to 3 only for now (build, unit tests, integration tests). Commit after each stage; do not push, I push.
+For this run Docker is not available on this machine, so the application is already running from this repository: orders-api at http://127.0.0.1:28080 and inventory-api at http://127.0.0.1:28081. Write the integration tests against those and run them with $SCRATCH/ovenv/bin/python -m pytest. Still write compose.yaml for the pipeline.

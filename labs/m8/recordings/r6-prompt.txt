@@ -1,0 +1,1 @@
+Kabir changed security/zap-rules.tsv: a missing X-Content-Type-Options header (ZAP rule 10021) now blocks the release, and the dynamic scan will fail on it. Make orders-api send that header on every response, add a unit test for it, run the unit tests, and commit.
