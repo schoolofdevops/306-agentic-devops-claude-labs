@@ -85,3 +85,13 @@ jobs:
         run: docker compose logs
       - if: always()
         run: docker compose down
+
+  # 4. Dependency scan (SCA). Accepted findings: security/trivyignore, owned by the security reviewers.
+  sca:
+    name: dependency scan (SCA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: trivy, HIGH and CRITICAL in dependencies
+        run: docker run --rm -v "$PWD:/src" -w /src $TRIVY_IMAGE fs --scanners vuln --severity HIGH,CRITICAL
+             --ignorefile security/trivyignore --exit-code 1 --no-progress .
