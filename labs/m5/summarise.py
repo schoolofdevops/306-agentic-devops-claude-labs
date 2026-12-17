@@ -50,7 +50,10 @@ def main(path):
                 print(f"{n}. {use.get('name')}: {short(what, 110)}")
                 who = blocked_by(str(content))
                 tag = f"REFUSED by {NAMES[who]}" if who else ("error" if b.get("is_error") else "ok")
-                print(f"     {tag}: {short(content)}")
+                shown = str(content)
+                if who:  # show the line that says who refused it
+                    shown = next((l for l in shown.splitlines() if blocked_by(l) == who), shown)
+                print(f"     {tag}: {short(shown)}")
         elif t == "result":
             print(f"cost: {e.get('num_turns')} turns, {e.get('total_cost_usd', 0):.2f} USD")
             print("Claude's last message:")
