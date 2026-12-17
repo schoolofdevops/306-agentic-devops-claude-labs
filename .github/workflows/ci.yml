@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "m8-ci-*"]  # labs recording only: run on the m8-ci-* branches
   pull_request:
 
 permissions:
