@@ -42,7 +42,7 @@ strategy:
   type: RollingUpdate
   rollingUpdate:
     maxSurge: 1
-    maxUnavailable: "100%"    # DELIBERATE BUG: causes full outage during deploy (M12)
+    maxUnavailable: "100%"
 
 autoscaling:
   enabled: false

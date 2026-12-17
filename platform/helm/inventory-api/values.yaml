@@ -8,7 +8,7 @@ image:
 serviceAccount:
   create: true
   annotations:
-    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/northstar-admin-role"   # DELIBERATE BUG: overly broad admin role (M15)
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/northstar-admin-role"
   name: ""
 
 service:
