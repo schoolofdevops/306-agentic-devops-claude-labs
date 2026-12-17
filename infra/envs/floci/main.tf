@@ -33,6 +33,7 @@ module "northstar" {
   azs              = ["us-east-1a", "us-east-1b"]
   ami_id           = "ami-00000000000000000"
   bucket_name      = "northstar-sandbox-assets-floci"
+  host_count       = 3
   assign_public_ip = true
   admin_cidrs      = var.admin_cidrs
 

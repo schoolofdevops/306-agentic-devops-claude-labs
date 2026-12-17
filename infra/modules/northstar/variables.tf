@@ -95,6 +95,17 @@ variable "instance_type" {
   }
 }
 
+variable "host_count" {
+  type        = number
+  description = "Number of hosts, spread round-robin over the public subnets (both availability zones)."
+  default     = 2
+
+  validation {
+    condition     = var.host_count >= 1 && var.host_count <= 6 && floor(var.host_count) == var.host_count
+    error_message = "host_count must be a whole number from 1 to 6."
+  }
+}
+
 variable "key_name" {
   type        = string
   description = "Optional EC2 key pair name."

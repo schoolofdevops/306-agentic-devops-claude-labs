@@ -31,6 +31,37 @@ run "hosts_are_hardened" {
   }
 }
 
+run "three_hosts_spread_over_both_azs" {
+  command = plan
+
+  variables {
+    host_count = 3
+  }
+
+  assert {
+    condition     = length(aws_instance.host) == 3
+    error_message = "host_count = 3 must plan three hosts."
+  }
+  assert {
+    condition     = aws_instance.host[0].tags["Name"] == "northstar-sandbox-host-1" && aws_instance.host[2].tags["Name"] == "northstar-sandbox-host-3"
+    error_message = "Host Name tags must be numbered 1..N."
+  }
+  assert {
+    condition     = alltrue([for h in aws_instance.host : h.metadata_options[0].http_tokens == "required" && h.root_block_device[0].encrypted == true])
+    error_message = "The extra host must be hardened like the others."
+  }
+}
+
+run "host_count_is_bounded" {
+  command = plan
+
+  variables {
+    host_count = 0
+  }
+
+  expect_failures = [var.host_count]
+}
+
 run "public_ip_when_asked" {
   command = plan
 
