@@ -1,6 +1,6 @@
 # The pipeline and its security rules are owned by the security reviewers. An agent may propose a change here;
 # it cannot merge one without their review (branch protection: "Require review from Code Owners").
 # In your own repository, replace the team with your GitHub username or a team you own.
-/.github/     @schoolofdevops/security-reviewers
-/security/    @schoolofdevops/security-reviewers
-/.claude/     @schoolofdevops/security-reviewers
+/.github/     @northstar-kabir
+/security/    @northstar-kabir
+/.claude/     @northstar-kabir
