@@ -73,13 +73,22 @@ cluster() {
     echo "Docker has ${free} MB available; a kind cluster with Argo CD needs about 1500. Not starting." >&2; exit 1
   fi
   local cfg; cfg="$(mktemp)"
+  # the lean kind config, renamed, with the remote mounted, and without host ports 80/443 (they may be taken)
   sed "s|__GITOPS_REMOTE_HOSTPATH__|$REMOTE|; s|^name: northstar|name: $CLUSTER|" "$ROOT/platform/kind/kind-config-lean.yaml" \
-    | sed '/extraPortMappings:/,/protocol: TCP$/d' > "$cfg"
+    | awk '/^    extraPortMappings:/ {skip=1; next} skip && /^    [a-z]/ {skip=0} !skip' > "$cfg"
   kind create cluster --name "$CLUSTER" --config "$cfg"; rm -f "$cfg"
-  kubectl --context "kind-$CLUSTER" create namespace argocd
-  kubectl --context "kind-$CLUSTER" apply -n argocd -f "$ROOT/platform/argocd/crds.yaml" -f "$ROOT/platform/argocd/install.yaml"
-  kubectl --context "kind-$CLUSTER" -n argocd rollout status deploy --timeout=300s
-  kubectl --context "kind-$CLUSTER" apply -f "$ROOT/platform/argocd/applications/orders-api.yaml"
+  local k=(kubectl --context "kind-$CLUSTER")
+  "${k[@]}" apply -f "$ROOT/platform/argocd/crds.yaml"
+  "${k[@]}" apply -f "$ROOT/platform/argocd/install.yaml"
+  "${k[@]}" -n argocd rollout status deploy --timeout=300s
+  # the orders-api Application, as it is on the remote's main (Argo CD reads the remote, not your working tree)
+  git -C "$REMOTE" show main:platform/argocd/applications/orders-api.yaml | "${k[@]}" apply -f -
+  echo "waiting for Argo CD to sync orders-api from main"
+  for _ in $(seq 1 60); do
+    [ "$("${k[@]}" -n argocd get application orders-api -o jsonpath='{.status.sync.status}' 2>/dev/null)" = Synced ] && break
+    sleep 5
+  done
+  status
 }
 
 status() {
