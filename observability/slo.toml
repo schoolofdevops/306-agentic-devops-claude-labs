@@ -1,0 +1,23 @@
+period_days = 30
+time_scale = 12               # LAB ONLY: windows 12 times shorter (1h -> 5m). Use 1 in production
+scrape_interval_seconds = 5   # matches observability/prometheus/prometheus.yml
+
+[[slo]]
+name = "place-order"
+service = "orders-api"
+user_action = "a customer places an order (POST /api/v1/orders)"
+code_path = "orders-api/src/routes.py:create_order"
+objective = 0.995
+total = 'http_requests_total{job="orders-api",method="POST",route="/api/v1/orders"}'
+errors = 'http_requests_total{job="orders-api",method="POST",route="/api/v1/orders",status=~"5.."}'
+why = """Placing an order is where revenue is made; a 5xx means the customer got no order. 409 (insufficient stock) and 422 (bad input) are correct answers and do not count. The route calls inventory-api twice (stock read, then reserve) and Postgres once. When inventory-api fails, orders-api retries each call up to 3 times (1s, 2s, 4s backoff, 5s timeout) and then returns 503, so an inventory outage shows up here as slow, then failed, orders. Today (last 30 minutes, steady lab traffic, about 23 orders): 0 failures, a sample too small to say anything about 99.5%. 99.5% allows 1 failure in 200 orders and is deliberately looser than the stock read below (99.9%), because the order depends on it. Proposed by the agent, decided by the owner."""
+
+[[slo]]
+name = "stock-read"
+service = "inventory-api"
+user_action = "a customer sees whether a product is in stock, and every order starts by checking it (GET /api/v1/products/{id})"
+code_path = "inventory-api/internal/handler/handler.go:New"
+objective = 0.999
+total = 'http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}"}'
+errors = 'http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}",status=~"5.."}'
+why = """Every order begins with this read, and it is what shows "in stock" to the customer. 404 (unknown product) is a correct answer and does not count; 5xx, including injected faults, does. It has no dependencies (in-memory store), so it can be stricter than place-order: orders cannot be more reliable than what they depend on. Today (last 30 minutes, about 73 reads): 0 failures, a small sample. 99.9% allows 1 failure in 1,000 reads. Proposed by the agent, decided by the owner."""
