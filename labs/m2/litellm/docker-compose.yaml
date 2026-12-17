@@ -1,7 +1,10 @@
 # Optional M2 demo: the open-source LiteLLM gateway with Postgres (needed for virtual keys and budgets).
+# Gateway shell only (the real API key never goes into the shell you run claude from):
 #   export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 16)"     # the gateway's admin key, yours to keep
-#   export ANTHROPIC_API_KEY=...                               # only for requests; billed to your API account
+#   read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY     # typed, not echoed; billed to your API account
 #   docker compose -f labs/m2/litellm/docker-compose.yaml up -d
+#   unset ANTHROPIC_API_KEY                                    # the container keeps its copy
+# The port listens on 127.0.0.1 only.
 name: m2-litellm
 services:
   litellm:
@@ -12,7 +15,7 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       DATABASE_URL: postgresql://litellm:litellm@db:5432/litellm
     ports:
-      - "${LITELLM_PORT:-4000}:4000"
+      - "127.0.0.1:${LITELLM_PORT:-4000}:4000"
     volumes:
       - ./config.yaml:/app/config.yaml:ro
     depends_on:

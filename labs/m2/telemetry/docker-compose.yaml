@@ -3,7 +3,11 @@
 #
 #   docker compose -f labs/m2/telemetry/docker-compose.yaml up -d
 #   source labs/m2/telemetry/claude-otel.env      # then run claude in the same shell
-#   open http://localhost:3000/d/claude-cost      # Grafana, no login (local only)
+#   open http://localhost:3000/d/claude-cost      # Grafana, no login, read-only (Viewer)
+#   docker compose -f labs/m2/telemetry/docker-compose.yaml down -v   # stop it and delete the stored metrics
+#
+# Both ports listen on 127.0.0.1 only: the metrics carry your account and email labels. Prometheus keeps them
+# for 7 days in the prometheus-data volume. For a shared server, put a login and access control in front first.
 #
 # Ports move with PROMETHEUS_PORT and GRAFANA_PORT when 9090 or 3000 is taken (claude-otel.env reads PROMETHEUS_PORT).
 name: m2-telemetry
@@ -15,7 +19,7 @@ services:
       - --web.enable-otlp-receiver
       - --storage.tsdb.retention.time=7d
     ports:
-      - "${PROMETHEUS_PORT:-9090}:9090"
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
@@ -24,11 +28,11 @@ services:
     image: grafana/grafana:12.1.0
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_AUTH_DISABLE_LOGIN_FORM: "true"
       GF_NEWS_NEWS_FEED_ENABLED: "false"
     ports:
-      - "${GRAFANA_PORT:-3000}:3000"
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
     depends_on: [prometheus]
