@@ -1,0 +1,44 @@
+# Runs the SQL migrations. No wait logic: if Postgres is not up yet the connect
+# fails and the Job retries with backoff.
+# A Job's pod template is immutable. After an image change, run:
+#   kubectl -n northstar delete job orders-migrate && kubectl apply -f k8s/
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: orders-migrate
+  namespace: northstar
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels:
+        app: orders-migrate
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: northstar/orders-api:0.1.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "src.migrate"]
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: northstar-secrets
+                  key: postgres-password
+            - name: DATABASE_URL
+              value: postgresql+asyncpg://orders:$(DB_PASSWORD)@postgres:5432/orders
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 192Mi }

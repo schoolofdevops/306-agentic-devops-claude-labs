@@ -1,0 +1,4 @@
+orders-api {{ .Chart.AppVersion }} installed (install with release name "{{ .Values.name }}").
+
+Secret "{{ .Values.secrets.existingSecret }}" and the database at {{ .Values.database.host }} must exist.
+Migration Job: {{ .Release.Name }}-migrate-{{ .Release.Revision }}. The pods stay 0/1 until it completes.

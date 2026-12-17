@@ -1,0 +1,5 @@
+inventory-api {{ .Chart.AppVersion }} installed as {{ .Values.name }} (install with release name "{{ .Values.name }}").
+
+KNOWN LIMIT: stock is held in memory per pod (loaded from DATA_PATH). With more
+than 1 replica (prod uses 2) each pod has its own copy, so reservations made on
+one pod are not seen by the other. Accepted for now; fixing it needs shared storage.
