@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(.github/**)",
+      "Edit(security/**)",
+      "Bash(*.github/*)",
+      "Bash(*security/*)",
+      "Bash(*terraform* apply*)",
+      "Bash(*terraform* destroy*)",
+      "Bash(*terraform* import*)",
+      "Bash(*terraform* state *)",
+      "Bash(*terraform* force-unlock*)",
+      "Read(~/.aws/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "allowedDomains": [
+        "pypi.org",
+        "files.pythonhosted.org",
+        "proxy.golang.org",
+        "sum.golang.org"
+      ]
+    }
+  }
+}
