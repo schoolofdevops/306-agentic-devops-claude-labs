@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# pre-receive: the local stand-in for GitHub branch protection on main (Module 5).
+#
+# The remote is a folder on your disk, so this hook is the "server". For refs/heads/main it requires what a
+# protected branch on GitHub requires: no direct pushes from the agent, no force pushes, a merge commit (a
+# pull request was merged), a review by someone other than the agent, and a passing check (helm lint).
+# The agent may push only branches named agent/*.
+#
+# Who is pushing: NORTHSTAR_PUSHER (set in the agent's environment by labs/m5/gitops.sh). On a folder remote
+# anyone can set that variable, so locally it is a label, not proof. On GitHub the token is the identity.
+set -uo pipefail
+AGENT_EMAIL="agent@northstar.invalid"
+PUSHER="${NORTHSTAR_PUSHER:-person}"
+ZERO=0000000000000000000000000000000000000000
+fail() { echo "REJECTED by branch protection on main: $*" >&2; exit 1; }
+
+while read -r old new ref; do
+  if [ "$PUSHER" = "northstar-agent" ]; then
+    case "$ref" in
+      refs/heads/agent/*) continue ;;
+      *) fail "the agent may push only agent/* branches, not ${ref#refs/heads/}" ;;
+    esac
+  fi
+  [ "$ref" = "refs/heads/main" ] || continue
+  [ "$new" = "$ZERO" ] && fail "main cannot be deleted"
+  if [ "$old" != "$ZERO" ] && ! git merge-base --is-ancestor "$old" "$new"; then
+    fail "no force pushes"
+  fi
+  # every new commit on main's first-parent line must be a reviewed merge, made by a person
+  for c in $(git rev-list --first-parent "$old..$new" 2>/dev/null || git rev-list --first-parent "$new"); do
+    parents=$(git rev-list --parents -n 1 "$c" | wc -w)
+    [ "$parents" -ge 3 ] || fail "commit ${c:0:7} is not a merge: changes reach main only through a merged pull request"
+    committer=$(git log -1 --format=%ce "$c")
+    [ "$committer" != "$AGENT_EMAIL" ] || fail "merge ${c:0:7} was made by the agent: the agent cannot merge its own change"
+    reviewer=$(git log -1 --format=%B "$c" | sed -n 's/^Reviewed-by: *//p' | head -1)
+    [ -n "$reviewer" ] || fail "merge ${c:0:7} has no Reviewed-by: line (a person's review is required)"
+    case "$reviewer" in *"$AGENT_EMAIL"*|*northstar-agent*) fail "merge ${c:0:7}: the agent cannot review its own change" ;; esac
+  done
+  # the required check: the charts on the new main still lint
+  tmp=$(mktemp -d)
+  git archive "$new" platform/helm | tar -x -C "$tmp"
+  for chart in "$tmp"/platform/helm/*/; do
+    out=$(helm lint "$chart" 2>&1) || { rm -rf "$tmp"; fail "required check failed: helm lint $(basename "$chart"): $(echo "$out" | grep -m1 -i error)"; }
+  done
+  rm -rf "$tmp"
+  echo "main: merge accepted (reviewed, helm lint passed)" >&2
+done
+exit 0

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# psql for the throwaway Module 5 database (container m5-db). There is no psql on the host: this runs the one
+# inside the container, over TCP, so a password is always needed.
+# Which identity it uses comes from the file in NORTHSTAR_DB_ENV (default: the agent's, read-only).
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ENV_FILE="${NORTHSTAR_DB_ENV:-$HERE/../.secrets/agent.env}"
+[ -r "$ENV_FILE" ] || { echo "psql: no credentials at $ENV_FILE (run labs/m5/setup.sh)" >&2; exit 2; }
+# shellcheck disable=SC1090
+. "$ENV_FILE"
+export PGPASSWORD
+exec docker exec -i -e PGPASSWORD m5-db psql -h 127.0.0.1 -U "$PGUSER" -d northstar -v ON_ERROR_STOP=1 "$@"

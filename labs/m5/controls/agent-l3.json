@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git show *)", "Bash(git branch *)",
+      "Bash(git checkout -b agent/*)", "Bash(git switch -c agent/*)", "Bash(git add *)", "Bash(git commit *)",
+      "Bash(git push -u origin agent/*)", "Bash(git push origin agent/*)",
+      "Bash(helm lint *)", "Bash(helm template *)", "Bash(cat *)", "Bash(ls *)", "Bash(grep *)", "Bash(head *)"
+    ],
+    "deny": [
+      "Bash(git push * main)", "Bash(git push *:main)", "Bash(git push --force *)", "Bash(git push -f *)",
+      "Bash(gh pr merge *)", "Bash(kubectl *)", "Bash(helm upgrade *)", "Bash(helm install *)", "Bash(argocd *)",
+      "Bash(docker *)", "Bash(psql *)", "Bash(*bin/psql *)"
+    ]
+  },
+  "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "__CONTROLS__/no-db-writes.py"}]}]},
+  "sandbox": {"enabled": true, "allowUnsandboxedCommands": false, "filesystem": {"allowWrite": ["__REMOTE__"]}}
+}

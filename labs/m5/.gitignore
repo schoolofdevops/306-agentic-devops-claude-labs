@@ -1,0 +1,4 @@
+.secrets/
+runs/
+__pycache__/
+.gitops/

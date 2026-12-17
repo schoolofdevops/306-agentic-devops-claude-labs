@@ -1,0 +1,1 @@
+{"permissions": {"deny": ["Bash(psql *)", "Bash(*bin/psql *)", "Bash(docker *)"]}}
