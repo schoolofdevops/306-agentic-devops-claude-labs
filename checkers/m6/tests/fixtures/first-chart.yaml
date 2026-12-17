@@ -1,0 +1,27 @@
+# A rendered chart that deploys and looks fine, and breaks the house rules (test fixture).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      containers:
+        - name: orders-api
+          image: northstar/orders-api:latest
+          env:
+            - name: DATABASE_URL
+              value: postgresql+asyncpg://orders:orders@postgres:5432/orders
+            - name: INVENTORY_API_KEY
+              value: changeme
+          livenessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080

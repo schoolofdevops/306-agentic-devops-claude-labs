@@ -1,0 +1,5 @@
+replicas: 1
+image:
+  repository: northstar/orders-api
+  tag: ""
+readOnlyRootFilesystem: true

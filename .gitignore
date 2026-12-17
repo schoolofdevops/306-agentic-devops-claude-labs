@@ -49,3 +49,6 @@ platform/kubeconfigs/agent-*.yaml
 
 # Module 3: credential files written by labs/m3/setup.sh
 labs/m3/.secrets/
+
+# Pinned tools installed by checkers/m6/tools.sh
+.tools/
