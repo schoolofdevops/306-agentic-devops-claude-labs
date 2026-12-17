@@ -1,0 +1,8 @@
+# kind: Postgres and the Secret come from deploy/dev/.
+replicaCount: 1
+image:
+  pullPolicy: IfNotPresent
+database:
+  host: postgres
+config:
+  LOG_LEVEL: "DEBUG"

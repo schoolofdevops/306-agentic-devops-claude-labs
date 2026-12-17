@@ -1,0 +1,15 @@
+# PROD template. Replace every REPLACE_ME before use.
+#
+# Limitations:
+# - One replica with in-memory stock is a single point of failure, and every
+#   restart loses reservations. No PDB: with 1 replica it would only block drains.
+# - Helm does not fix application-level security findings in the service.
+image:
+  repository: REPLACE_ME.registry.example.com/northstar/inventory-api
+  pullPolicy: IfNotPresent
+  # digest: sha256:REPLACE_ME
+imagePullSecrets:
+  - name: REPLACE_ME-registry-pull-secret
+
+networkPolicy:
+  enabled: true

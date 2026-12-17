@@ -1,0 +1,56 @@
+# Exactly 1 replica: stock is held in memory, so more replicas would each hold
+# (and diverge on) their own copy. values.schema.json enforces this.
+replicaCount: 1
+
+image:
+  repository: northstar/inventory-api
+  tag: ""            # defaults to Chart.appVersion
+  digest: ""         # if set, overrides tag (sha256:...)
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+service:
+  type: ClusterIP
+  port: 8081
+
+containerPort: 8081
+
+serviceAccount:
+  create: true
+  name: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+livenessProbe:
+  httpGet: { path: /healthz, port: http }
+  periodSeconds: 10
+readinessProbe:
+  httpGet: { path: /readyz, port: http }
+  periodSeconds: 5
+
+resources:
+  requests: { cpu: 25m, memory: 16Mi }
+  limits: { memory: 64Mi }
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Only orders-api pods (same namespace) may reach inventory-api.
+networkPolicy:
+  enabled: false
+  allowFromPodLabels:
+    app.kubernetes.io/name: orders-api

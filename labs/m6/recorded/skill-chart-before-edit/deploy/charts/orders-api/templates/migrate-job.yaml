@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate-{{ .Release.Revision }}
+spec:
+  backoffLimit: {{ .Values.migrate.backoffLimit }}
+  ttlSecondsAfterFinished: {{ .Values.migrate.ttlSecondsAfterFinished }}
+  template:
+    metadata:
+      labels:
+        app: orders-migrate
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        {{- include "orders-api.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "orders-api.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-m", "src.migrate"]
+          env:
+            {{- include "orders-api.dbEnv" . | nindent 12 }}
+          securityContext:
+            {{- include "orders-api.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.migrate.resources | nindent 12 }}

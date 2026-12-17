@@ -1,0 +1,15 @@
+replicaCount: 1
+image:
+  repository: northstar/inventory-api
+  tag: ""            # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+port: 8081
+terminationGracePeriodSeconds: 30
+preStopSeconds: 5
+# Memory request equals the memory limit (house rule); no CPU limit.
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    memory: 64Mi

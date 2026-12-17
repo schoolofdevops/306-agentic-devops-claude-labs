@@ -1,0 +1,105 @@
+replicaCount: 1
+
+image:
+  repository: northstar/orders-api
+  tag: ""            # defaults to Chart.appVersion
+  digest: ""         # if set, overrides tag (sha256:...)
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+service:
+  type: ClusterIP
+  port: 8080
+containerPort: 8080
+
+serviceAccount:
+  create: true
+  name: ""
+
+# App configuration -> ConfigMap (envFrom). LOG_LEVEL must be UPPER-CASE;
+# a lowercase value crash-loops the app at import (the schema rejects it).
+config:
+  INVENTORY_API_URL: "http://inventory-api:8081"
+  RETRY_COUNT: "3"
+  RETRY_DELAY_MS: "1000"
+  TIMEOUT_MS: "5000"
+  LOG_LEVEL: "INFO"
+  APP_VERSION: ""    # defaults to Chart.appVersion
+
+# The chart never creates a Secret. It references one that already exists.
+existingSecret:
+  name: northstar-secrets
+  passwordKey: postgres-password
+  inventoryApiKeyKey: inventory-api-key
+
+database:
+  host: postgres
+  port: 5432
+  name: orders
+  user: orders
+  # If set, DATABASE_URL is read whole from this key of existingSecret instead
+  # of being built from the password (use when the password has URL-unsafe chars).
+  urlSecretKey: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+# Protects a slow Python import: liveness only starts after this passes.
+startupProbe:
+  httpGet: { path: /healthz, port: http }
+  periodSeconds: 3
+  failureThreshold: 20
+# Liveness must not depend on inventory-api or the DB.
+livenessProbe:
+  httpGet: { path: /healthz, port: http }
+  periodSeconds: 10
+# /readyz does a DB query plus an HTTP call with a 2s timeout; 1s would flap.
+readinessProbe:
+  httpGet: { path: /readyz, port: http }
+  periodSeconds: 5
+  timeoutSeconds: 5
+
+resources:
+  requests: { cpu: 50m, memory: 96Mi }
+  limits: { memory: 256Mi }
+
+migration:
+  enabled: true
+  backoffLimit: 10
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 192Mi }
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+# Only the app and API paths are routed. /proxy/inventory and /admin/faults
+# are deliberately NOT exposed.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""
+  paths:
+    - { path: /, pathType: Exact }
+    - { path: /api/v1, pathType: Prefix }
+    - { path: /static, pathType: Prefix }
+  tls:
+    secretName: ""
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

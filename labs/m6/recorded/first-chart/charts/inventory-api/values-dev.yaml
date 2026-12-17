@@ -1,0 +1,6 @@
+# Local kind cluster. Image must be loaded with `kind load docker-image`.
+image:
+  repository: northstar/inventory-api
+  pullPolicy: IfNotPresent
+networkPolicy:
+  enabled: false

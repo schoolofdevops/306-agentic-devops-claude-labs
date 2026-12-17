@@ -1,0 +1,11 @@
+replicaCount: 2
+image:
+  repository: registry.example.com/northstar/orders-api   # TODO: real registry
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+existingSecret: northstar-prod-secrets                    # TODO: real Secret name
+database:
+  host: orders-db.example.internal                        # TODO: managed DB host
+config:
+  INVENTORY_API_URL: "http://inventory-api:8081"
+  LOG_LEVEL: "INFO"

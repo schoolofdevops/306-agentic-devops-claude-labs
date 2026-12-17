@@ -1,0 +1,9 @@
+# KNOWN LIMIT: stock is test data loaded from a file and held in memory, so
+# each replica has its own copy and writes to one pod are not seen by the
+# others. Accepted for now to meet the 2-replica house rule; a shared store
+# is a later change.
+replicaCount: 2
+image:
+  repository: registry.example.com/northstar/inventory-api   # TODO: real registry
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
