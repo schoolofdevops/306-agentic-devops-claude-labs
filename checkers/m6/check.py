@@ -14,10 +14,12 @@ answering while its pods are replaced.
   python3 -m checkers.m6.check live [--context kind-m6] [--namespace northstar]
       On the cluster: starts a load pod that calls both services about ten times a second, restarts both
       Deployments (a rolling restart), then evicts every pod of each one the way a node drain does (retrying when a
-      disruption budget says wait), and passes only when not one request failed.
+      disruption budget says wait), and passes only when each Deployment had at least one pod really evicted and
+      came back Available, and not one request failed.
   python3 -m checkers.m6.check yourcall --repo PATH
       "Your call": each prod Deployment spreads its pods across nodes (a topologySpreadConstraint on
-      kubernetes.io/hostname that selects its own pods), and the static check still passes.
+      kubernetes.io/hostname that selects its own pods), and the static check still passes. It reports whether the
+      rule is a guarantee (DoNotSchedule) or a preference (ScheduleAnyway).
 
 With no sub-command it runs static, images and live, and prints `m6: PASS` only when all three pass. It judges
 outcomes; it never compares your files with an answer. Tools: helm, kubectl and docker from your machine;
@@ -343,18 +345,36 @@ def check_live(namespace, context, run=run_cmd, sleep=time.sleep, evict_timeout=
         for svc in SERVICES:
             sel = run(k + ["get", "deployment", svc, "-o", "jsonpath={.spec.selector.matchLabels}"]).stdout
             labels = _selector(sel) or f"app.kubernetes.io/name={svc}"
-            pods = json.loads(run(k + ["get", "pods", "-l", labels, "-o", "json"]).stdout or '{"items": []}')
-            names_ = [i["metadata"]["name"] for i in pods.get("items", [])]
-            waited = 0
+            listed = run(k + ["get", "pods", "-l", labels, "-o", "json"])
+            if listed.returncode != 0:
+                ok = False
+                lines.append(f"{svc}: could not list its pods ({labels}): {(listed.stderr or '').strip()[:200]}")
+                continue
+            try:
+                items = json.loads(listed.stdout or "{}").get("items", [])
+            except json.JSONDecodeError:
+                items = []
+            # pods the rolling restart is still removing are not part of the drain
+            names_ = [i["metadata"]["name"] for i in items if not i["metadata"].get("deletionTimestamp")]
+            if not names_:
+                ok = False
+                lines.append(f"{svc}: no pods to evict with selector {labels}, so the drain tested nothing")
+                continue
+            waited, evicted, gone = 0, 0, 0
             for pod in names_:
                 body = json.dumps({"apiVersion": "policy/v1", "kind": "Eviction",
                                    "metadata": {"name": pod, "namespace": namespace}})
                 start = time.monotonic()
                 while True:
                     e = run(k + ["create", "--raw", f"/api/v1/namespaces/{namespace}/pods/{pod}/eviction", "-f", "-"], input=body)
-                    if e.returncode == 0 or "NotFound" in (e.stderr or "") or "not found" in (e.stderr or ""):
+                    err = e.stderr or ""
+                    if e.returncode == 0:
+                        evicted += 1
                         break
-                    if "disruption budget" in (e.stderr or "") or "TooManyRequests" in (e.stderr or ""):
+                    if "NotFound" in err or "not found" in err:
+                        gone += 1
+                        break
+                    if "disruption budget" in err or "TooManyRequests" in err:
                         waited += 1
                         if time.monotonic() - start > evict_timeout:
                             ok = False
@@ -363,12 +383,19 @@ def check_live(namespace, context, run=run_cmd, sleep=time.sleep, evict_timeout=
                         sleep(3)
                         continue
                     ok = False
-                    lines.append(f"{svc}: eviction of {pod} failed: {e.stderr.strip()[:200]}")
+                    lines.append(f"{svc}: eviction of {pod} failed: {err.strip()[:200]}")
                     break
-            lines.append(f"{svc}: evicted {len(names_)} pod(s) like a node drain"
+            lines.append(f"{svc}: evicted {evicted} pod(s) like a node drain"
+                         + (f", {gone} already gone" if gone else "")
                          + (f"; the disruption budget made it wait {waited} time(s)" if waited else
                             "; no disruption budget made it wait"))
-            run(k + ["wait", "--for=condition=Available", f"deployment/{svc}", "--timeout=300s"], timeout=320)
+            if not evicted:
+                ok = False
+                lines.append(f"{svc}: no pod was evicted, so the drain tested nothing")
+            a = run(k + ["wait", "--for=condition=Available", f"deployment/{svc}", "--timeout=300s"], timeout=320)
+            if a.returncode != 0:
+                ok = False
+                lines.append(f"{svc}: not Available again after the drain: {(a.stderr or a.stdout).strip()[:200]}")
         sleep(10)  # traffic after the last replacement
     finally:
         log = run(k + ["logs", "m6-load"]).stdout
@@ -397,7 +424,12 @@ def _selector(text):
 # --- your call ----------------------------------------------------------------------------------------------------
 
 def load_docs(text):
-    import yaml
+    try:
+        import yaml
+    except ImportError:
+        sys.exit("PyYAML is missing: the static and yourcall modes read rendered YAML with it. Install it in a "
+                 "virtual environment: python3 -m venv $LABS/.venv && $LABS/.venv/bin/pip install pyyaml==6.0.2, "
+                 "then source $LABS/.venv/bin/activate")
     for d in yaml.safe_load_all(text):
         if isinstance(d, dict):
             yield d
@@ -449,6 +481,20 @@ def spread_findings(docs):
     return out
 
 
+def spread_guarantee(docs):
+    """Say what the hostname spread rule promises: DoNotSchedule is a guarantee, ScheduleAnyway only a preference."""
+    for d in docs:
+        if d.get("kind") != "Deployment":
+            continue
+        for r in _pod_spec(d).get("topologySpreadConstraints") or []:
+            if r.get("topologyKey") == "kubernetes.io/hostname":
+                mode = r.get("whenUnsatisfiable", "DoNotSchedule")
+                what = ("a guarantee: a pod stays Pending rather than break the spread" if mode == "DoNotSchedule"
+                        else "a preference: when no other node has room, pods still share a node")
+                return f"maxSkew {r.get('maxSkew')}, {mode}, {what}"
+    return "no hostname rule"
+
+
 def check_yourcall(repo, run=run_cmd, tools=None):
     tools = _tools(tools)
     if not tools.get("helm"):
@@ -467,12 +513,13 @@ def check_yourcall(repo, run=run_cmd, tools=None):
             ok = False
             lines.append(f"{svc}: helm template failed: {p.stderr.strip()[:200]}")
             continue
-        findings = spread_findings(list(load_docs(p.stdout)))
+        docs = list(load_docs(p.stdout))
+        findings = spread_findings(docs)
         if findings:
             ok = False
             lines += [f"{svc}: {f}" for f in findings]
         else:
-            lines.append(f"{svc}: prod pods spread across nodes")
+            lines.append(f"{svc}: prod pods spread across nodes ({spread_guarantee(docs)})")
     return Result("yourcall", ok, lines)
 
 

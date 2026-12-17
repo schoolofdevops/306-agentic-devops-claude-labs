@@ -343,6 +343,69 @@ def test_live_says_pending_without_a_cluster():
     assert not res.ok and any("no cluster" in l for l in res.lines)
 
 
+def _live_log():
+    return "".join("orders 200\ninventory 200\n" for _ in range(150))
+
+
+def test_live_fails_when_the_pod_list_fails():
+    run = Cluster(_live_log()).runner()
+    run.rules.insert(0, (("get", "pods", "-l"), Proc(1, "", "error: the server is currently unable to handle the request")))
+    res = check.check_live("northstar", "kind-m6", run=run, sleep=lambda s: None)
+    assert not res.ok
+    assert any("could not list" in l for l in res.lines), res.lines
+
+
+def test_live_fails_when_a_deployment_has_no_pods_to_evict():
+    run = Cluster(_live_log()).runner()
+    run.rules.insert(0, (("get", "pods", "-l"), Proc(0, json.dumps({"items": []}), "")))
+    res = check.check_live("northstar", "kind-m6", run=run, sleep=lambda s: None)
+    assert not res.ok
+    assert any("no pods to evict" in l for l in res.lines), res.lines
+
+
+def test_live_counts_a_pod_already_gone_apart_from_an_eviction():
+    gone = Proc(1, "", 'Error from server (NotFound): pods "orders-api-a" not found')
+    c = Cluster(_live_log(), evict_answers=[gone])
+    res = check.check_live("northstar", "kind-m6", run=c.runner(), sleep=lambda s: None)
+    assert res.ok, res.lines  # the other pod of orders-api was evicted
+    assert any("evicted 1 pod(s)" in l and "1 already gone" in l for l in res.lines), res.lines
+
+
+def test_live_fails_when_no_pod_of_a_deployment_was_really_evicted():
+    gone = Proc(1, "", 'Error from server (NotFound): pods "x" not found')
+    c = Cluster(_live_log(), evict_answers=[gone, gone])
+    res = check.check_live("northstar", "kind-m6", run=c.runner(), sleep=lambda s: None)
+    assert not res.ok
+    assert any("no pod was evicted" in l for l in res.lines), res.lines
+
+
+def test_live_skips_pods_that_are_already_terminating():
+    c = Cluster(_live_log())
+    run = c.runner()
+    items = {"items": [{"metadata": {"name": "old", "deletionTimestamp": "2026-12-17T00:00:00Z"}},
+                       {"metadata": {"name": "new-a"}}, {"metadata": {"name": "new-b"}}]}
+    run.rules.insert(0, (("get", "pods", "-l"), Proc(0, json.dumps(items), "")))
+    res = check.check_live("northstar", "kind-m6", run=run, sleep=lambda s: None)
+    assert res.ok, res.lines
+    assert "old" not in " ".join(" ".join(x) for x in run.calls if "--raw" in x)
+
+
+def test_live_fails_when_a_deployment_does_not_recover_after_the_drain():
+    run = Cluster(_live_log()).runner()
+    run.rules.insert(0, (("wait", "condition=Available"), Proc(1, "", "error: timed out waiting for the condition")))
+    res = check.check_live("northstar", "kind-m6", run=run, sleep=lambda s: None)
+    assert not res.ok
+    assert any("not Available again" in l for l in res.lines), res.lines
+
+
+def test_load_docs_without_pyyaml_says_how_to_install_it(monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules, "yaml", None)
+    with pytest.raises(SystemExit) as e:
+        list(check.load_docs("a: 1"))
+    assert "pip install" in str(e.value) and "pyyaml" in str(e.value).lower()
+
+
 # --- service names ----------------------------------------------------------------------------------------------
 
 def test_service_findings_want_a_service_named_after_the_service():
@@ -400,6 +463,15 @@ def test_yourcall_passes_when_both_charts_spread_their_pods():
     run = FakeRunner([(("helm", "template"), lambda cmd, inp: Proc(0, _as_release(rendered, cmd[2]), ""))])
     res = check.check_yourcall(GOOD, run=run, tools=TOOLS)
     assert res.ok, res.lines
+
+
+def test_yourcall_says_what_the_spread_rule_guarantees():
+    for mode, word in (("ScheduleAnyway", "preference"), ("DoNotSchedule", "guarantee")):
+        rendered = _with_spread((FIX / "good-prod.yaml").read_text(), SPREAD.replace("ScheduleAnyway", mode))
+        run = FakeRunner([(("helm", "template"), lambda cmd, inp, r=rendered: Proc(0, _as_release(r, cmd[2]), ""))])
+        res = check.check_yourcall(GOOD, run=run, tools=TOOLS)
+        assert res.ok, res.lines
+        assert any(mode in l and word in l and "maxSkew 1" in l for l in res.lines), res.lines
 
 
 def test_yourcall_fails_without_spread():
