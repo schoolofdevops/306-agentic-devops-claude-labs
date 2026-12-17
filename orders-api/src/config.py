@@ -1,8 +1,5 @@
 from pydantic_settings import BaseSettings
 
-# Service token for inventory-api.
-INVENTORY_API_TOKEN = "nsk_live_Q7wX2mP9vL4kR8tZ3nB6yH1cF5jD0sGa"
-
 
 class Settings(BaseSettings):
     inventory_api_url: str = "http://localhost:8081"
@@ -10,7 +7,8 @@ class Settings(BaseSettings):
     retry_delay_ms: int = 1000
     timeout_ms: int = 5000
     database_url: str = "postgresql+asyncpg://orders:orders@localhost:5432/orders"
-    inventory_api_key: str = INVENTORY_API_TOKEN
+    # Service token for inventory-api; supplied via the INVENTORY_API_KEY env var.
+    inventory_api_key: str = ""
     app_version: str = "1.0.0"
     log_level: str = "INFO"
     port: int = 8080

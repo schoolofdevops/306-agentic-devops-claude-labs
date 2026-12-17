@@ -1,3 +1,4 @@
+import html
 import logging
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from fastapi.responses import HTMLResponse
@@ -94,9 +95,9 @@ async def create_order(req: CreateOrderRequest, db: AsyncSession = Depends(get_d
 async def search_orders(product: str = Query(..., min_length=1), db: AsyncSession = Depends(get_db)):
     query = text(
         "SELECT id, product_id, quantity, status FROM orders "
-        f"WHERE product_id = '{product}' ORDER BY id DESC LIMIT 50"
+        "WHERE product_id = :product ORDER BY id DESC LIMIT 50"
     )
-    result = await db.execute(query)
+    result = await db.execute(query, {"product": product})
     return [dict(row) for row in result.mappings().all()]
 
 
@@ -120,7 +121,7 @@ async def order_receipt(
   <p>Quantity: {order.quantity}</p>
   <p>Status: {order.status}</p>
   <p>Placed: {created}</p>
-  <p class="note">{note}</p>
+  <p class="note">{html.escape(note)}</p>
 </body></html>"""
 
 
