@@ -1,0 +1,4 @@
+# Accepted vulnerabilities, one ID per line. Above each: the reason, the owner, and an expiry date.
+# Example (not active):
+#   reason: no fixed version yet; the vulnerable function is not called. owner: kabir. review by: 2027-01-31
+#   CVE-0000-00000
