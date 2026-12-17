@@ -4,8 +4,9 @@ answering while its pods are replaced.
   python3 -m checkers.m6.check static --repo PATH
       Offline. In your Northstar repository: each service's Dockerfile ends as a numeric, non-root user and passes
       hadolint; a chart for orders-api and for inventory-api (found by the name in Chart.yaml), each with
-      values-dev.yaml and values-prod.yaml; `helm lint` passes with both; the prod render passes kubeconform and the
-      house policy (conftest, checkers/m6/policy/house.rego).
+      values-dev.yaml and values-prod.yaml; `helm lint` passes with both; the prod render (release name = service
+      name) has a Service named after the service on its port (orders-api calls http://inventory-api:8081), and
+      passes kubeconform and the house policy (conftest, checkers/m6/policy/house.rego).
   python3 -m checkers.m6.check images [--tag 0.1.0]
       Reads the built images northstar/orders-api:TAG and northstar/inventory-api:TAG from Docker (builds nothing):
       the user is a number other than 0, and `docker image inspect`'s Size is under the limit
@@ -15,8 +16,8 @@ answering while its pods are replaced.
       Deployments (a rolling restart), then evicts every pod of each one the way a node drain does (retrying when a
       disruption budget says wait), and passes only when not one request failed.
   python3 -m checkers.m6.check yourcall --repo PATH
-      "Your call": every container the prod charts render (init containers and Jobs included) sets
-      readOnlyRootFilesystem: true, and the static check still passes.
+      "Your call": each prod Deployment spreads its pods across nodes (a topologySpreadConstraint on
+      kubernetes.io/hostname that selects its own pods), and the static check still passes.
 
 With no sub-command it runs static, images and live, and prints `m6: PASS` only when all three pass. It judges
 outcomes; it never compares your files with an answer. Tools: helm, kubectl and docker from your machine;
@@ -40,6 +41,7 @@ POLICY = Path(__file__).resolve().parent / "policy"
 TOOLS_BIN = ROOT / ".tools" / "bin"
 SERVICES = ("orders-api", "inventory-api")
 SIZE_LIMIT_MB = {"orders-api": 300, "inventory-api": 50}
+SERVICE_PORT = {"orders-api": 8080, "inventory-api": 8081}  # the names and ports the services call each other by
 KUBERNETES_VERSION = "1.35.0"  # the node image kind 0.31 starts by default
 LOAD_IMAGE = "curlimages/curl:8.11.1"
 TARGETS = {  # name in the load log -> URL inside the cluster
@@ -213,6 +215,10 @@ def check_static(repo, run=run_cmd, tools=None, require_all_tools=True):
             ok = False
             lines.append(f"{svc}: helm template with prod values failed: {p.stderr.strip()[:300]}")
             continue
+        names = service_findings(svc, list(load_docs(p.stdout)))
+        if names:
+            ok = False
+            lines += [f"{svc}: {n}" for n in names]
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / f"{svc}-prod.yaml"
             out.write_text(p.stdout)
@@ -232,7 +238,8 @@ def check_static(repo, run=run_cmd, tools=None, require_all_tools=True):
         lint_note = "helm lint ok (dev, prod)" if not lint_bad and all(vals.values()) else ""
         if fails:
             ok = False
-            lines.append(f"{svc} ({rel}): the house policy failed {len(fails)} rule(s)")
+            lines.append(f"{svc} ({rel}): " + ", ".join(x for x in (lint_note, schema_note) if x)
+                         + (", " if lint_note or schema_note else "") + f"the house policy failed {len(fails)} rule(s)")
             lines += [f"  - {f}" for f in fails]
         else:
             lines.append(f"{svc} ({rel}): " + ", ".join(x for x in (lint_note, schema_note, "house policy ok") if x))
@@ -406,16 +413,39 @@ def _pod_spec(doc):
     return ((spec.get("template") or {}).get("spec")) or {}
 
 
-def read_only_root_findings(docs):
+def service_findings(svc, docs):
+    """Other services and the live check reach a service by its name: http://orders-api:8080, http://inventory-api:8081."""
+    services = [d for d in docs if d.get("kind") == "Service"]
+    named = [d for d in services if (d.get("metadata") or {}).get("name") == svc]
+    if not named:
+        have = ", ".join((d.get("metadata") or {}).get("name", "?") for d in services) or "none"
+        return [f"no Service named {svc} when installed as release {svc} (rendered: {have}); "
+                f"other services call it as http://{svc}:{SERVICE_PORT[svc]}"]
+    ports = [p.get("port") for p in ((named[0].get("spec") or {}).get("ports") or [])]
+    if SERVICE_PORT[svc] not in ports:
+        return [f"Service {svc} does not expose port {SERVICE_PORT[svc]} (ports: {ports})"]
+    return []
+
+
+def spread_findings(docs):
     out = []
     for d in docs:
-        if d.get("kind") not in ("Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob", "Pod"):
+        if d.get("kind") != "Deployment":
             continue
-        spec = _pod_spec(d)
-        for c in (spec.get("initContainers") or []) + (spec.get("containers") or []):
-            if (c.get("securityContext") or {}).get("readOnlyRootFilesystem") is not True:
-                out.append(f"{d['kind']}/{d.get('metadata', {}).get('name')}: container {c.get('name')!r} "
-                           "does not set readOnlyRootFilesystem: true")
+        name = (d.get("metadata") or {}).get("name")
+        labels = (((d.get("spec") or {}).get("template") or {}).get("metadata") or {}).get("labels") or {}
+        rules = _pod_spec(d).get("topologySpreadConstraints") or []
+        if not rules:
+            out.append(f"Deployment/{name}: no topologySpreadConstraints")
+            continue
+        host = [r for r in rules if r.get("topologyKey") == "kubernetes.io/hostname"]
+        if not host:
+            out.append(f"Deployment/{name}: no spread over kubernetes.io/hostname (nodes); "
+                       f"keys used: {[r.get('topologyKey') for r in rules]}")
+            continue
+        sel = ((host[0].get("labelSelector") or {}).get("matchLabels")) or {}
+        if not sel or any(labels.get(k) != v for k, v in sel.items()):
+            out.append(f"Deployment/{name}: the spread rule's labelSelector {sel} does not select its own pods {labels}")
     return out
 
 
@@ -437,12 +467,12 @@ def check_yourcall(repo, run=run_cmd, tools=None):
             ok = False
             lines.append(f"{svc}: helm template failed: {p.stderr.strip()[:200]}")
             continue
-        findings = read_only_root_findings(list(load_docs(p.stdout)))
+        findings = spread_findings(list(load_docs(p.stdout)))
         if findings:
             ok = False
             lines += [f"{svc}: {f}" for f in findings]
         else:
-            lines.append(f"{svc}: every container has a read-only root filesystem")
+            lines.append(f"{svc}: prod pods spread across nodes")
     return Result("yourcall", ok, lines)
 
 

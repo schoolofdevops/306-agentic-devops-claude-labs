@@ -158,6 +158,7 @@ deny contains msg if {
 	some e in object.get(c, "env", [])
 	is_string(e.value)
 	regex.match(`://[^/@\s:]+:[^/@\s]+@`, e.value)
+	not regex.match(`://[^/@\s:]+:\$\([A-Za-z_][A-Za-z0-9_]*\)@`, e.value) # $(VAR) is filled from another env var
 	msg := sprintf("%s/%s: env %s holds a URL with a password in it; read it from a Secret", [dep.kind, dep.metadata.name, e.name])
 }
 

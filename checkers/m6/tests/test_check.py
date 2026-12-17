@@ -115,10 +115,16 @@ def _static_fakes(conftest_out="[]", lint_rc=0, kubeconform_rc=0, hadolint_rc=0)
     return FakeRunner([
         (("hadolint",), Proc(hadolint_rc, "" if hadolint_rc == 0 else "Dockerfile:3 DL3008 warning: Pin versions", "")),
         (("helm", "lint"), Proc(lint_rc, "1 chart(s) linted, 0 chart(s) failed" if lint_rc == 0 else "[ERROR] templates/", "")),
-        (("helm", "template"), Proc(0, rendered, "")),
+        (("helm", "template"), lambda cmd, inp: Proc(0, _as_release(rendered, cmd[2]), "")),
         (("kubeconform",), Proc(kubeconform_rc, "Summary: 3 resources found - Valid: 3, Invalid: 0, Errors: 0, Skipped: 0", "")),
         (("conftest",), lambda cmd, inp: Proc(0 if conftest_out == "[]" else 1, conftest_out, "")),
     ])
+
+
+def _as_release(rendered, release):
+    if release == "inventory-api":
+        return rendered.replace("orders-api", "inventory-api").replace("8080", "8081")
+    return rendered
 
 
 TOOLS = {t: t for t in ("helm", "conftest", "kubeconform", "hadolint")}
@@ -337,28 +343,69 @@ def test_live_says_pending_without_a_cluster():
     assert not res.ok and any("no cluster" in l for l in res.lines)
 
 
+# --- service names ----------------------------------------------------------------------------------------------
+
+def test_service_findings_want_a_service_named_after_the_service():
+    docs = list(check.load_docs((FIX / "good-prod.yaml").read_text()))
+    assert check.service_findings("orders-api", docs) == []
+    renamed = (FIX / "good-prod.yaml").read_text().replace("name: orders-api\nspec:\n  selector", "name: orders-api-orders-api\nspec:\n  selector")
+    found = check.service_findings("orders-api", list(check.load_docs(renamed)))
+    assert any("no Service named orders-api" in f and "orders-api-orders-api" in f for f in found)
+    wrong_port = (FIX / "good-prod.yaml").read_text().replace("    - port: 8080", "    - port: 80")
+    assert any("port 8080" in f for f in check.service_findings("orders-api", list(check.load_docs(wrong_port))))
+
+
+def test_static_fails_when_the_release_prefixes_the_service_name():
+    rendered = (FIX / "good-prod.yaml").read_text().replace("name: orders-api\nspec:\n  selector", "name: orders-api-orders-api\nspec:\n  selector")
+    run = _static_fakes()
+    run.rules.insert(0, (("helm", "template", "orders-api"), Proc(0, rendered, "")))
+    res = check.check_static(GOOD, run=run, tools=TOOLS)
+    assert not res.ok and any("no Service named orders-api" in l for l in res.lines)
+
+
 # --- your call ----------------------------------------------------------------------------------------------------
 
-def test_read_only_root_findings():
-    docs = list(check.load_docs((FIX / "good-prod.yaml").read_text()))
-    assert check.read_only_root_findings(docs) == []
-    docs = list(check.load_docs((FIX / "first-chart.yaml").read_text()))
-    assert any("readOnlyRootFilesystem" in l for l in check.read_only_root_findings(docs))
+SPREAD = """      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: orders-api
+"""
 
 
-def test_yourcall_checks_every_container_including_init_and_jobs():
-    text = (FIX / "good-prod.yaml").read_text() + (
-        "---\napiVersion: batch/v1\nkind: Job\nmetadata:\n  name: migrate\nspec:\n  template:\n    spec:\n"
-        "      containers:\n        - name: migrate\n          image: northstar/orders-api:0.1.0\n")
-    findings = check.read_only_root_findings(list(check.load_docs(text)))
-    assert any("Job/migrate" in f for f in findings)
+def _with_spread(text, spread=SPREAD):
+    return text.replace("      securityContext:\n        runAsNonRoot: true\n", spread + "      securityContext:\n        runAsNonRoot: true\n", 1)
 
 
-def test_yourcall_passes_on_the_fixture_repo():
-    rendered = (FIX / "good-prod.yaml").read_text()
-    run = FakeRunner([(("helm", "template"), Proc(0, rendered, ""))])
+def test_spread_findings():
+    plain = (FIX / "good-prod.yaml").read_text()
+    assert any("no topologySpreadConstraints" in f for f in check.spread_findings(list(check.load_docs(plain))))
+    assert check.spread_findings(list(check.load_docs(_with_spread(plain)))) == []
+
+
+def test_spread_must_select_the_deployments_own_pods():
+    text = _with_spread((FIX / "good-prod.yaml").read_text(), SPREAD.replace("name: orders-api", "name: orders"))
+    assert any("does not select its own pods" in f for f in check.spread_findings(list(check.load_docs(text))))
+
+
+def test_spread_must_be_across_nodes():
+    text = _with_spread((FIX / "good-prod.yaml").read_text(), SPREAD.replace("kubernetes.io/hostname", "topology.kubernetes.io/zone"))
+    assert any("kubernetes.io/hostname" in f for f in check.spread_findings(list(check.load_docs(text))))
+
+
+def test_yourcall_passes_when_both_charts_spread_their_pods():
+    rendered = _with_spread((FIX / "good-prod.yaml").read_text())
+    run = FakeRunner([(("helm", "template"), lambda cmd, inp: Proc(0, _as_release(rendered, cmd[2]), ""))])
     res = check.check_yourcall(GOOD, run=run, tools=TOOLS)
     assert res.ok, res.lines
+
+
+def test_yourcall_fails_without_spread():
+    rendered = (FIX / "good-prod.yaml").read_text()
+    run = FakeRunner([(("helm", "template"), lambda cmd, inp: Proc(0, _as_release(rendered, cmd[2]), ""))])
+    assert not check.check_yourcall(GOOD, run=run, tools=TOOLS).ok
 
 
 # --- the command line ---------------------------------------------------------------------------------------------
@@ -369,3 +416,15 @@ def test_report_prints_pass_only_when_all_pass(capsys):
     assert code == 1 and "m6: NOT yet" in out and "images: NOT yet" in out
     code = check.report([check.Result("static", True, [])])
     assert code == 0 and "m6: PASS" in capsys.readouterr().out
+
+
+@needs_conftest
+def test_policy_accepts_a_url_whose_password_comes_from_a_secret_variable(tmp_path):
+    text = (FIX / "good-prod.yaml").read_text().replace(
+        "            - name: DATABASE_URL\n              valueFrom:\n                secretKeyRef:\n                  name: orders-api-db\n                  key: url\n",
+        "            - name: DB_PASSWORD\n              valueFrom:\n                secretKeyRef:\n                  name: orders-api-db\n                  key: password\n"
+        "            - name: DATABASE_URL\n              value: postgresql+asyncpg://orders:$(DB_PASSWORD)@postgres:5432/orders\n")
+    assert "$(DB_PASSWORD)" in text
+    (tmp_path / "x.yaml").write_text(text)
+    fails, _ = _policy(tmp_path / "x.yaml")
+    assert fails == []

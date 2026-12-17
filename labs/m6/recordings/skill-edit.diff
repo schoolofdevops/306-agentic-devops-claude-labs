@@ -1,0 +1,12 @@
+--- $LABS/skills/containerise-and-chart/SKILL.md	2026-12-17 06:00:39
++++ $LABS/skills-edited/containerise-and-chart/SKILL.md	2026-12-17 06:16:33
+@@ -31,6 +31,9 @@
+ 
+ - One chart per service in `deploy/charts/<service>/`, with `values.yaml` (safe defaults), `values-dev.yaml`
+   and `values-prod.yaml`. Plain manifests, when asked for, go in `deploy/manifests/<service>/`.
++- **Every object a chart renders is named exactly after the service** (`orders-api`, `inventory-api`), never
++  `<release>-<service>`: other services and the outcome checker call it by that name (`http://inventory-api:8081`).
++  Install each chart with the release name equal to the service name.
+ - Things only the local cluster needs (a dev PostgreSQL, its Secret) go in `deploy/dev/`, never in a service chart.
+   Production uses a managed database.
+ 
