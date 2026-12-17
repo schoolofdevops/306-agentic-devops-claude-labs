@@ -1,6 +1,8 @@
 import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+import time
+from fastapi import FastAPI, Request
+from prometheus_client import Counter, Histogram, make_asgi_app
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 from src.config import Settings
@@ -11,6 +13,15 @@ logging.basicConfig(level=getattr(logging, settings.log_level))
 logger = logging.getLogger("orders-api")
 
 
+REQUESTS = Counter("http_requests_total", "HTTP responses sent", ["method", "route", "status"])
+LATENCY = Histogram("http_request_duration_seconds", "Time from request to response", ["method", "route"])
+
+
+def _route(request: Request) -> str:
+    route = request.scope.get("route")
+    return getattr(route, "path", None) or "unmatched"
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("orders-api %s starting; run `python -m src.migrate` before first start", settings.app_version)
@@ -19,6 +30,21 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(title="orders-api", version=settings.app_version, lifespan=lifespan)
+
+    @app.middleware("http")
+    async def metrics_middleware(request: Request, call_next):
+        start = time.perf_counter()
+        status = "500"
+        try:
+            response = await call_next(request)
+            status = str(response.status_code)
+            return response
+        finally:  # an exception that escapes is counted as 500, then propagates
+            route = _route(request)
+            REQUESTS.labels(request.method, route, status).inc()
+            LATENCY.labels(request.method, route).observe(time.perf_counter() - start)
+
+    app.mount("/metrics", make_asgi_app())
     app.include_router(health_router)
 
     from src.routes import router as api_router

@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/schoolofdevops/northstar/inventory-api/internal/faults"
 	"github.com/schoolofdevops/northstar/inventory-api/internal/store"
 )
@@ -17,7 +18,11 @@ type reserveRequest struct {
 func New(s *store.Store, fe *faults.Engine) chi.Router {
 	r := chi.NewRouter()
 
+	// metrics first, so injected faults and panics are counted too
+	r.Use(metricsMiddleware)
 	r.Use(fe.Middleware())
+
+	r.Handle("/metrics", promhttp.Handler())
 
 	r.Get("/admin/faults", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, 200, map[string]interface{}{

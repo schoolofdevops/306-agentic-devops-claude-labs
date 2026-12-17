@@ -22,13 +22,6 @@ def test_info():
     assert data["service"] == "orders-api"
 
 
-def test_no_metrics_endpoint_yet():
-    # Metrics are added in the observability module.
-    app = create_app()
-    client = TestClient(app)
-    assert client.get("/metrics").status_code == 404
-
-
 def test_readyz_reports_schema_and_inventory():
     app = create_app()
     client = TestClient(app)
