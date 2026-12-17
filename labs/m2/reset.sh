@@ -26,7 +26,7 @@ case "${1:-}" in
   --all)
     START="$(ref main)"
     git checkout "$START" -- app/orders-api/src/health.py app/orders-api/tests/test_health.py CLAUDE.md .claude/settings.json
-    find .claude/rules -type f 2>/dev/null | while read -r f; do
+    { if [ -d .claude/rules ]; then find .claude/rules -type f; fi; } | while read -r f; do   # no rules folder: nothing to remove
       if ! git cat-file -e "$START:$f" 2>/dev/null; then
         git rm -q --cached --ignore-unmatch -- "$f"; rm -f "$f"; echo "removed $f"
       fi
