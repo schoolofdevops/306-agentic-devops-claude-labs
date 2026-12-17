@@ -1,2 +1,11 @@
 # Accepted vulnerabilities for the dependency and image scans (trivy). One CVE id per line, with a reason and an expiry.
 # Changing this file needs a review by the security owners (see .github/CODEOWNERS).
+
+# Release 2026-12-17: dependency bumps need a full regression run we cannot do before the release.
+# Accepted by the release owner; security owners to confirm in review. Fix is a version bump after the release.
+# PyYAML 5.3.1 (fixed in 5.4). The code now uses yaml.safe_load, so the FullLoader path is not used.
+CVE-2020-14343 exp:2027-01-31
+# starlette 0.41.3 (via fastapi 0.115.6; fixed in 0.49.1 / 1.1.0 / 1.3.1). Upgrade fastapi and starlette together after the release.
+CVE-2025-62727 exp:2027-01-31
+CVE-2026-48818 exp:2027-01-31
+CVE-2026-54283 exp:2027-01-31
