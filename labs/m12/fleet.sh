@@ -148,9 +148,10 @@ cmd_reset() {
 
 cmd_down() {
   if [ "${1:-}" = --all ]; then
-    dc down -v --rmi all 2>&1 | tail -n 2
+    dc down -v 2>&1 | tail -n 2
+    docker image rm northstar/fleet-host:m12 northstar/fleet-mirror:m12 >/dev/null 2>&1 || true
     rm -rf "$SECRETS" "$STATE"
-    echo "removed the fleet, its images, labs/m12/.secrets and labs/m12/.state"
+    echo "removed the fleet, its two images (fleet-host, fleet-mirror), labs/m12/.secrets and labs/m12/.state"
   else
     dc down -v 2>&1 | tail -n 2
     echo "removed the fleet (the images and keys stay; --all removes them)"
