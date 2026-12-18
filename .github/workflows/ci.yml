@@ -150,3 +150,40 @@ jobs:
               --no-progress northstar/$i:ci || rc=1
           done
           exit $rc
+
+  # 8. Dynamic scan (DAST) against a running copy. security/zap-rules.tsv decides what blocks.
+  dast:
+    name: dynamic scan (DAST)
+    needs: [images]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: images }
+      - run: docker load -i images.tar
+      - name: start the application with one order
+        run: |
+          docker compose up -d --no-build --wait
+          curl -sf -X POST http://127.0.0.1:8080/api/v1/orders -H 'content-type: application/json' \
+            -d '{"product_id":"PROD-001","quantity":1}'
+      - name: ZAP baseline (passive, about a minute)
+        if: env.FULL_DAST != 'true'
+        run: |
+          mkdir -p zap && cp security/zap-rules.tsv zap/ && chmod -R 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" $ZAP_IMAGE \
+            zap-baseline.py -t http://127.0.0.1:8080/ -c zap-rules.tsv -I -J baseline.json
+      - name: ZAP active scans of the API and of a known page
+        if: env.FULL_DAST == 'true'
+        run: |
+          mkdir -p zap && cp security/zap-rules.tsv zap/ && chmod -R 777 zap
+          rc=0
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" $ZAP_IMAGE \
+            zap-api-scan.py -t http://127.0.0.1:8080/openapi.json -f openapi -c zap-rules.tsv -I -J api.json \
+            -z "-config scanner.maxScanDurationInMins=6" || rc=1
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" $ZAP_IMAGE \
+            zap-full-scan.py -t "http://127.0.0.1:8080/api/v1/orders/1/receipt?note=hello" -m 1 -c zap-rules.tsv -I \
+            -J pages.json -z "-config scanner.maxScanDurationInMins=4" || rc=1
+          exit $rc
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: zap-reports, path: zap/*.json, if-no-files-found: ignore }
