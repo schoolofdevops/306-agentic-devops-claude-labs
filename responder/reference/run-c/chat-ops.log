@@ -1,0 +1,8 @@
+2026-12-18T10:59:02Z  responder  INC-1 InventoryHighErrorRate: opened PR-1 from responder/INC-1 (deploy/inventory-api.env). Cause: stub: no investigation was run Waiting for a person to review and merge.
+2026-12-18T10:59:26Z  responder  INC-2 InventoryHighErrorRate: stopped: time limit after 10.0 s. Nothing was changed. A person takes it; evidence in responder/work/incidents/INC-2/.
+2026-12-18T10:59:30Z  responder  INC-3 InventoryHighErrorRate: stopped: kill switch after 3.0 s. Nothing was changed. A person takes it; evidence in responder/work/incidents/INC-3/.
+2026-12-18T10:59:31Z  responder  INC-4 InventoryHighErrorRate: kill switch is on, no run. A person takes it.
+2026-12-18T10:59:33Z  responder  INC-5 InventoryHighErrorRate: REFUSED a change to runbooks/README.md, runbooks/inventory-api-errors.md. Nothing pushed. A person takes it.
+2026-12-18T11:00:12Z  responder  INC-6 InventoryHighErrorRate: no runbook covers this, handing to a person. Cause: Inconclusive: at collection time (10:59:43Z) the 5xx ratio was 0.000, no alert was firing, and fault injection was off, so the runbook's cause is absent and nothing in the evidence explains the reported 12.4%. Report: responder/work/incidents/INC-6/report.md
+2026-12-18T11:01:40Z  responder  INC-7 InventoryHighErrorRate: opened PR-2 from responder/INC-7 (deploy/inventory-api.env). Cause: Merge 645868f turned on fault injection (FAULT_ENABLED=true, FAULT_ERROR_RATE=0.3) in deploy/inventory-api.env at 11:00:15Z, and 5xx errors began within about 30 seconds. Waiting for a person to review and merge.
+2026-12-18T11:03:10Z  responder  INC-7 InventoryHighErrorRate: the alert resolved (Alertmanager), 55 s after PR-2 was merged. Incident closed.
