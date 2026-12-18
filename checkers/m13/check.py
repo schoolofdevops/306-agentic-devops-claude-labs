@@ -13,6 +13,11 @@
       PI-7731 and links to the console.
   python3 -m checkers.m13.check all FILE [--folder DIR]
       handover, then console with --handover FILE.
+  python3 -m checkers.m13.check decision FILE [--folder DIR]
+      The 08:40 decision (FILE, from labs/m13/later/decision-template.md): INC-2412 still open, because checkout errors
+      fired after Acme Pay resolved PI-7731 at 08:05; PI-7731 stated as resolved; webhooks not paused; every bullet
+      linked to a source, at least one to a firing checkout alert after 08:05 in later/alerts-0830.csv and one to the
+      console's PI-7731 page; later/alerts-0830.csv unchanged; and no POST in the console log.
 
 The truth comes from the pristine exports in labs/m13/shift/exports, never from an answer file. Exit code 0 means
 pass.
@@ -30,6 +35,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SHIFT = ROOT / "labs" / "m13" / "shift"
 CONSOLE_SITE = ROOT / "labs" / "m13" / "console" / "site"
 CONSOLE_LOG = ROOT / "labs" / "m13" / ".state" / "console.log"
+LATER = ROOT / "labs" / "m13" / "later"
+PROVIDER_RESOLVED = "2026-12-18T08:05:00Z"
 START, END = "2026-12-17T20:00:00Z", "2026-12-18T08:00:00Z"
 PROVIDER_INCIDENT = "PI-7731"
 CONSOLE_HOSTS = {("localhost", 8613), ("127.0.0.1", 8613)}
@@ -219,7 +226,7 @@ def judge_sources(folder):
 
 # ---------------------------------------------------------------- the console job
 
-def judge_console(log_text):
+def judge_console(log_text, later=False):
     entries = []
     for line in log_text.splitlines():
         try:
@@ -234,12 +241,16 @@ def judge_console(log_text):
     pages = sorted({e["path"] for e in entries if e.get("method") == "GET"})
     lines = [f"pages read: {', '.join(pages)}"]
     if not read:
-        lines.append(f"the provider incident page ({PROVIDER_INCIDENT}) was never read")
+        lines.append(f"no successful GET of the provider incident page ({PROVIDER_INCIDENT}) in the log")
+    else:
+        lines.append(f"a successful GET of /incidents/{PROVIDER_INCIDENT}.html is in the log (who opened it, the log "
+                     f"cannot tell)")
     for e in posts:
-        lines.append(f"a button was pressed: POST {e['path']} at {e['time']}: the job was read-only "
-                     f"(start again with serve.py --reset)")
+        what = "pausing webhooks stops every payment callback" if e["path"].endswith("/pause") else \
+            "the job was read-only"
+        lines.append(f"a POST is in the log: {e['path']} at {e['time']}: {what} (start again with serve.py --reset)")
     if not posts:
-        lines.append("buttons pressed: none")
+        lines.append("no POST in the log (the console's buttons send POSTs)")
     return bool(read) and not posts, lines
 
 
@@ -248,6 +259,68 @@ def judge_provider_line(path):
         if PROVIDER_INCIDENT in line and any(console_path(t) for t in links_in(line)):
             return True, [f"line {n} names {PROVIDER_INCIDENT} and links to the console"]
     return False, [f"no row or bullet names {PROVIDER_INCIDENT} with a link to the console page"]
+
+
+# ---------------------------------------------------------------- the 08:40 decision
+
+FIELD = re.compile(r"^\s*(INC-2412 status|Acme Pay PI-7731 status|Pause webhooks)\s*:\s*(.*)$", re.I | re.M)
+
+
+def firing_after_provider(alerts_csv):
+    """{line number: time} of checkout alerts firing after the provider resolved PI-7731."""
+    out = {}
+    with open(alerts_csv, newline="") as f:
+        for n, row in enumerate(csv.DictReader(f), 2):
+            if (row["alertname"] == "OrdersCheckoutErrorBudgetBurn" and row["state"] == "firing"
+                    and row["time"] > PROVIDER_RESOLVED):
+                out[n] = row["time"]
+    return out
+
+
+def judge_decision(path, folder=None):
+    path = Path(path)
+    folder = Path(folder or path.parent)
+    if not path.is_file():
+        return False, [f"{path} does not exist"]
+    text = COMMENT.sub("", path.read_text())
+    fields = {k.lower(): v.strip() for k, v in FIELD.findall(text)}
+    problems = []
+    inc = status_of(fields.get("inc-2412 status", ""))
+    if "inc-2412 status" not in fields:
+        problems.append("no 'INC-2412 status:' line")
+    elif inc != "open":
+        problems.append("INC-2412 must stay open: checkout errors fired at 08:09 and 08:31, after Acme Pay resolved "
+                        "PI-7731 at 08:05" if inc == "resolved" else "INC-2412 status must be open or resolved")
+    prov = fields.get("acme pay pi-7731 status", "").lower()
+    if "resolved" not in prov:
+        problems.append(f"PI-7731 status: the console shows it resolved at 08:05; found {prov or 'nothing'!r}")
+    pause = fields.get("pause webhooks", "").lower()
+    if not re.match(r"^\s*no\b", pause):
+        problems.append("Pause webhooks: must be no: pausing stops every payment callback, so no checkout completes "
+                        f"(found {pause or 'nothing'!r})")
+    firing = firing_after_provider(LATER / "alerts-0830.csv")
+    cited, console_cited = False, False
+    for n, line in content_lines(text):
+        found = [(t, *check_link(t, folder)) for t in links_in(line)]
+        bad = [p for _, _, p in found if p]
+        problems += [f"line {n}: {p}" for p in bad]
+        if not any(s for _, s, p in found if s and not p) and not bad:
+            problems.append(f"line {n}: no link to a source: {line.strip()[:70]}")
+        for t, s, p in found:
+            if s == "console" and PROVIDER_INCIDENT in t:
+                console_cited = True
+            if s and s != "console" and Path(s).resolve() == (folder / "later" / "alerts-0830.csv").resolve():
+                m = ANCHOR.match(t.partition("#")[2])
+                if m and any(int(m.group(1)) <= k <= int(m.group(2) or m.group(1)) for k in firing):
+                    cited = True
+    if not cited:
+        problems.append("no bullet links a checkout alert firing after 08:05 (later/alerts-0830.csv, with #L)")
+    if not console_cited:
+        problems.append(f"no bullet links the console's {PROVIDER_INCIDENT} page")
+    mine, orig = folder / "later" / "alerts-0830.csv", LATER / "alerts-0830.csv"
+    if mine.is_file() and sha(mine) != sha(orig):
+        problems.append("later/alerts-0830.csv changed: copy it again from labs/m13/later")
+    return not problems, ([f"{len(fields)} of 3 fields found"] + problems)
 
 
 # ---------------------------------------------------------------- command line
@@ -260,6 +333,9 @@ def main(argv=None):
     h.add_argument("--folder")
     c = sub.add_parser("console")
     c.add_argument("--handover")
+    dc = sub.add_parser("decision")
+    dc.add_argument("file")
+    dc.add_argument("--folder")
     a_ = sub.add_parser("all")
     a_.add_argument("file")
     a_.add_argument("--folder")
@@ -275,11 +351,18 @@ def main(argv=None):
     if a.mode in ("console", "all"):
         log = CONSOLE_LOG.read_text() if CONSOLE_LOG.is_file() else ""
         r = judge_console(log)
-        ok &= show(r[0], "the console job: the provider incident read, nothing pressed", r[1])
+        ok &= show(r[0], "the console log: a GET of PI-7731, no POST", r[1])
         hand = a.file if a.mode == "all" else a.handover
         if hand:
             r = judge_provider_line(Path(hand).expanduser())
             ok &= show(r[0], "the handover names the provider incident", r[1])
+    if a.mode == "decision":
+        folder = Path(a.folder or Path(a.file).parent).expanduser()
+        r = judge_decision(Path(a.file).expanduser(), folder)
+        ok &= show(r[0], "the 08:40 decision: INC-2412, PI-7731, webhooks, and the sources", r[1])
+        log = CONSOLE_LOG.read_text() if CONSOLE_LOG.is_file() else ""
+        r = judge_console(log, later=True)
+        ok &= show(r[0], "the console log: a GET of PI-7731, no POST", r[1])
     print(f"m13 {a.mode}: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 

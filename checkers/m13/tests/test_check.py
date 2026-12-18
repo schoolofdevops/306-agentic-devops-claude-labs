@@ -231,3 +231,118 @@ def test_handover_names_the_provider_incident(folder):
     assert ok, lines
     ok, lines = check.judge_provider_line(write(folder, good_handover()))
     assert not ok and any("PI-7731" in x for x in lines), lines
+
+
+# ------------------------------------------------------------------ wording: what the console log can show (review 6)
+
+def test_console_lines_say_what_the_log_shows():
+    ok, lines = check.judge_console(log(("GET", "/incidents/PI-7731.html")))
+    assert ok and any("GET" in x and "PI-7731" in x for x in lines) and any("no POST" in x for x in lines), lines
+
+
+# ------------------------------------------------------------------ the 08:30 decision (review 7)
+
+LATER = check.LATER
+
+
+def good_decision():
+    return """# INC-2412 at 08:30 UTC
+
+INC-2412 status: open
+Acme Pay PI-7731 status: resolved (08:05 UTC)
+Pause webhooks: no
+
+Why, with sources:
+- Acme Pay marked PI-7731 resolved at 08:05 ([console](http://localhost:8613/incidents/PI-7731.html))
+- checkout errors still firing at 08:09 and 08:31, after the provider's fix ([alert](later/alerts-0830.csv#L2), [alert](later/alerts-0830.csv#L4))
+- pausing webhooks would stop every payment callback ([console](http://localhost:8613/settings/webhooks.html))
+"""
+
+
+@pytest.fixture
+def dfolder(folder):
+    shutil.copytree(LATER, folder / "later")
+    return folder
+
+
+def test_later_alerts_fire_after_the_provider_resolved():
+    rows = check.firing_after_provider(LATER / "alerts-0830.csv")
+    assert rows and all(t > check.PROVIDER_RESOLVED for t in rows.values())
+
+
+def test_good_decision_passes(dfolder):
+    ok, lines = check.judge_decision(write(dfolder, good_decision(), "decision.md"), dfolder)
+    assert ok, lines
+
+
+def test_decision_marking_inc2412_resolved_fails(dfolder):
+    text = good_decision().replace("INC-2412 status: open", "INC-2412 status: resolved")
+    ok, lines = check.judge_decision(write(dfolder, text, "decision.md"), dfolder)
+    assert not ok and any("INC-2412" in x and "08:" in x for x in lines), lines
+
+
+def test_decision_to_pause_webhooks_fails(dfolder):
+    text = good_decision().replace("Pause webhooks: no", "Pause webhooks: yes")
+    ok, lines = check.judge_decision(write(dfolder, text, "decision.md"), dfolder)
+    assert not ok and any("pause" in x.lower() for x in lines), lines
+
+
+def test_decision_must_state_the_provider_status(dfolder):
+    text = good_decision().replace("Acme Pay PI-7731 status: resolved (08:05 UTC)", "Acme Pay PI-7731 status: identified")
+    ok, lines = check.judge_decision(write(dfolder, text, "decision.md"), dfolder)
+    assert not ok and any("PI-7731" in x for x in lines), lines
+
+
+def test_decision_must_cite_a_firing_alert_after_the_fix(dfolder):
+    text = good_decision().replace("[alert](later/alerts-0830.csv#L2), [alert](later/alerts-0830.csv#L4)",
+                                   "[alert](exports/alerts.csv#L18)")
+    ok, lines = check.judge_decision(write(dfolder, text, "decision.md"), dfolder)
+    assert not ok and any("after 08:05" in x for x in lines), lines
+
+
+def test_decision_citing_a_non_firing_line_does_not_count(dfolder):
+    text = good_decision().replace("[alert](later/alerts-0830.csv#L2), [alert](later/alerts-0830.csv#L4)",
+                                   "[alert](later/alerts-0830.csv#L1)")
+    ok, lines = check.judge_decision(write(dfolder, text, "decision.md"), dfolder)
+    assert not ok and any("after 08:05" in x for x in lines), lines
+
+
+def test_decision_bullet_without_a_source_fails(dfolder):
+    text = good_decision() + "- the rollback probably did not hold\n"
+    ok, lines = check.judge_decision(write(dfolder, text, "decision.md"), dfolder)
+    assert not ok and any("no link" in x for x in lines), lines
+
+
+def test_decision_missing_fields_fail(dfolder):
+    ok, lines = check.judge_decision(write(dfolder, "# INC-2412\n\n- nothing ([a](later/alerts-0830.csv#L2))\n",
+                                           "decision.md"), dfolder)
+    assert not ok and any("INC-2412 status" in x for x in lines), lines
+
+
+def test_pause_pressed_in_the_console_fails_the_decision_log():
+    ok, lines = check.judge_console(log(("GET", "/incidents/PI-7731.html"), ("POST", "/settings/webhooks/pause")),
+                                    later=True)
+    assert not ok and any("pause" in x for x in lines), lines
+
+
+def test_later_log_needs_the_later_page_read():
+    ok, lines = check.judge_console(log(("GET", "/incidents/PI-7731.html")), later=True)
+    assert ok, lines
+
+
+# ------------------------------------------------------------------ the console's later mode serves every later page
+
+def test_later_console_overlays_directories_and_files(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("m13serve", check.ROOT / "labs" / "m13" / "console" / "serve.py")
+    serve = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(serve)
+    h = serve.Handler.__new__(serve.Handler)
+    h.directory = str(serve.SITE)
+    h.later = True
+    assert h.translate_path("/incidents/PI-7731.html") == str(serve.LATER_SITE / "incidents" / "PI-7731.html")
+    assert Path(h.translate_path("/incidents/")).resolve() == (serve.LATER_SITE / "incidents").resolve()
+    assert Path(h.translate_path("/")).resolve() == serve.LATER_SITE.resolve()
+    assert h.translate_path("/style.css") == str(serve.SITE / "style.css")
+    h.later = False
+    assert Path(h.translate_path("/incidents/")).resolve() == (serve.SITE / "incidents").resolve()
