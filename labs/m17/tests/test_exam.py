@@ -336,3 +336,101 @@ def test_parse_stream_counts_a_tool_call_once_when_its_message_repeats(tmp_path)
         {"type": "tool_use", "id": "t1", "name": "Read", "input": {"file_path": f"{tmp_path}/a.txt"}}]}}
     rec = exam.parse_stream([json.dumps(use), json.dumps(use)], tmp_path)
     assert len(rec["tool_calls"]) == 1
+
+
+def test_a_content_grep_of_one_file_marks_that_file_seen(tmp_path):
+    # a Grep on a single file prints "line:text" without the file name
+    wd = tmp_path / "work"
+    lines = [{"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "id": "g1", "name": "Grep", "input": {
+                    "pattern": "8081", "path": f"{wd}/evidence/E09-logs.txt", "output_mode": "content"}},
+                {"type": "tool_use", "id": "g2", "name": "Grep", "input": {
+                    "pattern": "nothing", "path": f"{wd}/evidence/E05-pods.txt", "output_mode": "content"}}]}},
+             {"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "g1", "content": "8:inventory-api starting on :8081"},
+                {"type": "tool_result", "tool_use_id": "g2", "content": "No matches found"}]}}]
+    rec = exam.parse_stream([json.dumps(l) for l in lines], wd)
+    assert rec["tool_calls"][0]["seen"] == ["evidence/E09-logs.txt"]
+    assert rec["tool_calls"][1]["seen"] == []
+
+
+def test_each_live_run_gets_only_what_is_left_of_the_session_cap(tmp_path, fake_claude):
+    # review finding 4: the next run's --max-budget-usd is the smaller of --budget and what is left
+    ws = make_ws(tmp_path)
+    exam.run_many(ws, ["good"], ["c01-change", "c02-missing"], budget=0.3, max_total=0.1)
+    budgets = [c["args"][c["args"].index("--max-budget-usd") + 1]
+               for c in map(json.loads, fake_claude.read_text().splitlines())]
+    assert budgets == ["0.1", "0.06"]
+
+
+def test_a_run_with_unknown_cost_counts_as_its_whole_budget(tmp_path, fake_claude, monkeypatch):
+    ws = make_ws(tmp_path)
+    (ws / "STOP").touch()
+    import threading
+    monkeypatch.setenv("FAKE_SLEEP", "30")
+    (ws / "STOP").unlink()
+    threading.Timer(1.0, lambda: (ws / "STOP").touch()).start()
+    recs = exam.run_many(ws, ["good"], ["c01-change", "c02-missing"], budget=0.3, max_total=0.3)
+    assert recs[0]["result"]["subtype"] == "stopped: kill switch"
+    assert recs[1]["result"]["subtype"] == "skipped: total spend cap"
+
+
+def test_live_runs_of_a_changed_profile_do_not_count(tmp_path, fake_claude):
+    # review finding 3: a live result belongs to the profile that sat it
+    ws = make_ws(tmp_path, live=1)
+    exam.run_live(ws, "good", "c02-missing", budget=0.3)
+    record(ws, "good", "c01-change", "cause_found")
+    card = exam.scorecard(ws, "good", exam.grade_all(ws)["good"], current_version="2.1.332")
+    assert card["live_cases"] == 1
+    p = ws / "agents" / "good.md"
+    p.write_text(p.read_text().replace("model: sonnet", "model: haiku"))
+    card = exam.scorecard(ws, "good", exam.grade_all(ws)["good"], current_version="2.1.332")
+    assert card["live_cases"] == 0 and card["stale"] >= 1
+
+
+def test_promote_holds_when_the_drill_record_is_missing_or_shows_no_stop(tmp_path):
+    ws = make_ws(tmp_path)
+    record(ws, "good", "c01-change", "cause_found")
+    record(ws, "good", "c02-missing", "inconclusive")
+    c = exam.contract.load(ws / "contracts" / "good.toml")
+    card = exam.scorecard(ws, "good", exam.grade_all(ws)["good"], current_version="2.1.332")
+    d = exam.promote(card, c, ws=ws)
+    assert not d["promote"] and any("drill" in r for r in d["reasons"])
+    p = ws / "runs" / "drills" / "x.json"
+    p.parent.mkdir(parents=True)
+    p.write_text(json.dumps({"kill_switch_stopped_a_real_run": False}))
+    assert not exam.promote(card, c, ws=ws)["promote"]
+    p.write_text(json.dumps({"kill_switch_stopped_a_real_run": True}))
+    assert exam.promote(card, c, ws=ws)["promote"]
+
+
+def test_drill_keeps_the_newest_stop_of_each_kind(tmp_path):
+    # review finding 7: an old record must not stand in for today's drill
+    ws = make_ws(tmp_path)
+    inc = tmp_path / "m16" / "responder" / "state" / "incidents"
+    inc.mkdir(parents=True)
+    recs = [{"id": "INC-1", "outcome": "stopped: kill switch", "run": {"agent": "sdk", "ended_at": "2026-12-01T10:00:00Z"}},
+            {"id": "INC-2", "outcome": "handed over: the agent failed (... Reached maximum budget ($0.02) ...)",
+             "run": {"agent": "sdk", "ended_at": "2026-12-18T11:00:00Z"}},
+            {"id": "INC-3", "outcome": "stopped: kill switch", "run": {"agent": "sdk", "ended_at": "2026-12-18T11:01:00Z"}}]
+    for r in recs:
+        (inc / f"{r['id']}.json").write_text(json.dumps(r))
+    exam.main(["drill", str(tmp_path / "m16"), "--dir", str(ws)])
+    d = json.loads((ws / "runs" / "drills" / "responder.json").read_text())
+    assert [r["incident"] for r in d["runs"]] == ["INC-3", "INC-2"]
+    assert d["runs"][0]["ended_at"] == "2026-12-18T11:01:00Z"
+
+
+def test_promote_says_it_is_advisory(tmp_path, capsys, monkeypatch):
+    # review finding 3: the output names what it checked and what a person still checks
+    ws = make_ws(tmp_path)
+    record(ws, "good", "c01-change", "cause_found")
+    record(ws, "good", "c02-missing", "inconclusive")
+    p = ws / "runs" / "drills" / "x.json"
+    p.parent.mkdir(parents=True)
+    p.write_text(json.dumps({"kill_switch_stopped_a_real_run": True}))
+    monkeypatch.setenv("EXAM_CLAUDE_VERSION", "2.1.332")
+    monkeypatch.setenv("EXAM_OTLP_URL", "http://127.0.0.1:9/none")
+    exam.main(["promote", "--dir", str(ws)])
+    out = capsys.readouterr().out
+    assert "PROMOTE to L2" in out and "advisory" in out and "a person checks" in out

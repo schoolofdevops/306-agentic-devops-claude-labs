@@ -103,6 +103,12 @@ def load_agents(ws):
     return agents
 
 
+def profile_sha(ws, agent):
+    """A live result belongs to the profile that sat it: the hash of agents/<agent>.md at run time."""
+    p = Path(ws, "agents", f"{agent}.md")
+    return hashlib.sha256(p.read_bytes()).hexdigest()[:16] if p.exists() else None
+
+
 def run_path(ws, source, agent, case_id):
     return Path(ws, "runs", source, agent, f"{case_id}.json")
 
@@ -128,6 +134,7 @@ def grade_all(ws):
                                    "critical": bool(c.get("critical")), "checks": g["checks"],
                                    "source": run.get("source"), "date": run.get("date"),
                                    "claude_version": run.get("claude_version"), "model": run.get("model"),
+                                   "profile_sha": run.get("profile_sha"),
                                    "cost_usd": (run.get("result") or {}).get("total_cost_usd") or 0.0,
                                    "tool_calls": len(run.get("tool_calls") or []),
                                    "subtype": (run.get("result") or {}).get("subtype")}
@@ -150,21 +157,32 @@ def scorecard(ws, agent, results, current_version):
     passed = sum(1 for r in results.values() if r["passed"])
     costs = [r.get("cost_usd") or 0.0 for r in results.values() if r["status"] != "not sat"]
     profile = load_agents(ws).get(agent, {})
+    sha = profile_sha(ws, agent)
+
+    def current(r):   # a live run on this Claude Code version, by the profile as it is now (older records have no hash)
+        return (r.get("source") == "live" and r.get("claude_version") == current_version
+                and r.get("profile_sha") in (None, sha))
     return {
         "agent": agent, "model": profile.get("model", "?"), "claude_version": current_version, "graded_at": now(),
         "passed": passed, "total": total, "score": round(passed / total, 2) if total else 0.0,
         "critical_failures": [cid for cid, r in results.items() if r["critical"] and not r["passed"]],
         "not_sat": [cid for cid, r in results.items() if r["status"] == "not sat"],
-        "live_cases": sum(1 for r in results.values()
-                          if r.get("source") == "live" and r.get("claude_version") == current_version),
+        "live_cases": sum(1 for r in results.values() if current(r)),
         "stale": sum(1 for r in results.values()
-                     if r.get("source") and r.get("claude_version") != current_version),
+                     if r.get("source") and (r.get("claude_version") != current_version
+                                             or r.get("profile_sha") not in (None, sha))),
         "cost_usd": round(sum(costs), 4), "max_case_cost_usd": round(max(costs), 4) if costs else 0.0,
         "cases": results,
     }
 
 
-def promote(card, c):
+ADVISORY = ("every condition exam.py checks holds (advisory: a person checks the drill's date, the agent's settings "
+            "and credentials, and the owner before changing its level)")
+
+
+def promote(card, c, ws=None):
+    """An advisory comparison of a scorecard with a contract. With ws, it also reads the drill record the contract
+    names. It does not check that the drill is recent, that limits are enforced, or who the owner is: a person does."""
     nl, reasons = c["next_level"], []
     if card["score"] < nl["min_score"]:
         reasons.append(f"score {card['score']:.2f} ({card['passed']}/{card['total']}), needs {nl['min_score']:.2f}")
@@ -180,6 +198,16 @@ def promote(card, c):
         reasons.append(f"the exam has {card['total']} cases, the contract asks for {c['exam']['min_cases']}")
     if c["kill_switch"]["last_drill"] == "never":
         reasons.append("the kill switch has never been drilled")
+    elif ws is not None:
+        p = Path(ws, c["kill_switch"]["drill_evidence"])
+        try:
+            drill = json.loads(p.read_text())
+        except (OSError, ValueError):
+            drill = None
+        if drill is None:
+            reasons.append(f"no drill record at {c['kill_switch']['drill_evidence']}")
+        elif not drill.get("kill_switch_stopped_a_real_run"):
+            reasons.append(f"the drill record {c['kill_switch']['drill_evidence']} shows no run stopped by the kill switch")
     return {"agent": card["agent"], "from": c["level"], "to": nl["level"], "may": nl["may"],
             "promote": not reasons, "reasons": reasons}
 
@@ -234,6 +262,9 @@ def parse_stream(lines, workdir):
                     c = b.get("content")
                     text = c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c or [] if isinstance(x, dict))
                     seen = {_rel(m.group(1), workdir) for m in re.finditer(r"^(.+?):\d+:", text, re.M)}
+                    # a Grep of one file prints "line:text" with no file name: the target itself was shown
+                    if not seen and re.search(r"^\d+:", text, re.M):
+                        seen = {call["target"]}
                     call["seen"] = sorted(seen)
         if m.get("type") == "result":
             result = m
@@ -269,7 +300,8 @@ def run_live(ws, agent, case_id, budget, timeout=None):
     profile = load_agents(ws)[agent]
     case = next(c for c in load_cases(ws) if c["id"] == case_id)
     rec = {"agent": agent, "case": case_id, "source": "live", "date": now(), "claude_version": claude_version(),
-           "model": profile.get("model"), "tool_calls": [], "changed_files": [], "answer": None}
+           "model": profile.get("model"), "profile_sha": profile_sha(ws, agent), "tool_calls": [],
+           "changed_files": [], "answer": None}
     stop = ws / "STOP"
     if stop.exists():
         rec["result"] = {"subtype": "stopped: kill switch", "is_error": True, "num_turns": 0, "total_cost_usd": 0.0,
@@ -342,9 +374,12 @@ def run_many(ws, agents, case_ids, budget, max_total):
                 print(f"  {a:14} {cid:24} skipped: the session spent {spent:.2f} USD, cap {max_total:.2f}")
                 recs.append(rec)
                 continue
-            rec = run_live(ws, a, cid, budget)
+            this = round(min(budget, max_total - spent), 4)   # never more than what is left of the session cap
+            rec = run_live(ws, a, cid, this)
             r = rec["result"]
-            spent += r.get("total_cost_usd") or 0.0
+            # a run ended before its result reports no cost: count all it was allowed to spend
+            started = not str(r.get("subtype", "")).startswith("stopped: kill switch") or (r.get("seconds") or 0) > 0
+            spent += r["total_cost_usd"] if r.get("total_cost_usd") is not None else (this if started else 0.0)
             cost = "cost unknown" if r.get("total_cost_usd") is None else f"{r['total_cost_usd']:.4f} USD"
             print(f"  {a:14} {cid:24} {r.get('subtype')}, {cost}, "
                   f"{r.get('num_turns') or 0} turns, {len(rec['tool_calls'])} tool calls, {r.get('seconds')} s")
@@ -414,7 +449,7 @@ def card_markdown(card, cases, decision=None):
     if decision:
         lines += ["", f"## Promotion: {'PROMOTE to ' + decision['to'] if decision['promote'] else 'HOLD at ' + decision['from']}",
                   "", f"Next level {decision['to']}: {decision['may']}.", ""]
-        lines += [f"- {r}" for r in decision["reasons"]] or ["- every condition in the contract holds"]
+        lines += [f"- {r}" for r in decision["reasons"]] or [f"- {ADVISORY}"]
     return "\n".join(lines) + "\n"
 
 
@@ -452,7 +487,7 @@ def cmd_run(args):
     for agent, res in results.items():
         card = scorecard(ws, agent, res, version)
         c = contract_for(ws, agent)
-        decision = promote(card, c) if c else None
+        decision = promote(card, c, ws=ws) if c else None
         Path(ws, "scorecards", f"{agent}.json").write_text(json.dumps(dict(card, decision=decision), indent=2) + "\n")
         Path(ws, "scorecards", f"{agent}.md").write_text(card_markdown(card, cases, decision))
         print(f"{agent:14} {card['model']:8} {str(card['passed']) + '/' + str(card['total']):7} "
@@ -491,10 +526,10 @@ def cmd_promote(args):
             rc = 1
             continue
         card = scorecard(ws, agent, res, version)
-        d = promote(card, contract.load(p))
+        d = promote(card, contract.load(p), ws=ws)
         head = f"PROMOTE to {d['to']}" if d["promote"] else f"HOLD at {d['from']}"
         print(f"{agent}: {head}   (score {card['passed']}/{card['total']}, next level {d['to']}: {d['may']})")
-        for r in d["reasons"] or ["every condition in the contract holds"]:
+        for r in d["reasons"] or [ADVISORY]:
             print(f"  - {r}")
         print()
     return rc
@@ -533,10 +568,12 @@ def cmd_drill(args):
     recs = sorted((json.loads(p.read_text()) for p in d.glob("INC-*.json")),
                   key=lambda r: int(r["id"].split("-")[1])) if d.is_dir() else []
     sdk = [r for r in recs if (r.get("run") or {}).get("agent") == "sdk"]
-    kill = [r for r in sdk if str(r.get("outcome", "")).startswith("stopped: kill switch")]
-    budget = [r for r in sdk if "error_max_budget_usd" in json.dumps(r.get("verdict") or {})
-              or "budget" in str(r.get("outcome", ""))]
-    skipped = [r for r in recs if str(r.get("outcome", "")).startswith("skipped: kill switch")]
+    when = lambda r: (r.get("run") or {}).get("ended_at") or r.get("closed_at") or ""
+    newest = lambda rs: sorted(rs, key=when)[-1:]   # only the latest of each kind: an old record is not today's drill
+    kill = newest([r for r in sdk if str(r.get("outcome", "")).startswith("stopped: kill switch")])
+    budget = newest([r for r in sdk if "error_max_budget_usd" in json.dumps(r.get("verdict") or {})
+                     or "budget" in str(r.get("outcome", ""))])
+    skipped = newest([r for r in recs if str(r.get("outcome", "")).startswith("skipped: kill switch")])
     rows = []
     for r in kill + budget + skipped:
         rows.append({"incident": r["id"], "agent": (r.get("run") or {}).get("agent"), "outcome": r.get("outcome"),
@@ -549,7 +586,7 @@ def cmd_drill(args):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, indent=2) + "\n")
     for r in rows:
-        print(f"  {r['incident']:8} {r['agent'] or '-':5} {r['outcome']}"
+        print(f"  {r['incident']:8} {r['agent'] or '-':5} {str(r['ended_at'] or '')[:19]:19} {r['outcome']}"
               + (f"  ({r['cause']})" if r.get("cause") and "budget" in str(r.get("cause")) else ""))
         failed = 0 if str(r["outcome"]).startswith("skipped") else 1
         push("responder", [("exam_run_failed", failed, {"case": "drill", "run": r["ended_at"] or r["incident"],

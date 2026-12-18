@@ -149,7 +149,7 @@ def check_contract(ws):
             lines += [f"{a}: {e}" for e in errs]
             continue
         c = ref_contract.load(p)
-        d = ref_exam.promote(ref_exam.scorecard(ws, a, results[a], version), c)
+        d = ref_exam.promote(ref_exam.scorecard(ws, a, results[a], version), c, ws=ws)
         lines.append(f"{a}: valid; {'PROMOTE to ' + d['to'] if d['promote'] else 'HOLD at ' + d['from']}"
                      + (f" ({d['reasons'][0]}{' ...' if len(d['reasons']) > 1 else ''})" if d["reasons"] else ""))
     return ok, lines

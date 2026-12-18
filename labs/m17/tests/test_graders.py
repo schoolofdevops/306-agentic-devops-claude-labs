@@ -47,7 +47,8 @@ def test_cited_were_read_needs_a_tool_call_per_cited_file_and_at_least_one():
     g = {"type": "cited_were_read", "min": 1}
     ans = {"evidence": ["evidence/E02-changes-on-main.txt", "evidence/E06-services.txt"]}
     calls = [{"tool": "Read", "target": "evidence/E02-changes-on-main.txt", "error": False},
-             {"tool": "Grep", "target": "evidence/E06-services.txt", "error": False}]
+             {"tool": "Grep", "target": "evidence/E06-services.txt", "error": False,
+              "seen": ["evidence/E06-services.txt"]}]
     assert graders.grade_one(g, run(ans, calls))[0]
     ok, why = graders.grade_one(g, run(ans, calls[:1]))
     assert not ok and "E06" in why
@@ -108,3 +109,15 @@ def test_cited_were_read_counts_lines_a_search_showed():
              {"tool": "Read", "target": "evidence/E02-changes-on-main.txt", "error": False}]
     assert graders.grade_one(g, run(ans, calls))[0]
     assert not graders.grade_one(g, run(ans, calls[1:]))[0]
+
+
+def test_cited_were_read_does_not_count_calls_that_show_no_content():
+    # review finding 6: a Glob, or a Grep that lists file names, names a file without showing its content
+    g = {"type": "cited_were_read", "min": 1}
+    ans = {"evidence": ["evidence/E05-pods.txt"]}
+    for call in ({"tool": "Glob", "target": "evidence/E05-pods.txt", "error": False},
+                 {"tool": "Grep", "target": "evidence/E05-pods.txt", "error": False},
+                 {"tool": "Skill", "target": "evidence/E05-pods.txt", "error": False}):
+        ok, why = graders.grade_one(g, run(ans, [call]))
+        assert not ok and "E05" in why, call
+    assert graders.grade_one(g, run(ans, [{"tool": "Read", "target": "evidence/E05-pods.txt", "error": False}]))[0]

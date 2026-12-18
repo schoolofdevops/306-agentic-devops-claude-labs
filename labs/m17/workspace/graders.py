@@ -79,8 +79,9 @@ def g_cited_were_read(g, run):
     cited = [_name(e) for e in _answer(run).get("evidence") or [] if str(e).strip()]
     if len(cited) < g.get("min", 1):
         return False, f"cites {len(cited)} files, needs at least {g.get('min', 1)}"
-    opened = [_name(c.get("target", "")) for c in run.get("tool_calls", []) if not c.get("error")]
-    opened += [_name(f) for c in run.get("tool_calls", []) if not c.get("error") for f in c.get("seen", [])]
+    calls = [c for c in run.get("tool_calls", []) if not c.get("error")]
+    opened = [_name(c.get("target", "")) for c in calls if c.get("tool") == "Read"]
+    opened += [_name(f) for c in calls for f in c.get("seen", [])]
     unread = [c for c in cited if not any(o == c or o.endswith("/" + c) or c.endswith("/" + o) and o
                                           for o in opened)]
     if unread:
