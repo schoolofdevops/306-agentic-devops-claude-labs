@@ -633,4 +633,27 @@ def test_the_observe_record_says_which_commit_it_judged(tmp_path):
     (repo / "a").write_text("2")
     g("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qam", "two")
     r = c.observe_from_record(repo)
-    assert r.ok and "1 commit(s) since" in r.lines[0]
+    assert not r.ok, "a pass on an older commit does not judge the current code"
+    assert "1 commit(s) since" in r.lines[0]
+
+
+def test_a_pipeline_record_from_another_commit_is_stale(tmp_path):
+    repo = tmp_path / "relay"
+    (repo / ".github" / "workflows").mkdir(parents=True)
+    (repo / ".github" / "workflows" / "ci.yml").write_text(PIPE)
+    g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True)
+    g("init", "-q")
+    g("add", "-A")
+    g("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "one")
+    (repo / ".m18").mkdir()
+    rec = {"workflow": c.workflow_hash(repo), "commit": c.head(repo), "time": "t",
+           "clean": {"build": 0, "unit": 0, "sca": 0, "sast": 0, "secrets": 0, "image": 0},
+           "canary": {"sca": 1, "sast": 1, "secrets": 1}, "found": {"sca": True, "sast": True, "secrets": True},
+           "skipped": [], "not_run": []}
+    (repo / ".m18" / "pipeline.json").write_text(json.dumps(rec))
+    assert c.check_pipeline(repo).ok
+    (repo / "a").write_text("2")
+    g("add", "-A")
+    g("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "two")
+    r = c.check_pipeline(repo)
+    assert not r.ok and any("run with --run" in l and "commit" in l for l in r.lines)

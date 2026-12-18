@@ -36,7 +36,8 @@ Route 1, one layer at a time (run from the labs repository; REPO is your relay r
       "Roll back:" lines.
   python3 -m checkers.m18.check scorecard --repo REPO
       One line per layer: chart, observe (from REPO/.m18/observe.json, the latest observe run), pipeline (from
-      REPO/.m18/pipeline.json), gitops.
+      REPO/.m18/pipeline.json), gitops. A record made on another commit than HEAD counts as NOT yet: rerun observe
+      (on a rebuilt stack) and pipeline --run after the last commit.
 
 Route 2 and the endings (form only, never the content):
 
@@ -1023,7 +1024,7 @@ def check_pipeline_run(repo, run=run_cmd):
     repo = Path(repo)
     wfs = load_workflows(repo)
     by = jobs_by_stage(wfs)
-    record = {"workflow": workflow_hash(repo), "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    record = {"workflow": workflow_hash(repo), "commit": head(repo), "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
               "clean": {}, "canary": {}, "found": {}, "skipped": [], "not_run": []}
     logdir = repo / ".m18" / "pipeline-logs"
     logdir.mkdir(parents=True, exist_ok=True)
@@ -1069,6 +1070,9 @@ def check_pipeline(repo, do_run=False, run=run_cmd):
         rec = json.loads(rec_path.read_text())
         if rec.get("workflow") != workflow_hash(repo):
             return Result("pipeline", False, lines + ["the workflow changed since the last local run: run with --run"])
+        if rec.get("commit") and rec["commit"] != head(repo):
+            return Result("pipeline", False, lines + [f"the last local run judged commit {rec['commit'][:7]}, not the "
+                                                      "current one: run with --run"])
     else:
         return Result("pipeline", False, lines + ["not run on this machine yet: run with --run"])
     ok, more = judge_canaries(rec)
@@ -1257,14 +1261,16 @@ def observe_from_record(repo):
     if not rec.exists():
         return Result("observe", False, ["not run yet: python3 -m checkers.m18.check observe --repo REPO"])
     d = json.loads(rec.read_text())
-    where = ""
+    where, ok = "", d["ok"]
     if d.get("commit"):
         if d["commit"] == head(repo):
             where = " on the current commit"
         else:
             n = run_cmd(["git", "-C", str(repo), "rev-list", "--count", f"{d['commit']}..HEAD"]).stdout.strip() or "?"
-            where = f" on {d['commit'][:7]}, {n} commit(s) since: run observe again to judge the current code"
-    return Result("observe", d["ok"], [f"from the observe run at {d['time']}{where}"] + d["lines"])
+            where = (f" on {d['commit'][:7]}, {n} commit(s) since: rebuild and restart the stack, then run observe "
+                     "again to judge the current code")
+            ok = False
+    return Result("observe", ok, [f"from the observe run at {d['time']}{where}"] + d["lines"])
 
 
 def save_observe(repo, r):
