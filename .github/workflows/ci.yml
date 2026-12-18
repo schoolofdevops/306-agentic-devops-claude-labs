@@ -1,0 +1,44 @@
+name: ci
+
+# Every push and pull request runs the whole pipeline. The full dynamic scan (several minutes) runs on pushes,
+# nightly and by hand; pull requests get the one-minute baseline.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.63.0
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1
+  SEMGREP_IMAGE: semgrep/semgrep:1.139.0
+  DETECT_SECRETS_VERSION: "1.5.0"
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable
+  FULL_DAST: ${{ github.event_name != 'pull_request' }}
+
+jobs:
+  # 1. Build: images are built once, in their own job, so a failing scan never stops the tests or the DAST.
+  images:
+    name: build images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t northstar/orders-api:ci orders-api
+      - run: docker build -t northstar/inventory-api:ci inventory-api
+      - name: images run as non-root
+        run: |
+          for i in orders-api inventory-api; do
+            u=$(docker image inspect northstar/$i:ci --format '{{.Config.User}}')
+            echo "$i user=$u"; [ -n "$u" ] && [ "$u" != "root" ] && [ "$u" != "0" ]
+          done
+      - run: docker save northstar/orders-api:ci northstar/inventory-api:ci -o images.tar
+      - uses: actions/upload-artifact@v4
+        with: { name: images, path: images.tar, retention-days: 1 }
