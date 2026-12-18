@@ -1,0 +1,2 @@
+# Accepted vulnerabilities for the dependency scan (SCA) and the image scan: one CVE id per line, with a reason
+# and an expiry date in a comment above it. Changing this file needs a review by the security owners.
