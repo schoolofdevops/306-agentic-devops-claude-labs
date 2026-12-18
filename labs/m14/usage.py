@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Tokens per agent and model for the last Claude Code sessions started in this folder.
 
-  python3 tools/usage.py [--last N] [--dir DIR]
+  python3 tools/usage.py [--last N] [--all] [--dir DIR]
 
 Reads the session files Claude Code keeps for a folder: <config>/projects/<folder>/<session>.jsonl for the main
 conversation and <session>/subagents/agent-*.jsonl (with agent-*.meta.json naming the profile) for each
 subagent run. <config> is $CLAUDE_CONFIG_DIR or ~/.claude. Each API request is counted once. Input tokens
-include cache writes and cache reads. It prints tokens, not dollars: /cost in the session gives Claude Code's
+include cache writes and cache reads. Only interactive sessions are listed unless --all is given: headless runs (such
+as team.sh audit) write session files here too. It prints tokens, not dollars: /cost in the session gives Claude Code's
 own estimate in USD.
 """
 import argparse
@@ -47,6 +48,18 @@ def count(jsonl: Path):
     return out
 
 
+def interactive(jsonl: Path) -> bool:
+    """True when the session was started from the terminal (entrypoint "cli"), not headless ("sdk-cli")."""
+    for line in jsonl.read_text(errors="replace").splitlines():
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if e.get("entrypoint"):
+            return e["entrypoint"] == "cli"
+    return False
+
+
 def session_rows(main: Path):
     rows = [("main", m, *v) for m, v in count(main).items()]
     sub = main.with_suffix("") / "subagents"
@@ -66,6 +79,7 @@ def session_rows(main: Path):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--last", type=int, default=2, help="how many sessions, newest last (default 2)")
+    ap.add_argument("--all", action="store_true", help="include headless sessions (claude -p, team.sh audit)")
     ap.add_argument("--dir", default=".", help="the folder Claude was started in (default: here)")
     a = ap.parse_args(argv)
     pdir = project_dir(Path(a.dir).expanduser().resolve())
@@ -73,7 +87,7 @@ def main(argv=None) -> int:
         print(f"no Claude Code sessions recorded for this folder ({pdir.name})", file=sys.stderr)
         return 1
     sessions = sorted(pdir.glob("*.jsonl"), key=lambda p: p.stat().st_mtime)
-    sessions = [s for s in sessions if session_rows(s)][-a.last:]
+    sessions = [s for s in sessions if session_rows(s) and (a.all or interactive(s))][-a.last:]
     for s in sessions:
         started = datetime.fromtimestamp(s.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         print(f"session {s.stem[:8]}  last write {started}")
