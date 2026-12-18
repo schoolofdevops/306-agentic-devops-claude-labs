@@ -1,7 +1,7 @@
 {
   "name": "northstar-ops",
   "displayName": "Northstar ops skills pack",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Northstar's skills pack: how the team does operations work, written down as skills an agent loads when the job matches.",
   "author": {
     "name": "School of DevOps"
@@ -31,7 +31,11 @@
     "argo-rollouts",
     "incident",
     "rca",
-    "root-cause"
+    "root-cause",
+    "patching",
+    "maintenance-window",
+    "ansible",
+    "fleet"
   ],
   "skills": [
     "./house-rules",
@@ -41,6 +45,7 @@
     "./pipeline-builder",
     "./observability-setup",
     "./gitops-and-canary",
-    "./incident-investigator"
+    "./incident-investigator",
+    "./patch-planner"
   ]
 }

@@ -1,0 +1,43 @@
+# The maintenance window: one host at a time, a health check after each, stop on the first failure.
+# Run by a person: ansible-playbook -i fleet/inventory.ini fleet/patch.yml
+- name: Maintenance window, one host at a time
+  hosts: web
+  become: true
+  gather_facts: false
+  serial: 1                 # the first host is the canary; then one at a time
+  max_fail_percentage: 0    # the first failed host ends the run
+  vars:
+    updates:                # package=version, from fleet/plan.md
+      - <package>=<version>
+    held: []                # packages held back on every host (fleet/plan.md, Held back)
+  tasks:
+    - name: Hold the packages that stay back
+      ansible.builtin.dpkg_selections:
+        name: "{{ item }}"
+        selection: hold
+      loop: "{{ held }}"
+
+    - name: Install the reviewed updates (pinned versions)
+      ansible.builtin.apt:
+        name: "{{ updates }}"
+        state: present
+
+    - name: Health check on the host (nginx answers /healthz)
+      ansible.builtin.uri:
+        url: http://127.0.0.1/healthz
+        status_code: 200
+      register: host_health
+      retries: 5
+      delay: 2
+      until: host_health.status == 200
+
+    - name: Health check through the load balancer
+      ansible.builtin.uri:
+        url: "{{ storefront_url }}/healthz"
+        status_code: 200
+      delegate_to: localhost
+      become: false
+      register: lb_health
+      retries: 5
+      delay: 2
+      until: lb_health.status == 200

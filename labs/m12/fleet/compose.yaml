@@ -1,0 +1,39 @@
+# Module 12's fleet (project m12-fleet): the team's apt mirror, three hosts, the load balancer customers reach, and
+# the health record. Started by labs/m12/fleet.sh up; ports on 127.0.0.1 only.
+name: m12-fleet
+
+x-host: &host
+  image: northstar/fleet-host:m12
+  pull_policy: never
+  depends_on: [mirror]
+  volumes: ["../.secrets/pub:/keys:ro"]
+  restart: "no"
+
+services:
+  mirror:
+    image: northstar/fleet-mirror:m12
+    pull_policy: never
+  web1:
+    <<: *host
+    hostname: web1
+    ports: ["127.0.0.1:${FLEET_SSH_PORT_1:-2221}:22"]
+  web2:
+    <<: *host
+    hostname: web2
+    environment: {DRIFT: "server-tokens"}
+    ports: ["127.0.0.1:${FLEET_SSH_PORT_2:-2222}:22"]
+  web3:
+    <<: *host
+    hostname: web3
+    environment: {DRIFT: "password-login"}
+    ports: ["127.0.0.1:${FLEET_SSH_PORT_3:-2223}:22"]
+  lb:
+    image: haproxy:3.2.26-alpine
+    depends_on: [web1, web2, web3]
+    volumes: ["./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+    ports: ["127.0.0.1:${FLEET_LB_PORT:-18080}:80", "127.0.0.1:${FLEET_STATS_PORT:-18404}:8404"]
+  watch:
+    image: curlimages/curl:8.11.1
+    depends_on: [lb]
+    volumes: ["./watch.sh:/watch.sh:ro"]
+    entrypoint: ["/bin/sh", "/watch.sh"]

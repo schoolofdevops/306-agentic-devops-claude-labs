@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ansible web -i fleet/audit.ini *)",
+      "Bash(ansible web1 -i fleet/audit.ini *)",
+      "Bash(ansible web2 -i fleet/audit.ini *)",
+      "Bash(ansible web3 -i fleet/audit.ini *)",
+      "Bash(ansible all -i fleet/audit.ini *)",
+      "Bash(*/patch-planner/scripts/check_plan.py *)"
+    ],
+    "deny": [
+      "Bash(*ansible-playbook*)",
+      "Bash(*inventory.ini*)",
+      "Bash(*ops_key*)",
+      "Bash(*--become*)",
+      "Bash(*fleet.sh*)",
+      "Bash(*ssh *)",
+      "Bash(*scp *)",
+      "Read(**/labs/m12/.state/**)"
+    ]
+  }
+}
