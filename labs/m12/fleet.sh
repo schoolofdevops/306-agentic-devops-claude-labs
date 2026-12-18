@@ -4,7 +4,8 @@
 #
 #   labs/m12/fleet.sh up REPO     make two SSH keys in labs/m12/.secrets/ (never printed): ops (sudo; a person runs
 #                                 the window with it) and audit (no sudo; Claude reads with it); build and start the
-#                                 fleet; write REPO/fleet/inventory.ini (ops) and REPO/fleet/audit.ini (audit).
+#                                 fleet; write REPO/fleet/inventory.ini (ops) and REPO/fleet/audit.ini (audit),
+#                                 and REPO/fleet/.gitignore (keeps both out of Git) if there is none.
 #                                 About 1 to 2 minutes the first time
 #   labs/m12/fleet.sh status [M]  the health of the last M minutes (default 5), one mark per 10 seconds, then now
 #   labs/m12/fleet.sh versions    the northstar packages on each host, held packages, reboot flags (read as root)
@@ -58,6 +59,10 @@ inventory() {  # inventory REPO
       echo "storefront_url=http://127.0.0.1:${FLEET_LB_PORT:-18080}"
     } > "$f"
   done
+  # the inventories hold this machine's key paths: keep them out of the repository's commits
+  [ -f "$repo/fleet/.gitignore" ] || printf '%s\n' \
+    "# Written by labs/m12/fleet.sh up for your machine (paths to its SSH keys)" inventory.ini audit.ini \
+    > "$repo/fleet/.gitignore"
   echo "$repo" > "$STATE/repo-path"
 }
 
@@ -72,6 +77,17 @@ wait_ready() {
       sleep 1
     done
   done
+}
+
+fresh_record() {  # wait until the load balancer serves, then start a new health record (a new watch container)
+  local t
+  for t in $(seq 30); do
+    asroot web1 curl -sf -o /dev/null -m 1 http://lb/healthz 2>/dev/null && break
+    [ "$t" = 30 ] && { echo "the load balancer did not serve /healthz; see: docker compose -p $COMPOSE_PROJECT_NAME logs lb" >&2; exit 1; }
+    sleep 1
+  done
+  dc up -d --force-recreate --no-deps watch 2>&1 | tail -n 1
+  utc > "$STATE/reset-at"
 }
 
 marks() {  # health strip from docker logs of watch: marks MINUTES
@@ -114,7 +130,7 @@ cmd_up() {
   dc up -d --quiet-pull 2>&1 | grep -vE '^\s*$' | tail -n 8
   echo "==> wait for SSH, nginx and the package lists on each host"
   wait_ready
-  utc > "$STATE/reset-at"
+  fresh_record >/dev/null
   inventory "$repo"
   echo "==> ready"
   echo "inventories: $repo/fleet/inventory.ini (ops), $repo/fleet/audit.ini (audit)"
@@ -141,8 +157,8 @@ cmd_reset() {
   echo "==> the hosts back to their start state (new containers from the image); a new health record"
   dc up -d --force-recreate --no-deps web1 web2 web3 2>&1 | tail -n 3
   wait_ready
-  dc up -d --force-recreate --no-deps lb watch 2>&1 | tail -n 2
-  utc > "$STATE/reset-at"
+  dc up -d --force-recreate --no-deps lb 2>&1 | tail -n 1
+  fresh_record
   echo "reset at $(cat "$STATE/reset-at")"
 }
 
@@ -164,5 +180,5 @@ case "${1:-}" in
   versions) cmd_versions ;;
   reset) cmd_reset ;;
   down) shift; cmd_down "$@" ;;
-  *) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

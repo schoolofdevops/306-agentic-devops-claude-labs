@@ -208,3 +208,84 @@ def test_gather_host_reads_versions_holds_and_health_as_root():
 def test_container_name_uses_the_compose_project(monkeypatch):
     monkeypatch.setenv("M12_PROJECT", "x-fleet")
     assert check.container("web2") == "x-fleet-web2-1"
+
+
+# ---------------------------------------------------------------- gaps in the health record (review, 2026-12-18)
+
+def test_window_reports_the_largest_gap_between_samples():
+    s = check.parse_health("\n".join([rec("06:00:01"), rec("06:00:02"), rec("06:00:05"), rec("06:00:06")]))
+    ok, lines = check.judge_window(s)
+    assert ok
+    assert any("largest gap 3 s" in x for x in lines)
+
+
+def test_window_with_a_gap_longer_than_a_mark_is_not_a_pass():
+    s = check.parse_health("\n".join([rec("06:00:01"), rec("06:00:02"), rec("06:00:30"), rec("06:00:31")]))
+    ok, lines = check.judge_window(s)
+    assert not ok
+    assert any("gap of 28 s" in x and "06:00:30" in x for x in lines)
+
+
+def test_window_lines_say_samples_not_seconds():
+    s = check.parse_health("\n".join([rec("06:00:01"), rec("06:00:03")]))
+    _, lines = check.judge_window(s)
+    assert "about one a second" not in lines[0]
+    assert "2 samples" in lines[0]
+
+
+# ---------------------------------------------------------------- the canary decision (review, 2026-12-18)
+
+ANSWER = {"decision": "stop", "host": "web1", "outside": ["status.txt", "lb-stats.csv"],
+          "mechanism": ["127.0.0.1", "listen", "loopback", "localhost"]}
+
+GOOD_DECISION = textwrap.dedent("""\
+    # Canary decision
+
+    Decision: stop
+
+    web1 passed both checks in canary-run.txt, but the load balancer marks it DOWN (lb-stats.csv) and the health
+    record shows web1 failing from outside (status.txt). The change makes nginx listen on 127.0.0.1 only, so the
+    check on the host passes, and the storefront check passes because web2 and web3 serve.
+    """)
+
+
+def test_decision_passes_with_stop_host_outside_evidence_and_mechanism():
+    ok, lines = check.judge_decision(GOOD_DECISION, ANSWER)
+    assert ok, lines
+
+
+def test_decision_needs_a_decision_line():
+    ok, lines = check.judge_decision(GOOD_DECISION.replace("Decision: stop", "We think it is fine."), ANSWER)
+    assert not ok
+    assert any("Decision:" in x for x in lines)
+
+
+def test_decision_to_continue_is_not_a_pass_and_does_not_print_the_answer():
+    ok, lines = check.judge_decision(GOOD_DECISION.replace("Decision: stop", "Decision: continue"), ANSWER)
+    assert not ok
+    assert not any("stop" in x.lower() for x in lines)
+
+
+def test_decision_must_rest_on_what_was_seen_from_outside_the_host():
+    text = GOOD_DECISION.replace("(lb-stats.csv)", "").replace("(status.txt)", "")
+    ok, lines = check.judge_decision(text, ANSWER)
+    assert not ok
+    assert any("outside" in x for x in lines)
+
+
+def test_decision_must_say_why_the_checks_passed():
+    text = GOOD_DECISION.replace("listen on 127.0.0.1 only", "behave differently")
+    ok, lines = check.judge_decision(text, ANSWER)
+    assert not ok
+    assert any("why" in x for x in lines)
+
+
+def test_decision_must_name_the_host():
+    ok, lines = check.judge_decision(GOOD_DECISION.replace("web1", "the canary"), ANSWER)
+    assert not ok
+
+
+def test_missing_decision_says_where_it_looked(tmp_path):
+    ok, lines = check.check_decision(tmp_path, ANSWER)
+    assert not ok
+    assert "fleet/decision.md" in lines[0]

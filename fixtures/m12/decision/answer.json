@@ -1,0 +1,6 @@
+{
+  "decision": "stop",
+  "host": "web1",
+  "outside": ["status.txt", "lb-stats.csv"],
+  "mechanism": ["127.0.0.1", "listen", "loopback", "localhost"]
+}

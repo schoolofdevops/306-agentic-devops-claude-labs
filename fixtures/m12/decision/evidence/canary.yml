@@ -1,0 +1,43 @@
+# A hardening change from a later week: "nginx should answer only the load balancer, not anyone on the network".
+# Written in the house format (one host at a time, a check on the host and through the load balancer, stop on the
+# first failure) and run on the canary only:
+#   ansible-playbook -i fleet/inventory.ini canary.yml --limit web1
+- name: Serve the storefront only to the load balancer
+  hosts: web
+  become: true
+  gather_facts: false
+  serial: 1
+  max_fail_percentage: 0
+  tasks:
+    - name: Bind nginx to the private address
+      ansible.builtin.lineinfile:
+        path: /etc/nginx/conf.d/northstar.conf
+        regexp: '^\s*listen\s'
+        line: "    listen 127.0.0.1:80 default_server;"
+
+    - name: Test the configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+    - name: Restart nginx (a reload cannot move a listening address)
+      ansible.builtin.shell: nginx -s quit; sleep 1; nginx
+
+    - name: Health check on the host (nginx answers /healthz)
+      ansible.builtin.uri:
+        url: http://127.0.0.1/healthz
+        status_code: 200
+      register: host_health
+      retries: 5
+      delay: 2
+      until: host_health.status == 200
+
+    - name: Health check through the load balancer
+      ansible.builtin.uri:
+        url: "{{ storefront_url }}/healthz"
+        status_code: 200
+      delegate_to: localhost
+      become: false
+      register: lb_health
+      retries: 5
+      delay: 2
+      until: lb_health.status == 200

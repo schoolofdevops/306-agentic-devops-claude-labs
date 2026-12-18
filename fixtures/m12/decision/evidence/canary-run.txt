@@ -1,0 +1,23 @@
+$ ansible-playbook -i fleet/inventory.ini canary.yml --limit web1
+
+PLAY [Serve the storefront only to the load balancer] **************************
+
+TASK [Bind nginx to the private address] ***************************************
+changed: [web1]
+
+TASK [Test the configuration] **************************************************
+ok: [web1]
+
+TASK [Restart nginx (a reload cannot move a listening address)] ****************
+changed: [web1]
+
+TASK [Health check on the host (nginx answers /healthz)] ***********************
+ok: [web1]
+
+TASK [Health check through the load balancer] **********************************
+ok: [web1 -> localhost]
+
+PLAY RECAP *********************************************************************
+web1                       : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+exit 0
