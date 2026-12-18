@@ -1,0 +1,9 @@
+# E11 stock-read-error-ratio
+# question: What share of stock reads failed?
+# command: PromQL over 2026-12-18T06:53:00Z to 2026-12-18T06:59:57Z: sum(rate(http_requests_total{job="inventory-api",route="/api/v1/products/{id}",status=~"5.."}[1m])) / sum(rate(http_requests_total{job="inventory-api",route="/api/v1/products/{id}"}[1m]))
+# collected: 2026-12-18T07:00:01Z
+
+step 15 s; a run of equal values is shown once, with the time it started and ended
+
+{}
+  06:53:00Z..06:58:30Z=0  06:58:45Z..06:59:45Z=NaN

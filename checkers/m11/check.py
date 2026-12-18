@@ -19,6 +19,11 @@ with the check you added.
       and stock reads arrive (Prometheus, more than 5 a second over the last minute).
   python3 -m checkers.m11.check all --repo PATH [--context ...]
       skill, reports and live.
+  python3 -m checkers.m11.check inc4 --repo PATH
+      Your own verdict on a fourth incident (PATH/incidents/INC-4/verdict.md, written from the evidence bundle in
+      fixtures/m11/inc4/): a status, "Change:", and claims that link the evidence files they rest on. Judged against
+      fixtures/m11/inc4/answer.json without printing it: the status, the change, and links to the file that shows
+      the timing and the file that shows the mechanism.
 
 It judges outcomes and evidence, never compares your report's words with an answer. Exit code 0 means pass.
 M11_CLUSTER names the cluster as in rca.sh (default m11-rca); PROMETHEUS_PORT as in rca.sh (default 30090).
@@ -214,6 +219,44 @@ def verified(report_path, repo, incident_merge):
     return [f"'## Verify the fix' links only evidence collected before the fix ({fixed}): collect after the fix"]
 
 
+# ---------------------------------------------------------------- incident 4: the learner's own verdict
+
+def inc4_check(verdict_path, answer):
+    """Problems with the learner's verdict on incident 4; never prints the answer."""
+    path = Path(verdict_path)
+    if not path.is_file():
+        return [f"{path} does not exist: copy the bundle and write your verdict there"]
+    text, base = path.read_text(), path.parent
+    problems = []
+    status = (_field(text, "Status") or "").lower()
+    change = _field(text, "Change") or ""
+    links = LINK.findall(text)
+    if status not in {"root cause found", "inconclusive"}:
+        return ["no 'Status: root cause found' or 'Status: inconclusive' line"]
+    problems += [f"link [{label}]({target}) points at a file that does not exist"
+                 for label, target in links if not (base / target).is_file()]
+    targets = [t for _, t in links]
+    if answer["kind"] == "change":
+        shas = re.findall(r"\b[0-9a-f]{7,40}\b", change)
+        if status != "root cause found":
+            problems.append("says inconclusive: open the files again for a change before the first symptom and a "
+                            "signal that shows how it acted")
+        elif not shas:
+            problems.append("root cause found, but 'Change:' names no commit (a 7 to 40 character hash)")
+        elif not any(p.startswith(s) for s in shas for p in (answer["merge"], answer["commit"])):
+            problems.append(f"names {', '.join(shas)}: that change is not the one behind this incident")
+        if not any(answer["change_file"] in t for t in targets):
+            problems.append("no claim links the file that shows the timing (when the change reached main)")
+        if not any(answer["mechanism_file"] in t for t in targets):
+            problems.append("no claim links the file that shows the mechanism (how the change stopped the reads)")
+    else:
+        if status != "inconclusive":
+            problems.append(f"says '{status}': nothing in the bundle shows why this happened")
+        if not change.lower().startswith("none"):
+            problems.append("inconclusive, so 'Change:' must say none")
+    return problems
+
+
 # ---------------------------------------------------------------- the skill
 
 def skill_check(queries_path):
@@ -313,12 +356,20 @@ def run_live(args):
                 problems or [f"Argo CD {facts['sync']}; stock reads {facts['rate']:.1f} a second; inventory-api images {facts['images']}"])
 
 
+def run_inc4(args):
+    answer = json.loads(Path(args.inc4_answer).read_text())
+    vp = Path(args.repo) / "incidents" / "INC-4" / "verdict.md"
+    problems = inc4_check(vp, answer)
+    return show(not problems, "INC-4: your verdict", problems or [str(vp)])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["skill", "reports", "live", "all"])
+    ap.add_argument("mode", choices=["skill", "reports", "live", "all", "inc4"])
     ap.add_argument("--repo", default=".")
     ap.add_argument("--skills", default=str(SKILLS))
     ap.add_argument("--state", default=str(STATE))
+    ap.add_argument("--inc4-answer", default=str(ROOT / "fixtures" / "m11" / "inc4" / "answer.json"))
     ap.add_argument("--context", default=f"kind-{os.environ.get('M11_CLUSTER', 'm11-rca')}")
     ap.add_argument("--prometheus", default=f"http://127.0.0.1:{os.environ.get('PROMETHEUS_PORT', '30090')}")
     args = ap.parse_args(argv)
@@ -329,6 +380,8 @@ def main(argv=None):
         ok &= run_reports(args)
     if args.mode in ("live", "all"):
         ok &= run_live(args)
+    if args.mode == "inc4":
+        ok &= run_inc4(args)
     print(f"m11 {args.mode}: {'PASS' if ok else 'NOT yet'}")
     return 0 if ok else 1
 

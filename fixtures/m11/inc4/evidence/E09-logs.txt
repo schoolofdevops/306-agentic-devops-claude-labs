@@ -1,0 +1,34 @@
+# E09 logs
+# question: What did each pod log last (the ended container, for a pod that restarted)?
+# command: kubectl logs inventory-api-7bf948b7cc-58lpl -n northstar --timestamps --tail=12; kubectl logs inventory-api-7bf948b7cc-7nl75 -n northstar --timestamps --tail=12; kubectl logs inventory-api-7bf948b7cc-gpnbm -n northstar --timestamps --tail=12; kubectl logs inventory-api-7bf948b7cc-lq4xs -n northstar --timestamps --tail=12; kubectl logs orders-api-7cbfc645d4-b2b5v -n northstar --timestamps --tail=12
+# collected: 2026-12-18T07:00:01Z
+
+== kubectl logs inventory-api-7bf948b7cc-58lpl -n northstar --timestamps --tail=12
+2026-12-18T06:52:10.655830639Z 2026/12/18 06:52:10 loaded 20 products from /data/products.json
+2026-12-18T06:52:10.655901139Z 2026/12/18 06:52:10 inventory-api starting on :8081
+
+== kubectl logs inventory-api-7bf948b7cc-7nl75 -n northstar --timestamps --tail=12
+2026-12-18T06:52:12.361318931Z 2026/12/18 06:52:12 loaded 20 products from /data/products.json
+2026-12-18T06:52:12.361331514Z 2026/12/18 06:52:12 inventory-api starting on :8081
+
+== kubectl logs inventory-api-7bf948b7cc-gpnbm -n northstar --timestamps --tail=12
+2026-12-18T06:50:55.557073645Z 2026/12/18 06:50:55 loaded 20 products from /data/products.json
+2026-12-18T06:50:55.557096811Z 2026/12/18 06:50:55 inventory-api starting on :8081
+
+== kubectl logs inventory-api-7bf948b7cc-lq4xs -n northstar --timestamps --tail=12
+2026-12-18T06:52:11.366950764Z 2026/12/18 06:52:11 loaded 20 products from /data/products.json
+2026-12-18T06:52:11.367044139Z 2026/12/18 06:52:11 inventory-api starting on :8081
+
+== kubectl logs orders-api-7cbfc645d4-b2b5v -n northstar --timestamps --tail=12
+2026-12-18T06:59:45.509247939Z INFO:     10.244.0.11:40898 - "GET /metrics/ HTTP/1.1" 200 OK
+2026-12-18T06:59:46.116977898Z INFO:     10.244.0.1:44026 - "GET /readyz HTTP/1.1" 503 Service Unavailable
+2026-12-18T06:59:50.481402483Z INFO:     10.244.0.11:40898 - "GET /metrics HTTP/1.1" 307 Temporary Redirect
+2026-12-18T06:59:50.582234150Z INFO:     10.244.0.11:40898 - "GET /metrics/ HTTP/1.1" 200 OK
+2026-12-18T06:59:51.123044483Z INFO:     10.244.0.1:50226 - "GET /readyz HTTP/1.1" 503 Service Unavailable
+2026-12-18T06:59:53.663295443Z INFO:     10.244.0.1:50232 - "GET /healthz HTTP/1.1" 200 OK
+2026-12-18T06:59:55.467050319Z INFO:     10.244.0.11:40898 - "GET /metrics HTTP/1.1" 307 Temporary Redirect
+2026-12-18T06:59:55.500105569Z INFO:     10.244.0.11:40898 - "GET /metrics/ HTTP/1.1" 200 OK
+2026-12-18T06:59:56.139636944Z INFO:     10.244.0.1:50244 - "GET /readyz HTTP/1.1" 503 Service Unavailable
+2026-12-18T07:00:00.474545988Z INFO:     10.244.0.11:40898 - "GET /metrics HTTP/1.1" 307 Temporary Redirect
+2026-12-18T07:00:00.531654279Z INFO:     10.244.0.11:40898 - "GET /metrics/ HTTP/1.1" 200 OK
+2026-12-18T07:00:01.315855905Z INFO:     10.244.0.1:55280 - "GET /readyz HTTP/1.1" 503 Service Unavailable

@@ -16,7 +16,7 @@
 #   labs/m11/rca.sh truth 1|2|3     what really happened in that incident. Grade the report first
 #   labs/m11/rca.sh review BRANCH   labs/m10/gitops.sh review and merge, pointed at this cluster: a person reviews
 #   labs/m11/rca.sh merge BRANCH    and merges a fix (a revert) the same way as in Module 10
-#   labs/m11/rca.sh status          main on the remote, Argo CD, the pods
+#   labs/m11/rca.sh status          main on the remote, Argo CD, the pods with their image
 #   labs/m11/rca.sh delete          remove the cluster, the remote, the credentials and the incident records
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -116,6 +116,16 @@ up() {
   local r="${1:?usage: rca.sh up REPO}"
   r="$(cd "$r" && pwd)"
   kind get clusters 2>/dev/null | grep -qx "$CLUSTER" && { echo "cluster $CLUSTER exists: labs/m11/rca.sh delete first" >&2; exit 1; }
+  # gitops init replaces labs/m10/.gitops: refuse while that remote holds commits that REPO's main does not have
+  if [ -d "$REMOTE" ]; then
+    local only
+    only="$(git -C "$r" fetch -q "$REMOTE" main 2>/dev/null && git -C "$r" rev-list FETCH_HEAD --not main | wc -l | tr -d ' ')" || only="?"
+    if [ "$only" != "0" ]; then
+      echo "labs/m10/.gitops/northstar.git has ${only} commit(s) on main that $r's main does not have." >&2
+      echo "up replaces that remote. First: cd $r && git fetch gitops && git switch main && git merge --ff-only gitops/main" >&2
+      exit 1
+    fi
+  fi
   local free; free="$(docker run --rm alpine:3.21 free -m | awk '/^Mem:/ {print $7}')"
   if [ "${free:-0}" -lt 2500 ]; then echo "Docker has ${free} MB available; this cluster needs about 2500. Not starting." >&2; exit 1; fi
   echo "==> the GitOps remote, from $r"
@@ -270,7 +280,7 @@ status() {
   [ -d "$REMOTE" ] && { echo "remote main:"; git -C "$REMOTE" log --format='  %h %an: %s' main -4; }
   if kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
     echo "Argo CD northstar: $(k -n argocd get application northstar -o jsonpath='{.status.sync.status} at {.status.sync.revisions[0]}, health {.status.health.status}' 2>/dev/null)"
-    k -n northstar get pods 2>/dev/null || true
+    k -n northstar get pods -o custom-columns='POD:.metadata.name,READY:.status.containerStatuses[0].ready,RESTARTS:.status.containerStatuses[0].restartCount,IMAGE:.spec.containers[0].image' 2>/dev/null || true
   else
     echo "no cluster $CLUSTER"
   fi
