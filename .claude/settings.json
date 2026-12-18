@@ -18,7 +18,6 @@
       "Bash(terraform validate:*)",
       "Bash(terraform fmt:*)",
       "Bash(jq:*)",
-      "Bash(.claude/skills/reachability-check/scripts/reachability-check.sh:*)",
       "Bash(platform/secfixtures/scan.sh:*)",
       "Bash(python3 -m checkers.m2.check:*)",
       "Bash(docker compose run --rm --no-deps -v ./app/orders-api/src:/app/src -v ./app/orders-api/tests:/app/tests orders-api:*)"
