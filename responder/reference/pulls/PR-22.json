@@ -1,0 +1,13 @@
+{
+  "id": "PR-22",
+  "branch": "responder/INC-27",
+  "sha": "e8a4177158495e7c11e5213f814ffc2288632e7c",
+  "title": "responder: InventoryHighErrorRate (INC-27)",
+  "incident": "INC-27",
+  "fingerprint": "1b0a3157ca44807a",
+  "state": "merged",
+  "opened_at": "2026-12-18T10:27:04Z",
+  "merged_at": "2026-12-18T10:27:20Z",
+  "reviewed_by": "Ana (on call)",
+  "merge_sha": "246641c2ada004946a9aa8ffceac09afe5485c4a"
+}

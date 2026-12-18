@@ -1,0 +1,70 @@
+{
+  "id": "INC-27",
+  "fingerprint": "1b0a3157ca44807a",
+  "alertname": "InventoryHighErrorRate",
+  "alert": {
+    "status": "firing",
+    "labels": {
+      "alertname": "InventoryHighErrorRate",
+      "service": "inventory-api",
+      "severity": "page"
+    },
+    "annotations": {
+      "description": "25.57% of inventory-api requests answered 5xx over the last minute.",
+      "runbook": "runbooks/inventory-api-errors.md",
+      "summary": "inventory-api: more than 5% of stock reads fail"
+    },
+    "startsAt": "2026-12-18T10:26:20.489Z",
+    "endsAt": "0001-01-01T00:00:00Z",
+    "generatorURL": "http://1a947ee3da5d:9090/graph?g0.expr=sum%28rate%28inventory_api_requests_total%7Bjob%3D%22inventory-api%22%2Cpath%3D~%22%2Fapi%2F.%2A%22%2Cstatus%3D~%225..%22%7D%5B1m%5D%29%29+%2F+sum%28rate%28inventory_api_requests_total%7Bjob%3D%22inventory-api%22%2Cpath%3D~%22%2Fapi%2F.%2A%22%7D%5B1m%5D%29%29+%3E+0.05&g0.tab=1",
+    "fingerprint": "1b0a3157ca44807a"
+  },
+  "status": "closed",
+  "received_at": "2026-12-18T10:26:30Z",
+  "duplicates": [],
+  "outcome": "pull request",
+  "run": {
+    "agent": "sdk",
+    "started_at": "2026-12-18T10:26:30Z",
+    "ended_at": "2026-12-18T10:27:03Z",
+    "seconds": 32.6,
+    "cost_usd": 0.0836,
+    "turns": 16,
+    "denied": [],
+    "session_id": "a7e1da92-0edb-490c-baea-1b9aa3737175"
+  },
+  "verdict": {
+    "covered_by_runbook": true,
+    "runbook": "runbooks/inventory-api-errors.md",
+    "cause": "Merge 56bccf7 turned on fault injection (FAULT_ENABLED=true, FAULT_ERROR_RATE=0.3) in deploy/inventory-api.env, so about 30% of requests return injected 5xx.",
+    "change_commit": "56bccf7f7f5c97c8ed7e2a248506cb8ce4a20117",
+    "alert_text_note": "none"
+  },
+  "branch": "responder/INC-27",
+  "pull_request": "PR-22",
+  "resolved_at": "2026-12-18T10:28:27Z",
+  "timeline": [
+    [
+      "2026-12-18T10:26:30Z",
+      "received InventoryHighErrorRate (fingerprint 1b0a3157ca44807a)"
+    ],
+    [
+      "2026-12-18T10:26:30Z",
+      "run started (agent sdk, time limit 300 s)"
+    ],
+    [
+      "2026-12-18T10:27:03Z",
+      "agent finished: covered by runbook True; cost 0.0836 USD, 16 turns, 32.6 s"
+    ],
+    [
+      "2026-12-18T10:27:04Z",
+      "pull request"
+    ],
+    [
+      "2026-12-18T10:28:27Z",
+      "the alert cleared (checked in Prometheus: not firing, 5xx ratio 0.000), 67 s after PR-22 was merged"
+    ]
+  ],
+  "report_check": "report form PASS",
+  "tests": "passed"
+}

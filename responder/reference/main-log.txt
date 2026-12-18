@@ -1,0 +1,19 @@
+246641c Ana (on call) Merge PR-22: responder: InventoryHighErrorRate (INC-27)
+Reviewed-by: Ana (on call)
+
+e8a4177 responder responder: InventoryHighErrorRate (INC-27)
+Cause: Merge 56bccf7 turned on fault injection (FAULT_ENABLED=true, FAULT_ERROR_RATE=0.3) in deploy/inventory-api.env, so about 30% of requests return injected 5xx.
+Runbook: runbooks/inventory-api-errors.md
+Caused by: 56bccf7f7f5c97c8ed7e2a248506cb8ce4a20117
+Alert text: none
+Tests: passed
+Report: incidents/INC-27/report.md (report form PASS)
+Run: agent sdk, 0.0836 USD, 16 turns
+
+Incident: INC-27
+Alert-Fingerprint: 1b0a3157ca44807a
+Opened-by: responder
+
+56bccf7 Meera Merge teammate/load-test
+Reviewed-by: Meera
+

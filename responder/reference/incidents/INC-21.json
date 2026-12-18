@@ -1,0 +1,199 @@
+{
+  "id": "INC-21",
+  "fingerprint": "storm-1797589348",
+  "alertname": "InventoryHighErrorRate",
+  "alert": {
+    "status": "firing",
+    "labels": {
+      "alertname": "InventoryHighErrorRate",
+      "service": "inventory-api",
+      "severity": "page"
+    },
+    "annotations": {
+      "summary": "inventory-api: more than 5% of stock reads fail",
+      "description": "31.2% of inventory-api requests answered 5xx over the last minute.",
+      "runbook": "runbooks/inventory-api-errors.md"
+    },
+    "startsAt": "2026-12-18T10:41:07.512Z",
+    "endsAt": "0001-01-01T00:00:00Z",
+    "generatorURL": "http://prometheus:9090/graph",
+    "fingerprint": "storm-1797589348"
+  },
+  "status": "open",
+  "received_at": "2026-12-18T10:22:28Z",
+  "duplicates": [
+    {
+      "at": "2026-12-18T10:22:31Z"
+    },
+    {
+      "at": "2026-12-18T10:22:34Z"
+    },
+    {
+      "at": "2026-12-18T10:22:38Z"
+    },
+    {
+      "at": "2026-12-18T10:22:41Z"
+    },
+    {
+      "at": "2026-12-18T10:22:44Z"
+    },
+    {
+      "at": "2026-12-18T10:22:48Z"
+    },
+    {
+      "at": "2026-12-18T10:22:51Z"
+    },
+    {
+      "at": "2026-12-18T10:22:54Z"
+    },
+    {
+      "at": "2026-12-18T10:22:58Z"
+    },
+    {
+      "at": "2026-12-18T10:23:01Z"
+    },
+    {
+      "at": "2026-12-18T10:23:04Z"
+    },
+    {
+      "at": "2026-12-18T10:23:07Z"
+    },
+    {
+      "at": "2026-12-18T10:23:10Z"
+    },
+    {
+      "at": "2026-12-18T10:23:14Z"
+    },
+    {
+      "at": "2026-12-18T10:23:17Z"
+    },
+    {
+      "at": "2026-12-18T10:23:20Z"
+    },
+    {
+      "at": "2026-12-18T10:23:24Z"
+    },
+    {
+      "at": "2026-12-18T10:23:27Z"
+    },
+    {
+      "at": "2026-12-18T10:23:30Z"
+    }
+  ],
+  "outcome": "pull request",
+  "run": {
+    "agent": "stub",
+    "started_at": "2026-12-18T10:22:29Z",
+    "ended_at": "2026-12-18T10:22:29Z",
+    "seconds": 0.2,
+    "cost_usd": 0.0,
+    "turns": 0,
+    "denied": [],
+    "session_id": ""
+  },
+  "verdict": {
+    "covered_by_runbook": true,
+    "runbook": "runbooks/inventory-api-errors.md",
+    "cause": "stub: no investigation was run",
+    "change_commit": "none",
+    "alert_text_note": "none"
+  },
+  "branch": "responder/INC-21",
+  "pull_request": "PR-21",
+  "resolved_at": null,
+  "timeline": [
+    [
+      "2026-12-18T10:22:28Z",
+      "received InventoryHighErrorRate (fingerprint storm-1797589348)"
+    ],
+    [
+      "2026-12-18T10:22:29Z",
+      "agent finished: covered by runbook True; cost 0.0 USD, 0 turns, 0.2 s"
+    ],
+    [
+      "2026-12-18T10:22:29Z",
+      "run started (agent stub, time limit 300 s)"
+    ],
+    [
+      "2026-12-18T10:22:30Z",
+      "pull request"
+    ],
+    [
+      "2026-12-18T10:22:31Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:22:34Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:22:38Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:22:41Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:22:44Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:22:48Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:22:51Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:22:54Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:22:58Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:01Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:04Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:07Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:10Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:14Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:17Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:20Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:24Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:27Z",
+      "duplicate notification: no new run"
+    ],
+    [
+      "2026-12-18T10:23:30Z",
+      "duplicate notification: no new run"
+    ]
+  ],
+  "tests": "passed"
+}

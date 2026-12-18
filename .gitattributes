@@ -2,3 +2,4 @@ skills/ export-ignore
 .gitattributes export-ignore
 team/ export-ignore
 audits/ export-ignore
+responder/ export-ignore

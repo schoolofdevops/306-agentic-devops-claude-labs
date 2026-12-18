@@ -1,0 +1,50 @@
+{
+  "id": "INC-23",
+  "fingerprint": "alert-1797589456-0",
+  "alertname": "InventoryHighErrorRate",
+  "alert": {
+    "status": "firing",
+    "labels": {
+      "alertname": "InventoryHighErrorRate",
+      "service": "inventory-api",
+      "severity": "page"
+    },
+    "annotations": {
+      "summary": "inventory-api: more than 5% of stock reads fail",
+      "description": "31.2% of inventory-api requests answered 5xx over the last minute.",
+      "runbook": "runbooks/inventory-api-errors.md"
+    },
+    "startsAt": "2026-12-18T10:41:07.512Z",
+    "endsAt": "0001-01-01T00:00:00Z",
+    "generatorURL": "http://prometheus:9090/graph",
+    "fingerprint": "alert-1797589456-0"
+  },
+  "status": "open",
+  "received_at": "2026-12-18T10:24:16Z",
+  "duplicates": [],
+  "outcome": "stopped: kill switch",
+  "run": {
+    "agent": "hang",
+    "started_at": "2026-12-18T10:24:17Z",
+    "ended_at": "2026-12-18T10:24:22Z",
+    "seconds": 5.0
+  },
+  "verdict": null,
+  "branch": null,
+  "pull_request": null,
+  "resolved_at": null,
+  "timeline": [
+    [
+      "2026-12-18T10:24:16Z",
+      "received InventoryHighErrorRate (fingerprint alert-1797589456-0)"
+    ],
+    [
+      "2026-12-18T10:24:17Z",
+      "run started (agent hang, time limit 20 s)"
+    ],
+    [
+      "2026-12-18T10:24:22Z",
+      "stopped: kill switch"
+    ]
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "PR-21",
+  "branch": "responder/INC-21",
+  "sha": "3f13a1543fa4969d1d5406d0fed4d1f2a6a506ba",
+  "title": "responder: InventoryHighErrorRate (INC-21)",
+  "incident": "INC-21",
+  "fingerprint": "storm-1797589348",
+  "state": "closed",
+  "opened_at": "2026-12-18T10:22:30Z",
+  "merged_at": null,
+  "reviewed_by": null,
+  "closed_at": "2026-12-18T10:23:39Z"
+}
