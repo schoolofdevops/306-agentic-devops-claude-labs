@@ -1,0 +1,13 @@
+# Module 11's cluster: Module 10's one-node cluster (the GitOps remote mounted in) plus one port, so Prometheus answers
+# on your machine at 127.0.0.1:__PROMETHEUS_PORT__ without a port-forward. rca.sh fills in both placeholders.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: __REMOTE__
+        containerPath: /gitops/northstar.git
+    extraPortMappings:
+      - containerPort: 30090
+        hostPort: __PROMETHEUS_PORT__
+        listenAddress: 127.0.0.1

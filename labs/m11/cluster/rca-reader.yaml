@@ -1,0 +1,35 @@
+# The identity the investigator reads the cluster with: get, list and watch on what an investigation needs, in every
+# namespace. No Secrets, and no create, update, patch, delete or exec anywhere. This is the control that keeps the
+# investigation at L1 whatever the prompt or the permission mode says: the API server refuses a change.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: rca-reader, namespace: monitoring}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: rca-reader}
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, services, endpoints, events, configmaps, namespaces, nodes, persistentvolumeclaims]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+  - apiGroups: [events.k8s.io]
+    resources: [events]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+  - apiGroups: [argoproj.io]
+    resources: [applications, rollouts, analysisruns, analysistemplates]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: rca-reader}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: rca-reader}
+subjects: [{kind: ServiceAccount, name: rca-reader, namespace: monitoring}]

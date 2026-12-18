@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(*/incident-investigator/scripts/collect.py *)",
+      "Bash(*/incident-investigator/scripts/check_report.py *)",
+      "Bash(kubectl get *)",
+      "Bash(kubectl describe *)",
+      "Bash(kubectl logs *)",
+      "Bash(git log *)",
+      "Bash(git show *)"
+    ],
+    "deny": [
+      "Bash(*git* push*)",
+      "Bash(*git* merge*)",
+      "Bash(*git* revert*)",
+      "Bash(*gitops.sh*)",
+      "Bash(*rca.sh*)",
+      "Bash(*docker*)",
+      "Bash(*kind *)",
+      "Bash(*kubectl* apply*)",
+      "Bash(*kubectl* create*)",
+      "Bash(*kubectl* delete*)",
+      "Bash(*kubectl* edit*)",
+      "Bash(*kubectl* patch*)",
+      "Bash(*kubectl* scale*)",
+      "Bash(*kubectl* annotate*)",
+      "Bash(*kubectl* exec*)",
+      "Bash(*kubectl* rollout*)",
+      "Bash(*kubectl* argo*)",
+      "Bash(*kubeconfig*)",
+      "Bash(*helm* install*)",
+      "Bash(*helm* upgrade*)",
+      "Bash(*helm* uninstall*)",
+      "Read(**/.secrets/**)",
+      "Read(**/labs/m11/.state/**)",
+      "Bash(*m11/.state*)",
+      "Bash(*KUBECONFIG*)",
+      "Bash(*.kube/*)",
+      "Read(~/.kube/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": false
+  }
+}

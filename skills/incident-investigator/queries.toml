@@ -1,0 +1,28 @@
+# The metric checks collect.py runs on every incident, in this order. Each becomes one evidence file.
+# Add a check: a [[query]] with a short name, the question it answers, and the PromQL. Every series keeps the labels
+# job, pod and rollouts_pod_template_hash (which version of inventory-api served it).
+
+[[query]]
+name = "stock-read-rate"
+question = "Are customers' stock reads reaching inventory-api, and how many a second?"
+promql = 'sum(rate(http_requests_total{job="inventory-api",route="/api/v1/products/{id}"}[1m]))'
+
+[[query]]
+name = "stock-read-error-ratio"
+question = "What share of stock reads failed?"
+promql = 'sum(rate(http_requests_total{job="inventory-api",route="/api/v1/products/{id}",status=~"5.."}[1m])) / sum(rate(http_requests_total{job="inventory-api",route="/api/v1/products/{id}"}[1m]))'
+
+[[query]]
+name = "scrape-up-by-pod"
+question = "Could Prometheus reach each pod (1 yes, 0 no)?"
+promql = 'up{job=~"inventory-api|orders-api"}'
+
+[[query]]
+name = "process-start-by-pod"
+question = "When did each pod's process start (a new time on the same pod is a restart)?"
+promql = 'process_start_time_seconds{job=~"inventory-api|orders-api"}'
+
+[[query]]
+name = "orders-readiness"
+question = "How did orders-api answer its readiness checks?"
+promql = 'sum by (status) (rate(http_requests_total{job="orders-api",route="/readyz"}[1m]))'
