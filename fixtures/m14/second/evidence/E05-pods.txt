@@ -1,0 +1,13 @@
+# E05 pods
+# question: Which pods run, since when, how often restarted, and why did the last container end?
+# command: kubectl get pods -n northstar -o custom-columns=POD:.metadata.name,CREATED:.metadata.creationTimestamp,READY:.status.containerStatuses[0].ready,RESTARTS:.status.containerStatuses[0].restartCount,LAST-END-REASON:.status.containerStatuses[0].lastState.terminated.reason,EXIT:.status.containerStatuses[0].lastState.terminated.exitCode,ENDED:.status.containerStatuses[0].lastState.terminated.finishedAt,IMAGE:.spec.containers[0].image
+# collected: 2026-12-18T06:59:59Z
+
+POD                              CREATED                READY   RESTARTS   LAST-END-REASON   EXIT     ENDED    IMAGE
+inventory-api-7bf948b7cc-58lpl   2026-12-18T06:52:10Z   true    0          <none>            <none>   <none>   northstar/inventory-api:0.2.0
+inventory-api-7bf948b7cc-7nl75   2026-12-18T06:52:11Z   true    0          <none>            <none>   <none>   northstar/inventory-api:0.2.0
+inventory-api-7bf948b7cc-gpnbm   2026-12-18T06:50:55Z   true    0          <none>            <none>   <none>   northstar/inventory-api:0.2.0
+inventory-api-7bf948b7cc-lq4xs   2026-12-18T06:52:10Z   true    0          <none>            <none>   <none>   northstar/inventory-api:0.2.0
+orders-api-7cbfc645d4-b2b5v      2026-12-18T06:38:13Z   false   0          <none>            <none>   <none>   northstar/orders-api:0.1.0
+orders-api-migrate-gsqgq         2026-12-18T06:56:36Z   false   0          <none>            <none>   <none>   northstar/orders-api:0.1.0
+postgres-0                       2026-12-18T06:37:18Z   true    0          <none>            <none>   <none>   postgres:16-alpine

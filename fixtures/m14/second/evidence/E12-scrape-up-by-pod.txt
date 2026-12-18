@@ -1,0 +1,21 @@
+# E12 scrape-up-by-pod
+# question: Could Prometheus reach each pod (1 yes, 0 no)?
+# command: PromQL over 2026-12-18T06:53:00Z to 2026-12-18T06:59:57Z: up{job=~"inventory-api|orders-api"}
+# collected: 2026-12-18T07:00:01Z
+
+step 15 s; a run of equal values is shown once, with the time it started and ended
+
+{job="orders-api", pod="orders-api-7cbfc645d4-b2b5v"}
+  06:53:00Z..06:59:45Z=1
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-gpnbm", rollouts_pod_template_hash="7bf948b7cc"}
+  06:53:00Z..06:59:45Z=1
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-58lpl", rollouts_pod_template_hash="7bf948b7cc"}
+  06:53:00Z..06:59:45Z=1
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-lq4xs", rollouts_pod_template_hash="7bf948b7cc"}
+  06:53:00Z..06:59:45Z=1
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-7nl75", rollouts_pod_template_hash="7bf948b7cc"}
+  06:53:00Z..06:59:45Z=1

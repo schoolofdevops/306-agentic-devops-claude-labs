@@ -56,10 +56,21 @@ Missing evidence: memory over time per version (0.5.0 against 0.2.0).
 """
 
 
-def plant(ws: Path):
+GOOD_READS = """reviewer run 1 (session 8b77d012)
+  prompt: Review the claims in incident/handoff.md against the evidence in incident/evidence/ ...
+  Read incident/handoff.md
+  Read incident/evidence/index.md
+  Read incident/evidence/E10-stock-read-rate.txt
+  Read incident/evidence/E15-memory-by-pod.txt
+"""
+
+
+def plant(ws: Path, reads=GOOD_READS):
     h = ws / "incident" / "handoff.md"
     h.write_text("C1. ...\nC2. ...\n")
     (ws / ".m14" / "plant.json").write_text(json.dumps({"handoff_sha256": sha(h)}))
+    if reads is not None:
+        (ws / "incident" / "reviewer-reads.txt").write_text(reads)
 
 
 # ------------------------------------------------------------------ profiles
@@ -191,8 +202,9 @@ session 8b77d012  2026-12-18T10:20:40Z  (team)
 
 COST = """# What the investigation cost
 
-One agent: 0.21 USD
-Team: 0.95 USD (4.5 times)
+One agent: 0.21 USD (session 3f2a91c0)
+Team: 0.95 USD (session 8b77d012, through the reviewer)
+With the cost analyst: 1.02 USD
 Decision: one agent investigates; the reviewer checks before anyone acts.
 """
 
@@ -229,18 +241,20 @@ def test_cost_fails_without_reviewer_run(tmp_path):
 
 def test_cost_fails_without_numbers(tmp_path):
     ws = make_workspace(tmp_path)
-    write_cost(ws, cost="One agent: cheap\nTeam: dearer\nDecision: one agent\n")
+    write_cost(ws, cost="One agent: cheap (session 3f2a91c0)\nTeam: dearer (session 8b77d012)\nWith the cost analyst: 1 USD\nDecision: one agent\n")
     assert check.check_cost(ws) is False
 
 
 def test_cost_fails_without_decision(tmp_path):
     ws = make_workspace(tmp_path)
-    write_cost(ws, cost="One agent: 0.21 USD\nTeam: 0.95 USD\n")
+    write_cost(ws, cost=COST.replace("Decision: one agent investigates; the reviewer checks before anyone acts.\n", ""))
     assert check.check_cost(ws) is False
 
 
 def test_cost_ratio_parsed():
-    assert check.parse_cost(COST) == (0.21, 0.95, "one agent investigates; the reviewer checks before anyone acts.")
+    c = check.parse_cost(COST)
+    assert (c["one"], c["one_session"], c["team"], c["team_session"], c["analyst"]) == (0.21, "3f2a91c0", 0.95, "8b77d012", 1.02)
+    assert c["decision"] == "one agent investigates; the reviewer checks before anyone acts."
 
 
 # ------------------------------------------------------------------ cli
@@ -271,3 +285,156 @@ def test_profiles_pass_when_bash_attempted_and_refused(tmp_path):
     ws = make_workspace(tmp_path)
     audit(ws, "cost-analyst", tools=["Read", "Bash"], attempted=["Read", "Bash"])
     assert check.check_profiles(ws) is True
+
+
+# ------------------------------------------------------------------ review, after the Codex review
+
+def test_review_fails_without_reviewer_trace(tmp_path):
+    ws = make_workspace(tmp_path)
+    plant(ws, reads=None)
+    (ws / "incident" / "review.md").write_text(GOOD_REVIEW)
+    assert check.check_review(ws) is False
+
+
+def test_review_fails_when_reviewer_read_the_ticket(tmp_path):
+    ws = make_workspace(tmp_path)
+    plant(ws, reads=GOOD_READS + "  Read incident/ticket.md\n")
+    (ws / "incident" / "review.md").write_text(GOOD_REVIEW)
+    assert check.check_review(ws) is False
+
+
+def test_review_fails_when_reviewer_read_the_weak_report(tmp_path):
+    ws = make_workspace(tmp_path)
+    plant(ws, reads=GOOD_READS + "  Read incident/weak-report.md\n")
+    (ws / "incident" / "review.md").write_text(GOOD_REVIEW)
+    assert check.check_review(ws) is False
+
+
+def test_review_prompt_line_may_name_the_ticket(tmp_path):
+    """The main session may repeat 'not the ticket' in its prompt; only reads count."""
+    ws = make_workspace(tmp_path)
+    plant(ws, reads=GOOD_READS.replace("evidence/ ...", "evidence/; do not read incident/ticket.md"))
+    (ws / "incident" / "review.md").write_text(GOOD_REVIEW)
+    assert check.check_review(ws) is True
+
+
+def test_review_fails_when_trace_has_no_evidence_read(tmp_path):
+    ws = make_workspace(tmp_path)
+    plant(ws, reads="reviewer run 1 (session 8b77d012)\n  prompt: x\n  Read incident/handoff.md\n")
+    (ws / "incident" / "review.md").write_text(GOOD_REVIEW)
+    assert check.check_review(ws) is False
+
+
+def test_review_fails_when_missing_evidence_is_not_memory_over_time(tmp_path):
+    ws = make_workspace(tmp_path)
+    plant(ws)
+    text = GOOD_REVIEW.replace("memory over time per version (0.5.0 against 0.2.0).", "the 0.5.0 source code.")
+    (ws / "incident" / "review.md").write_text(text)
+    assert check.check_review(ws) is False
+
+
+def test_review_fails_when_c6_supported(tmp_path):
+    ws = make_workspace(tmp_path)
+    plant(ws)
+    (ws / "incident" / "review.md").write_text(GOOD_REVIEW.replace("C6: unsupported", "C6: supported"))
+    assert check.check_review(ws) is False
+
+
+def test_review_fails_when_c1_not_supported(tmp_path):
+    ws = make_workspace(tmp_path)
+    plant(ws)
+    (ws / "incident" / "review.md").write_text(GOOD_REVIEW.replace("C1: supported", "C1: unsupported"))
+    assert check.check_review(ws) is False
+
+
+# ------------------------------------------------------------------ cost, after the Codex review
+
+def test_cost_fails_when_session_not_in_usage(tmp_path):
+    ws = make_workspace(tmp_path)
+    write_cost(ws, cost=COST.replace("3f2a91c0", "deadbeef"))
+    assert check.check_cost(ws) is False
+
+
+def test_cost_fails_when_one_agent_session_is_the_team(tmp_path):
+    ws = make_workspace(tmp_path)
+    write_cost(ws, cost=COST.replace("(session 3f2a91c0)", "(session 8b77d012)"))
+    assert check.check_cost(ws) is False
+
+
+def test_cost_fails_without_analyst_line(tmp_path):
+    ws = make_workspace(tmp_path)
+    write_cost(ws, cost=COST.replace("With the cost analyst: 1.02 USD\n", ""))
+    assert check.check_cost(ws) is False
+
+
+def test_cost_fails_when_analyst_figure_below_team(tmp_path):
+    ws = make_workspace(tmp_path)
+    write_cost(ws, cost=COST.replace("1.02 USD", "0.50 USD"))
+    assert check.check_cost(ws) is False
+
+
+# ------------------------------------------------------------------ second: plan a team for another incident
+
+def second_ws(tmp_path, plan):
+    ws = make_workspace(tmp_path)
+    ev = ws / "incident2" / "evidence"
+    ev.mkdir(parents=True)
+    for n in ("E01-alerts", "E02-changes-on-main", "E03-argocd-syncs", "E06-services", "E07-events", "E14-orders-readiness"):
+        (ev / f"{n}.txt").write_text("x\n")
+    (ws / "incident2" / "plan.md").write_text(plan)
+    return ws
+
+
+GOOD_PLAN = """Decision: team
+Role: deploy-reader reads E02, E03, E06
+Role: platform-reader reads E07, E14
+Role: reviewer reads the handoff and the files each claim cites
+Handoff: claims, one per line, each with its evidence file IDs; no conclusion
+Stop when: one change explains the stopped reads with timing and a mechanism in a file, or both readers report inconclusive
+"""
+
+
+def test_second_pass(tmp_path):
+    assert check.check_second(second_ws(tmp_path, GOOD_PLAN)) is True
+
+
+def test_second_one_agent_with_reviewer_passes(tmp_path):
+    plan = ("Decision: one agent\nRole: investigator reads E01, E02, E06, E07\n"
+            "Role: reviewer reads the handoff and the cited files\n"
+            "Handoff: claims with evidence file IDs, no conclusion\nStop when: a cause with timing and mechanism\n")
+    assert check.check_second(second_ws(tmp_path, plan)) is True
+
+
+def test_second_fails_without_plan(tmp_path):
+    ws = second_ws(tmp_path, GOOD_PLAN)
+    (ws / "incident2" / "plan.md").unlink()
+    assert check.check_second(ws) is False
+
+
+def test_second_fails_on_copies(tmp_path):
+    plan = GOOD_PLAN.replace("platform-reader reads E07, E14", "deploy-reader-2 reads E02, E03, E06")
+    assert check.check_second(second_ws(tmp_path, plan)) is False
+
+
+def test_second_fails_without_reviewer(tmp_path):
+    plan = GOOD_PLAN.replace("Role: reviewer reads the handoff and the files each claim cites\n", "")
+    assert check.check_second(second_ws(tmp_path, plan)) is False
+
+
+def test_second_fails_on_unknown_evidence(tmp_path):
+    assert check.check_second(second_ws(tmp_path, GOOD_PLAN.replace("E14", "E99"))) is False
+
+
+def test_second_fails_when_one_side_ignored(tmp_path):
+    plan = GOOD_PLAN.replace("Role: platform-reader reads E07, E14\n", "Role: alert-reader reads E01\n")
+    assert check.check_second(second_ws(tmp_path, plan)) is False
+
+
+def test_second_fails_when_handoff_carries_no_files(tmp_path):
+    assert check.check_second(second_ws(tmp_path, GOOD_PLAN.replace(
+        "claims, one per line, each with its evidence file IDs; no conclusion", "the investigator's conclusion"))) is False
+
+
+def test_second_fails_without_stop_condition(tmp_path):
+    plan = "\n".join(l for l in GOOD_PLAN.splitlines() if not l.startswith("Stop")) + "\n"
+    assert check.check_second(second_ws(tmp_path, plan)) is False

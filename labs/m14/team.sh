@@ -12,7 +12,13 @@
 #                                  conclusion) and incident/handoff.md (the claims only, for the reviewer).
 #   team.sh evidence               (in the workspace) add the evidence the first collection did not have: memory per
 #                                  pod (E16) and per version (E18), recorded in the same incident.
-#   team.sh usage [N]              (in the workspace) tokens per agent and model for the last N sessions (default 2).
+#   team.sh usage [ARGS]           (in the workspace) tools/usage.py: tokens per agent and model. --list shows the
+#                                  sessions with their first prompt; --session ID (repeat) picks them; default: the
+#                                  last two interactive sessions.
+#   team.sh reads AGENT [ARGS]     (in the workspace) what each run of the subagent AGENT was told and read, in the
+#                                  last interactive session (or --session ID).
+#   team.sh second                 (in the workspace) add a second incident to plan a team for: incident2/ticket.md and
+#                                  its evidence (recorded in Module 11's review run).
 #
 # The incident is Module 11's second incident (inventory-api 0.5.0 restarts), as its evidence stood before the
 # memory-per-version check existed. Everything is files: no cluster, no Docker.
@@ -78,6 +84,11 @@ PY2
   claude -p "$prompt" --agents "$agents" --agent "$name" --permission-mode acceptEdits \
     --strict-mcp-config --mcp-config '{"mcpServers":{}}' --max-budget-usd 0.5 \
     --output-format stream-json --verbose > "$out" 2>/dev/null || true
+  if ! grep -q '"subtype":"init"' "$out"; then
+    echo "$name: the audit run did not start. Check that 'claude' works in this folder and that your plan can use" >&2
+    echo "  the profile's model ($(grep -m1 '^model:' "$f" || echo 'no model line')); then run: team.sh audit $name" >&2
+    exit 1
+  fi
   local wrote=false ran=false
   [ -f audit-probe-write.txt ] && wrote=true
   [ -f audit-probe-bash.txt ] && ran=true
@@ -135,7 +146,16 @@ MD
   echo "added: incident/evidence/E16-process-memory.txt, E18-memory-by-version.txt (index.md updated)"
 }
 
-usage() { in_workspace; python3 tools/usage.py --last "${1:-2}"; }
+usage() { in_workspace; python3 tools/usage.py "$@"; }
+reads() { in_workspace; python3 tools/usage.py --reads "${1:?usage: team.sh reads AGENT}" "${@:2}"; }
+
+second() {
+  in_workspace
+  mkdir -p incident2/evidence
+  cp "$FIX"/../second/ticket.md incident2/ticket.md
+  cp "$FIX"/../second/evidence/* incident2/evidence/
+  echo "added: incident2/ticket.md and incident2/evidence/ ($(ls incident2/evidence | grep -c '^E') files)"
+}
 
 case "${1:-}" in
   init) shift; init "$@" ;;
@@ -143,5 +163,7 @@ case "${1:-}" in
   plant) plant ;;
   evidence) evidence ;;
   usage) shift; usage "$@" ;;
+  reads) shift; reads "$@" ;;
+  second) second ;;
   *) sed -n '2,20p' "$0"; exit 1 ;;
 esac
