@@ -2,21 +2,31 @@
   "permissions": {
     "deny": [
       "Bash(*.github/*)",
+      "Bash(*.kube/*)",
       "Bash(*.secrets*)",
+      "Bash(*KUBECONFIG*)",
+      "Bash(*docker*)",
       "Bash(*git* merge*)",
       "Bash(*git* push*)",
+      "Bash(*git* revert*)",
       "Bash(*gitops.sh*)",
       "Bash(*helm* install*)",
       "Bash(*helm* uninstall*)",
       "Bash(*helm* upgrade*)",
+      "Bash(*kind *)",
+      "Bash(*kubeconfig*)",
       "Bash(*kubectl* annotate*)",
       "Bash(*kubectl* apply*)",
       "Bash(*kubectl* argo*)",
       "Bash(*kubectl* create*)",
       "Bash(*kubectl* delete*)",
       "Bash(*kubectl* edit*)",
+      "Bash(*kubectl* exec*)",
       "Bash(*kubectl* patch*)",
+      "Bash(*kubectl* rollout*)",
       "Bash(*kubectl* scale*)",
+      "Bash(*m11/.state*)",
+      "Bash(*rca.sh*)",
       "Bash(*security/*)",
       "Bash(*terraform* apply*)",
       "Bash(*terraform* destroy*)",
@@ -25,12 +35,24 @@
       "Bash(*terraform* state *)",
       "Edit(.github/**)",
       "Edit(security/**)",
+      "Read(**/.secrets/**)",
+      "Read(**/labs/m11/.state/**)",
       "Read(.secrets/**)",
-      "Read(~/.aws/**)"
+      "Read(~/.aws/**)",
+      "Read(~/.kube/**)"
+    ],
+    "allow": [
+      "Bash(*/incident-investigator/scripts/check_report.py *)",
+      "Bash(*/incident-investigator/scripts/collect.py *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(kubectl describe *)",
+      "Bash(kubectl get *)",
+      "Bash(kubectl logs *)"
     ]
   },
   "sandbox": {
-    "enabled": true,
+    "enabled": false,
     "allowUnsandboxedCommands": false,
     "network": {
       "allowedDomains": [
