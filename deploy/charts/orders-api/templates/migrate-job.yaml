@@ -1,9 +1,15 @@
-# One Job per release revision; no hooks. The app's /readyz holds traffic
-# until the schema is ready.
+# An Argo CD Sync hook (wave 1): runs after the database (wave 0) and before
+# the services (wave 2), on every sync, so src.migrate must stay idempotent.
+# Argo CD renders with helm template, where .Release.Revision is always 1, so
+# the name is fixed and BeforeHookCreation replaces the previous Job.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ .Release.Name }}-migrate-{{ .Release.Revision }}
+  name: {{ .Release.Name }}-migrate
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "1"
   labels:
     {{- include "svc.labels" . | nindent 4 }}
 spec:
