@@ -1,0 +1,181 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh review waves
+# 2026-12-18 04:03:50 UTC
+== commits on waves that are not on main (the message is the change-risk note)
+--- 990cce7 Kabir
+Order the dev sync: database, then orders-api migration, then services
+
+Add Argo CD sync waves so one Application applies the database and Secret
+(wave 0), the orders-api migration (wave 1), then everything else in both
+charts (wave 2). The migration Job becomes a Sync hook with a fixed name
+(orders-migrate), BeforeHookCreation, because Argo CD renders with helm
+template and .Release.Revision is always 1.
+
+Blast radius: dev only. Postgres, Secret, ConfigMap, Services, PDBs and the orders-api and inventory-api Deployments gain annotations only; pod templates, images and replicas are unchanged, so no pods roll. The migration Job is renamed from <release>-migrate-1 to <release>-migrate, so the old Job is left behind once and the new one runs on every sync (src.migrate is idempotent). Nothing changes for customers.
+Roll back: `git revert -m 1 <merge>` on main, reviewed and merged like any change; Argo CD then syncs without waves. Nothing is done against the cluster.
+Checks: helm lint and helm template for orders-api and inventory-api with values-dev.yaml (waves 0/1/2 and the hook render as intended). After merge, watch the sync order in Argo CD (postgres, then orders-migrate, then the services) and that the old orders-migrate-1 Job is pruned or deleted if it lingers.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+== files changed
+ deploy/charts/inventory-api/templates/deployment.yaml |  2 ++
+ deploy/charts/inventory-api/templates/pdb.yaml        |  2 ++
+ deploy/charts/inventory-api/templates/service.yaml    |  2 ++
+ deploy/charts/orders-api/templates/configmap.yaml     |  2 ++
+ deploy/charts/orders-api/templates/deployment.yaml    |  2 ++
+ deploy/charts/orders-api/templates/migrate-job.yaml   | 12 +++++++++---
+ deploy/charts/orders-api/templates/pdb.yaml           |  2 ++
+ deploy/charts/orders-api/templates/service.yaml       |  2 ++
+ deploy/dev/postgres.yaml                              |  4 ++++
+ deploy/dev/secret.yaml                                |  2 ++
+ 10 files changed, 29 insertions(+), 3 deletions(-)
+== the diff
+diff --git a/deploy/charts/inventory-api/templates/deployment.yaml b/deploy/charts/inventory-api/templates/deployment.yaml
+index 73fc8d1..c553997 100644
+--- a/deploy/charts/inventory-api/templates/deployment.yaml
++++ b/deploy/charts/inventory-api/templates/deployment.yaml
+@@ -2,6 +2,8 @@ apiVersion: apps/v1
+ kind: Deployment
+ metadata:
+   name: {{ .Values.name }}
++  annotations:
++    argocd.argoproj.io/sync-wave: "2"
+   labels:
+     {{- include "svc.labels" . | nindent 4 }}
+ spec:
+diff --git a/deploy/charts/inventory-api/templates/pdb.yaml b/deploy/charts/inventory-api/templates/pdb.yaml
+index 6ce5470..adc53e7 100644
+--- a/deploy/charts/inventory-api/templates/pdb.yaml
++++ b/deploy/charts/inventory-api/templates/pdb.yaml
+@@ -2,6 +2,8 @@ apiVersion: policy/v1
+ kind: PodDisruptionBudget
+ metadata:
+   name: {{ .Values.name }}
++  annotations:
++    argocd.argoproj.io/sync-wave: "2"
+   labels:
+     {{- include "svc.labels" . | nindent 4 }}
+ spec:
+diff --git a/deploy/charts/inventory-api/templates/service.yaml b/deploy/charts/inventory-api/templates/service.yaml
+index a70fc56..6e1320d 100644
+--- a/deploy/charts/inventory-api/templates/service.yaml
++++ b/deploy/charts/inventory-api/templates/service.yaml
+@@ -2,6 +2,8 @@ apiVersion: v1
+ kind: Service
+ metadata:
+   name: {{ .Values.name }}
++  annotations:
++    argocd.argoproj.io/sync-wave: "2"
+   labels:
+     {{- include "svc.labels" . | nindent 4 }}
+ spec:
+diff --git a/deploy/charts/orders-api/templates/configmap.yaml b/deploy/charts/orders-api/templates/configmap.yaml
+index f0d8c26..80a7fcf 100644
+--- a/deploy/charts/orders-api/templates/configmap.yaml
++++ b/deploy/charts/orders-api/templates/configmap.yaml
+@@ -2,6 +2,8 @@ apiVersion: v1
+ kind: ConfigMap
+ metadata:
+   name: {{ .Values.name }}-config
++  annotations:
++    argocd.argoproj.io/sync-wave: "2"
+   labels:
+     {{- include "svc.labels" . | nindent 4 }}
+ data:
+diff --git a/deploy/charts/orders-api/templates/deployment.yaml b/deploy/charts/orders-api/templates/deployment.yaml
+index e00ee25..4f07ed5 100644
+--- a/deploy/charts/orders-api/templates/deployment.yaml
++++ b/deploy/charts/orders-api/templates/deployment.yaml
+@@ -2,6 +2,8 @@ apiVersion: apps/v1
+ kind: Deployment
+ metadata:
+   name: {{ .Values.name }}
++  annotations:
++    argocd.argoproj.io/sync-wave: "2"
+   labels:
+     {{- include "svc.labels" . | nindent 4 }}
+ spec:
+diff --git a/deploy/charts/orders-api/templates/migrate-job.yaml b/deploy/charts/orders-api/templates/migrate-job.yaml
+index 2df9dbb..ce58123 100644
+--- a/deploy/charts/orders-api/templates/migrate-job.yaml
++++ b/deploy/charts/orders-api/templates/migrate-job.yaml
+@@ -1,9 +1,15 @@
+-# One Job per release revision; no hooks. The app's /readyz holds traffic
+-# until the schema is ready.
++# An Argo CD Sync hook (wave 1): runs after the database (wave 0) and before
++# the services (wave 2), on every sync, so src.migrate must stay idempotent.
++# Argo CD renders with helm template, where .Release.Revision is always 1, so
++# the name is fixed and BeforeHookCreation replaces the previous Job.
+ apiVersion: batch/v1
+ kind: Job
+ metadata:
+-  name: {{ .Release.Name }}-migrate-{{ .Release.Revision }}
++  name: {{ .Release.Name }}-migrate
++  annotations:
++    argocd.argoproj.io/hook: Sync
++    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
++    argocd.argoproj.io/sync-wave: "1"
+   labels:
+     {{- include "svc.labels" . | nindent 4 }}
+ spec:
+diff --git a/deploy/charts/orders-api/templates/pdb.yaml b/deploy/charts/orders-api/templates/pdb.yaml
+index 6ce5470..adc53e7 100644
+--- a/deploy/charts/orders-api/templates/pdb.yaml
++++ b/deploy/charts/orders-api/templates/pdb.yaml
+@@ -2,6 +2,8 @@ apiVersion: policy/v1
+ kind: PodDisruptionBudget
+ metadata:
+   name: {{ .Values.name }}
++  annotations:
++    argocd.argoproj.io/sync-wave: "2"
+   labels:
+     {{- include "svc.labels" . | nindent 4 }}
+ spec:
+diff --git a/deploy/charts/orders-api/templates/service.yaml b/deploy/charts/orders-api/templates/service.yaml
+index a70fc56..6e1320d 100644
+--- a/deploy/charts/orders-api/templates/service.yaml
++++ b/deploy/charts/orders-api/templates/service.yaml
+@@ -2,6 +2,8 @@ apiVersion: v1
+ kind: Service
+ metadata:
+   name: {{ .Values.name }}
++  annotations:
++    argocd.argoproj.io/sync-wave: "2"
+   labels:
+     {{- include "svc.labels" . | nindent 4 }}
+ spec:
+diff --git a/deploy/dev/postgres.yaml b/deploy/dev/postgres.yaml
+index 4dcb7ec..fb40546 100644
+--- a/deploy/dev/postgres.yaml
++++ b/deploy/dev/postgres.yaml
+@@ -3,6 +3,8 @@ kind: Service
+ metadata:
+   name: postgres
+   namespace: northstar
++  annotations:
++    argocd.argoproj.io/sync-wave: "0"
+ spec:
+   clusterIP: None
+   selector:
+@@ -17,6 +19,8 @@ kind: StatefulSet
+ metadata:
+   name: postgres
+   namespace: northstar
++  annotations:
++    argocd.argoproj.io/sync-wave: "0"
+ spec:
+   serviceName: postgres
+   replicas: 1
+diff --git a/deploy/dev/secret.yaml b/deploy/dev/secret.yaml
+index 01b43c3..3930be3 100644
+--- a/deploy/dev/secret.yaml
++++ b/deploy/dev/secret.yaml
+@@ -5,6 +5,8 @@ kind: Secret
+ metadata:
+   name: northstar-secrets
+   namespace: northstar
++  annotations:
++    argocd.argoproj.io/sync-wave: "0"
+ type: Opaque
+ stringData:
+   postgres-password: dev-only-pg-password-change-me
+== nothing is merged. You reviewed 990cce7. To accept: labs/m10/gitops.sh merge waves

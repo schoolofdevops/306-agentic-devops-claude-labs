@@ -1,0 +1,45 @@
+$ kubectl --context kind-c306-m10 -n northstar describe analysisrun inventory-api-7ddc6f4fd-3-2 | sed -n /^Status:/,/^Events:/p
+# 2026-12-18 04:23:39 UTC
+Status:
+  Completed At:  2026-12-18T04:22:48Z
+  Dry Run Summary:
+  Message:  Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1)
+  Metric Results:
+    Count:   2
+    Failed:  2
+    Measurements:
+      Finished At:  2026-12-18T04:22:33Z
+      Phase:        Failed
+      Started At:   2026-12-18T04:22:33Z
+      Value:        [0.4044453668865294]
+      Finished At:  2026-12-18T04:22:48Z
+      Phase:        Failed
+      Started At:   2026-12-18T04:22:48Z
+      Value:        [0.379587564881248]
+    Metadata:
+      Resolved Prometheus Query:  sum(rate(http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}",status=~"5..",rollouts_pod_template_hash="7ddc6f4fd"}[1m])) / sum(rate(http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}",rollouts_pod_template_hash="7ddc6f4fd"}[1m]))
+    Name:                         canary-error-ratio
+    Phase:                        Failed
+    Consecutive Success:          2
+    Count:                        2
+    Measurements:
+      Finished At:  2026-12-18T04:22:33Z
+      Phase:        Successful
+      Started At:   2026-12-18T04:22:33Z
+      Value:        [1.4004186666666667]
+      Finished At:  2026-12-18T04:22:48Z
+      Phase:        Successful
+      Started At:   2026-12-18T04:22:48Z
+      Value:        [2.23421]
+    Metadata:
+      Resolved Prometheus Query:  sum(rate(http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}",rollouts_pod_template_hash="7ddc6f4fd"}[1m]))
+    Name:                         canary-traffic
+    Phase:                        Successful
+    Successful:                   2
+  Phase:                          Failed
+  Run Summary:
+    Count:       2
+    Failed:      1
+    Successful:  1
+  Started At:    2026-12-18T04:22:33Z
+Events:

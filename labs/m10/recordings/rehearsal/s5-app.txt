@@ -1,0 +1,4 @@
+$ kubectl --context kind-c306-m10 -n argocd get application northstar
+# 2026-12-18 04:23:39 UTC
+NAME        SYNC STATUS   HEALTH STATUS
+northstar   Synced        Degraded

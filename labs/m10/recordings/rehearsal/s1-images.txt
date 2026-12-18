@@ -1,0 +1,24 @@
+$ time /Users/you/agentic-ops-lab/labs/m10/gitops.sh images
+# 2026-12-18 03:57:12 UTC
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+northstar/inventory-api:0.1.0  2f25672b2d87
+northstar/inventory-api:0.2.0  2f25672b2d87
+northstar/inventory-api:0.3.0  2d0f444758fe
+northstar/inventory-api:0.4.0  a1d34fb981a7
+northstar/orders-api:0.1.0  dc4c021239ee
+$LABS/labs/m10/gitops.sh images  0.10s user 0.09s system 1% cpu 16.041 total

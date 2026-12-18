@@ -1,0 +1,45 @@
+$ perl -e 'alarm 120; exec @ARGV' kubectl --context kind-c306-m10 -n northstar get rollout inventory-api -w
+# 2026-12-18 04:14:24 UTC
+NAME            DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+inventory-api   4         4         4            4           8m10s
+inventory-api   4         4         4            4           8m23s
+inventory-api   4         4         4            4           8m23s
+inventory-api   4         4         4            4           8m23s
+inventory-api   4         4                      4           8m23s
+inventory-api   4         5         1            4           8m23s
+inventory-api   4         5         1            5           8m25s
+inventory-api   4         4         1            4           8m25s
+inventory-api   4         4         1            4           8m25s
+inventory-api   4         4         1            4           8m25s
+inventory-api   4         4         1            4           8m55s
+inventory-api   4         4         1            4           8m55s
+inventory-api   4         4         1            4           8m55s
+inventory-api   4         4         1            4           8m55s
+inventory-api   4         4         1            4           9m40s
+inventory-api   4         5         2            4           9m40s
+inventory-api   4         5         2            5           9m41s
+inventory-api   4         4         2            4           9m41s
+inventory-api   4         5         3            4           9m41s
+inventory-api   4         5         3            5           9m42s
+inventory-api   4         5         4            4           9m42s
+inventory-api   4         5         4            5           9m43s
+inventory-api   4         4         4            4           9m43s
+inventory-api   4         4         4            4           9m43s
+inventory-api   4         4         4            4           15m
+inventory-api   4         4         4            4           15m
+inventory-api   4         4         4            4           15m
+inventory-api   4         4                      4           15m
+inventory-api   4         5         1            4           15m
+inventory-api   4         5         1            5           15m
+inventory-api   4         4         1            4           15m
+inventory-api   4         4         1            4           15m
+inventory-api   4         4         1            4           15m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         5         1            4           16m
+inventory-api   4         5         1            5           16m
+inventory-api   4         4                      4           16m

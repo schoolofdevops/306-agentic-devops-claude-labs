@@ -1,0 +1,31 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh review release-0.3.0
+# 2026-12-18 04:21:47 UTC
+== commits on release-0.3.0 that are not on main (the message is the change-risk note)
+--- 1ee7996 Kabir
+Release inventory-api 0.3.0
+
+Set image.tag from 0.2.0 to 0.3.0 in deploy/charts/inventory-api/values-dev.yaml.
+This is the only change.
+
+Blast radius: dev inventory-api only, 4 pods, rolled by the canary: 25% (one pod) for 30 seconds, then two checks four times 15 seconds apart (canary-traffic at least 1 request/s, canary-error-ratio under 0.144 for the 99% stock-read objective), then 100%, or an automatic abort back to the stable version (0.2.0). Customers may see stock reads served by 0.3.0 on one pod in four during the canary. orders-api, the database and the migration do not change. The image northstar/inventory-api:0.3.0 must already be available to the cluster. APP_VERSION still reads 0.1.0 (from the chart's appVersion, unchanged). Stock is held in memory per pod (see NOTES.txt), so each new pod starts with a fresh copy.
+Roll back: `git revert -m 1 <merge>` on main, reviewed and merged like any change; that returns main to 0.2.0. Before that, if the canary fails its checks Argo Rollouts aborts on its own and serves the stable version, but main keeps asking for 0.3.0 (Argo CD shows Degraded) until the revert is merged.
+Checks: helm lint and helm template for inventory-api with values-dev.yaml (image renders as northstar/inventory-api:0.3.0); the analysis regenerated from stock-read and identical to the committed file. Not run: a live rollout. After merge, watch the Rollout move 25% then 100%, and the stock-read error ratio and request rate for the canary pod.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+== files changed
+ deploy/charts/inventory-api/values-dev.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== the diff
+diff --git a/deploy/charts/inventory-api/values-dev.yaml b/deploy/charts/inventory-api/values-dev.yaml
+index f4810a6..3cbe906 100644
+--- a/deploy/charts/inventory-api/values-dev.yaml
++++ b/deploy/charts/inventory-api/values-dev.yaml
+@@ -2,5 +2,5 @@
+ # 4 pods so one canary pod is 25% of traffic (no service mesh)
+ replicaCount: 4
+ image:
+-  tag: "0.2.0"
++  tag: "0.3.0"
+   pullPolicy: IfNotPresent
+== nothing is merged. You reviewed 1ee7996. To accept: labs/m10/gitops.sh merge release-0.3.0

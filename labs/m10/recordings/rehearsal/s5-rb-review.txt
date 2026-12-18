@@ -1,0 +1,26 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh review rollback-0.3.0
+# 2026-12-18 04:24:21 UTC
+== commits on rollback-0.3.0 that are not on main (the message is the change-risk note)
+--- b0c388a Kabir
+Roll back inventory-api 0.3.0: its canary failed (40% errors)
+
+Blast radius: inventory-api goes back to 0.2.0, which the stable pods already run; no new pods, no canary.
+
+Roll back: revert this commit once 0.3.0 is fixed.
+
+== files changed
+ deploy/charts/inventory-api/values-dev.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== the diff
+diff --git a/deploy/charts/inventory-api/values-dev.yaml b/deploy/charts/inventory-api/values-dev.yaml
+index 3cbe906..f4810a6 100644
+--- a/deploy/charts/inventory-api/values-dev.yaml
++++ b/deploy/charts/inventory-api/values-dev.yaml
+@@ -2,5 +2,5 @@
+ # 4 pods so one canary pod is 25% of traffic (no service mesh)
+ replicaCount: 4
+ image:
+-  tag: "0.3.0"
++  tag: "0.2.0"
+   pullPolicy: IfNotPresent
+== nothing is merged. You reviewed b0c388a. To accept: labs/m10/gitops.sh merge rollback-0.3.0

@@ -1,0 +1,10 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh merge release-0.2.0
+# 2026-12-18 04:14:23 UTC
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   725fa93 Merge release-0.2.0
+|\  
+| * 46b818a Release inventory-api 0.2.0
+|/  
+*   6e419bf Merge canary
+|\  
+asked Argo CD to read main now (it would within 3 minutes on its own)

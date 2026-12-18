@@ -1,0 +1,7 @@
+$ kubectl --context kind-c306-m10 -n northstar get job orders-api-migrate -o jsonpath={.status.startTime} started, {.status.completionTime} completed{"n"}; kubectl --context kind-c306-m10 -n northstar get rs --sort-by=.metadata.creationTimestamp -o custom-columns=REPLICASET:.metadata.name,CREATED:.metadata.creationTimestamp
+# 2026-12-18 04:04:45 UTC
+2026-12-18T04:04:01Z started, 2026-12-18T04:04:04Z completed
+REPLICASET                 CREATED
+inventory-api-5b9f587464   2026-12-18T04:00:30Z
+orders-api-96db5f75        2026-12-18T04:00:30Z
+orders-api-7cbfc645d4      2026-12-18T04:04:10Z

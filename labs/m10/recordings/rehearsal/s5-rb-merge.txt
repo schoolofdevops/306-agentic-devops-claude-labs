@@ -1,0 +1,10 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh merge rollback-0.3.0
+# 2026-12-18 04:24:21 UTC
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   9e699e3 Merge rollback-0.3.0
+|\  
+| * b0c388a Roll back inventory-api 0.3.0: its canary failed (40% errors)
+|/  
+*   d6f2731 Merge release-0.3.0
+|\  
+asked Argo CD to read main now (it would within 3 minutes on its own)

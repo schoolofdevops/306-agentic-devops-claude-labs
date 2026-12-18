@@ -1,0 +1,12 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh status
+# 2026-12-18 04:04:45 UTC
+remote main:
+  9ea260f Kabir: Merge waves
+  990cce7 Kabir: Order the dev sync: database, then orders-api migration, then services
+  2c8ca18 Kabir: agent settings: Claude may not push, merge or change the cluster
+Argo CD northstar: Synced at 9ea260f509b92cd5f78a0a2b29ef8e47a6633d9e, health Healthy
+NAME                             READY   STATUS      RESTARTS   AGE
+inventory-api-5b9f587464-q6cqr   1/1     Running     0          4m15s
+orders-api-7cbfc645d4-2kws8      1/1     Running     0          35s
+orders-api-migrate-grvsx         0/1     Completed   0          44s
+postgres-0                       1/1     Running     0          4m15s

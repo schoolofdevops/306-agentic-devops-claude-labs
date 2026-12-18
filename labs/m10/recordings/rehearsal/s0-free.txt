@@ -1,0 +1,5 @@
+$ docker run --rm alpine:3.21 free -m
+# 2026-12-18 03:57:06 UTC
+              total        used        free      shared  buff/cache   available
+Mem:           7933        2892        2705         692        2337        4151
+Swap:             0           0           0

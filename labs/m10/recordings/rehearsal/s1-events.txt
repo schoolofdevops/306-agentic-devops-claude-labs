@@ -1,0 +1,10 @@
+zsh:1: command not found: orders-api-
+zsh:1: command not found: postgres-0 | grep -E BackOff
+zsh:1: command not found: Unhealthy
+zsh:1: command not found: Completed
+zsh:1: command not found: Started
+# 2026-12-18 04:00:36 UTC
+5s          Normal    Started                 pod/orders-api-96db5f75-bvzbv           Container started
+4s          Normal    Started                 pod/orders-api-migrate-1-lnpkj          Container started
+3s          Warning   BackOff                 pod/orders-api-migrate-1-lnpkj          Back-off restarting failed container migrate in pod orders-api-migrate-1-lnpkj_northstar(7ee2543f-9bad-4606-95d7-7eb37df59675)
+1s          Warning   Unhealthy               pod/orders-api-96db5f75-bvzbv           Readiness probe failed: HTTP probe failed with statuscode: 503

@@ -1,0 +1,32 @@
+$ python3 -m checkers.m10.check all --repo ~/northstar
+# 2026-12-18 04:24:49 UTC
+PASS  waves on gitops/main: the database, then the migration, then the services
+        - database 0, migration 1 (an Argo CD Sync hook), services 2
+PASS  inventory-api is a canary with an analysis before full weight
+        - 4 replicas; steps: setWeight 25, pause, analysis, setWeight 100
+PASS  the analysis judges the canary, needs traffic, and never passes on no data
+        - canary-traffic: at least 1 request(s) a second on the canary; canary-error-ratio: len(result) > 0 && result[0] < 0.144
+PASS  every change to deploy/ carries a change-risk note
+        - 5 change(s) to deploy/, each with a blast radius and a roll back
+PASS  Argo CD applies main
+        - sync Synced at 9e699e3, health Healthy
+PASS  the migration ran before the services it started
+        - the latest migration ran 04:24:27 to 04:24:30; no ReplicaSet was created since, so this sync started no new pods to order
+PASS  inventory-api's last release is fully promoted
+        - phase Healthy, stable 7bf948b7cc, newest 7bf948b7cc, 4/4 available
+  scratch namespace m10-check: inventory-api 0.1.0, 4 pods, its own load; waiting for it to be ready ...
+      canary-traffic: len(result) > 0 && result[0] >= 1
+      canary-error-ratio: len(result) > 0 && result[0] < 0.144
+  1/3 release 0.2.0 (good) with traffic ...
+      promoted after 81 s; canary-error-ratio Successful [0], [0], [0], [0]; canary-traffic Successful [1.3372333333333335], [2.1086383333333334], [2.9314000000000004], [3.109090909090909]
+  2/3 release 0.3.0 (bad build: 40% of reads fail) with traffic ...
+      aborted after 55 s; canary-error-ratio Failed [0.4210526315789474], [0.4174757281553398]; canary-traffic Successful [1.1452725000000001], [1.916045238095238]
+  load stopped; waiting 70 s for the last minute of traffic to leave rate() ...
+  3/3 release 0.3.0 again with no traffic ...
+      aborted after 60 s; canary-traffic Failed [0], [0]; canary-error-ratio Failed [NaN], [NaN]
+PASS  a good build reaches 100%, a bad one rolls back, a quiet canary is not promoted
+        - good release 0.2.0 with traffic: promoted to 100% in 81 s
+        - bad build 0.3.0 with traffic: aborted after 55 s (RolloutAborted: Rollout aborted update to revision 3: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Failed due to failed (2) > fa); 4 ready pods on 0.2.0
+        - bad build 0.3.0 with no traffic: aborted after 60 s (RolloutAborted: Rollout aborted update to revision 5: Step-based analysis phase error/failed: Metric "canary-traffic" assessed Failed due to failed (2) > failur); 4 ready pods on 0.2.0
+m10 all: PASS
+.venv/bin/python -m checkers.m10.check all --repo ~/northstar  3.22s user 1.59s system 1% cpu 5:16.87 total

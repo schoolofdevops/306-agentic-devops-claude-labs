@@ -1,0 +1,5 @@
+$ kubectl --context kind-c306-m10 -n northstar get analysisrun
+# 2026-12-18 04:23:50 UTC
+NAME                           STATUS       AGE
+inventory-api-7bf948b7cc-2-2   Successful   8m41s
+inventory-api-7ddc6f4fd-3-2    Failed       77s

@@ -1,0 +1,7 @@
+$ kubectl --context kind-c306-m10 -n northstar get pods -l app=inventory-api -L rollouts-pod-template-hash
+# 2026-12-18 04:23:50 UTC
+NAME                             READY   STATUS    RESTARTS   AGE     ROLLOUTS-POD-TEMPLATE-HASH
+inventory-api-7bf948b7cc-87whp   1/1     Running   0          62s     7bf948b7cc
+inventory-api-7bf948b7cc-8hhsv   1/1     Running   0          9m13s   7bf948b7cc
+inventory-api-7bf948b7cc-jsvvt   1/1     Running   0          7m56s   7bf948b7cc
+inventory-api-7bf948b7cc-tt9fd   1/1     Running   0          7m54s   7bf948b7cc

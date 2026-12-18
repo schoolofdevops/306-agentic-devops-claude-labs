@@ -1,0 +1,42 @@
+$ kubectl --context kind-c306-m10 -n northstar describe rollout inventory-api | sed -n /^Status:/,/^Events:/p | head -40
+# 2026-12-18 04:23:38 UTC
+Status:
+  Hpa Replicas:        4
+  Abort:               true
+  Aborted At:          2026-12-18T04:22:48Z
+  Available Replicas:  4
+  Blue Green:
+  Canary:
+  Conditions:
+    Last Transition Time:  2026-12-18T04:06:16Z
+    Last Update Time:      2026-12-18T04:06:16Z
+    Message:               Rollout has minimum availability
+    Reason:                AvailableReason
+    Status:                True
+    Type:                  Available
+    Last Transition Time:  2026-12-18T04:22:02Z
+    Last Update Time:      2026-12-18T04:22:02Z
+    Message:               Rollout is not healthy
+    Reason:                RolloutHealthy
+    Status:                False
+    Type:                  Healthy
+    Last Transition Time:  2026-12-18T04:22:02Z
+    Last Update Time:      2026-12-18T04:22:02Z
+    Message:               RolloutCompleted
+    Reason:                RolloutCompleted
+    Status:                False
+    Type:                  Completed
+    Last Transition Time:  2026-12-18T04:22:33Z
+    Last Update Time:      2026-12-18T04:22:33Z
+    Message:               Rollout is paused
+    Reason:                RolloutPaused
+    Status:                False
+    Type:                  Paused
+    Last Transition Time:  2026-12-18T04:22:48Z
+    Last Update Time:      2026-12-18T04:22:48Z
+    Message:               Rollout aborted update to revision 3: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1)
+    Reason:                RolloutAborted
+    Status:                False
+    Type:                  Progressing
+  Current Pod Hash:        7ddc6f4fd
+  Current Step Hash:       7984487bf4

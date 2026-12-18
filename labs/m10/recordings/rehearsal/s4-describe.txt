@@ -1,0 +1,29 @@
+zsh:1: command not found: Value:
+zsh:1: command not found: ^
+# 2026-12-18 04:21:04 UTC
+    Name:                  inventory-api
+    Name:   canary-hash
+    Value:  7bf948b7cc
+    Name:           canary-traffic
+    Name:               canary-error-ratio
+      Phase:        Successful
+      Value:        [1.1748175]
+      Phase:        Successful
+      Value:        [1.7953190476190477]
+      Phase:        Successful
+      Value:        [2.5887073333333337]
+      Phase:        Successful
+      Value:        [2.9818181818181815]
+    Name:                         canary-traffic
+    Phase:                        Successful
+      Phase:        Successful
+      Value:        [0]
+      Phase:        Successful
+      Value:        [0]
+      Phase:        Successful
+      Value:        [0]
+      Phase:        Successful
+      Value:        [0]
+    Name:                         canary-error-ratio
+    Phase:                        Successful
+  Phase:                          Successful

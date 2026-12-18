@@ -1,0 +1,14 @@
+$ python3 -m checkers.m10.check yourcall --repo ~/northstar
+# 2026-12-18 04:30:16 UTC
+  scratch namespace m10-check: inventory-api 0.1.0, 4 pods, its own load; waiting for it to be ready ...
+      canary-traffic: len(result) > 0 && result[0] >= 1
+      canary-error-ratio: len(result) > 0 && result[0] < 0.144
+  1/2 release 0.2.0 (good) with traffic ...
+      promoted after 81 s; canary-traffic Successful [1.3129], [2.1979733333333336], [3.016710666666667], [3.327272727272727]; canary-error-ratio Successful [0], [0], [0], [0]
+  2/2 release 0.4.0 (10% of reads fail) with traffic ...
+      promoted after 86 s; canary-error-ratio Successful [0.11286609419596974], [0.10467406876790829], [0.09837110301052794], [0.1090909090909091]; canary-traffic Successful [1.5819926666666666], [2.326666666666667], [2.971893939393939], [2.9999999999999996]
+NOT yet  a build that fails 10% of reads is rolled back; a good one still goes out
+        - good release 0.2.0: promoted in 81 s
+        - the build that fails 10% of reads (0.4.0) was PROMOTED: your line lets it through
+m10 yourcall: NOT yet
+.venv/bin/python -m checkers.m10.check yourcall --repo ~/northstar  2.53s user 1.24s system 1% cpu 3:36.64 total

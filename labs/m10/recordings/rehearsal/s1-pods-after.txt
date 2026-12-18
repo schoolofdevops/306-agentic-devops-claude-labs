@@ -1,0 +1,3 @@
+$ kubectl --context kind-c306-m10 -n northstar get pods
+# 2026-12-18 04:38:09 UTC
+error: context "kind-c306-m10" does not exist

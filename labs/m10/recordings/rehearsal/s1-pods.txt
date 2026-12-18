@@ -1,0 +1,7 @@
+$ kubectl --context kind-c306-m10 -n northstar get pods
+# 2026-12-18 04:00:35 UTC
+NAME                             READY   STATUS              RESTARTS     AGE
+inventory-api-5b9f587464-q6cqr   1/1     Running             0            5s
+orders-api-96db5f75-bvzbv        0/1     Running             0            5s
+orders-api-migrate-1-lnpkj       0/1     Error               1 (4s ago)   5s
+postgres-0                       0/1     ContainerCreating   0            5s

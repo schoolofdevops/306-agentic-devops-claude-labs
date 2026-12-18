@@ -1,0 +1,5 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh init ~/northstar
+# 2026-12-18 03:57:07 UTC
+remote: labs/m10/.gitops/northstar.git (main protected by hooks/pre-receive)
+added to /Users/you/northstar as the remote 'gitops'
+2c8ca18 agent settings: Claude may not push, merge or change the cluster

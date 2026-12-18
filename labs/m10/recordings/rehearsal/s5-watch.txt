@@ -1,0 +1,22 @@
+$ kubectl --context kind-c306-m10 -n northstar get rollout inventory-api -w & p=0; sleep 100; kill 
+# 2026-12-18 04:21:49 UTC
+NAME            DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+inventory-api   4         4         4            4           15m
+inventory-api   4         4         4            4           15m
+inventory-api   4         4         4            4           15m
+inventory-api   4         4         4            4           15m
+inventory-api   4         4                      4           15m
+inventory-api   4         5         1            4           15m
+inventory-api   4         5         1            5           15m
+inventory-api   4         4         1            4           15m
+inventory-api   4         4         1            4           15m
+inventory-api   4         4         1            4           15m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         4         1            4           16m
+inventory-api   4         5         1            4           16m
+inventory-api   4         5         1            5           16m
+inventory-api   4         4                      4           16m

@@ -1,0 +1,10 @@
+$ kubectl --context kind-c306-m10 -n northstar get pods,jobs
+# 2026-12-18 04:04:44 UTC
+NAME                                 READY   STATUS      RESTARTS   AGE
+pod/inventory-api-5b9f587464-q6cqr   1/1     Running     0          4m14s
+pod/orders-api-7cbfc645d4-2kws8      1/1     Running     0          34s
+pod/orders-api-migrate-grvsx         0/1     Completed   0          43s
+pod/postgres-0                       1/1     Running     0          4m14s
+
+NAME                           STATUS     COMPLETIONS   DURATION   AGE
+job.batch/orders-api-migrate   Complete   1/1           3s         43s

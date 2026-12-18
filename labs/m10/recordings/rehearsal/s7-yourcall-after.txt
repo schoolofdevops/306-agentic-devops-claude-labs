@@ -1,0 +1,11 @@
+  scratch namespace m10-check: inventory-api 0.1.0, 4 pods, its own load; waiting for it to be ready ...
+      canary-traffic: len(result) > 0 && result[0] >= 1
+      canary-error-ratio: len(result) > 0 && result[0] < 0.06
+  1/2 release 0.2.0 (good) with traffic ...
+      promoted after 81 s; canary-traffic Successful [1.098795], [2.0414499999999998], [2.5494786666666664], [2.818181818181818]; canary-error-ratio Successful [0], [0], [0], [0]
+  2/2 release 0.4.0 (10% of reads fail) with traffic ...
+      aborted after 60 s; canary-error-ratio Failed [0.1], [0.09999999999999998]; canary-traffic Successful [1.5982166666666666], [2.420628571428572]
+PASS  a build that fails 10% of reads is rolled back; a good one still goes out
+        - good release 0.2.0: promoted in 81 s
+        - 0.4.0 (10% of reads fail): aborted after 60 s; ready pods back on 0.2.0
+m10 yourcall: PASS

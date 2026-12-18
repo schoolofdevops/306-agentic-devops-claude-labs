@@ -1,0 +1,8 @@
+$ bash ~/c306/m10/rollback.sh
+# 2026-12-18 04:24:20 UTC
+Switched to a new branch 'rollback-0.3.0'
+[rollback-0.3.0 97edb7e] Revert "Merge release-0.3.0"
+ Date: Fri Dec 18 09:54:20 2026 +0530
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+b0c388a Roll back inventory-api 0.3.0: its canary failed (40% errors)
+d6f2731 Merge release-0.3.0

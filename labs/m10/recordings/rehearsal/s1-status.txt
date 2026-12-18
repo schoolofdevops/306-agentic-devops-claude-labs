@@ -1,0 +1,11 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh status
+# 2026-12-18 04:00:36 UTC
+remote main:
+  2c8ca18 Kabir: agent settings: Claude may not push, merge or change the cluster
+  d311c8c Kabir: Northstar at the end of Module 9, from solution/m9
+Argo CD northstar: Synced at 2c8ca1825cc3c1ae64a87acec1ee1969f2883667, health Progressing
+NAME                             READY   STATUS              RESTARTS     AGE
+inventory-api-5b9f587464-q6cqr   1/1     Running             0            6s
+orders-api-96db5f75-bvzbv        0/1     Running             0            6s
+orders-api-migrate-1-lnpkj       0/1     Error               1 (5s ago)   6s
+postgres-0                       0/1     ContainerCreating   0            6s

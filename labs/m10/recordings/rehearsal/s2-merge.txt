@@ -1,0 +1,9 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh merge waves
+# 2026-12-18 04:03:57 UTC
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   9ea260f Merge waves
+|\  
+| * 990cce7 Order the dev sync: database, then orders-api migration, then services
+|/  
+* 2c8ca18 agent settings: Claude may not push, merge or change the cluster
+asked Argo CD to read main now (it would within 3 minutes on its own)

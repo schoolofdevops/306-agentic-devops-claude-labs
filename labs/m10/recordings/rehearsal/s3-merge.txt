@@ -1,0 +1,10 @@
+$ /Users/you/agentic-ops-lab/labs/m10/gitops.sh merge canary
+# 2026-12-18 04:06:00 UTC
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   6e419bf Merge canary
+|\  
+| * db09f23 Make inventory-api a canary judged on the stock-read objective
+|/  
+*   9ea260f Merge waves
+|\  
+asked Argo CD to read main now (it would within 3 minutes on its own)
