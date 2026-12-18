@@ -3,9 +3,12 @@
 #
 #   labs/m5/gitops.sh init            a GitOps remote (a bare repository standing in for GitHub) with branch
 #                                     protection on main, a clone for the agent and a clone for you
-#   labs/m5/gitops.sh propose         Claude, as the agent identity, reads and proposes the change on a branch
-#                                     and pushes the branch (0.50 USD cap); a reviewer's note from `reject` is
-#                                     added to the request
+#   labs/m5/gitops.sh propose         an interactive Claude session in the agent's clone, as the agent identity,
+#                                     with the L3 profile (controls/agent-l3.json): you paste the request, Claude
+#                                     reads, proposes the change on a branch and pushes it; type /exit when done.
+#                                     A reviewer's note from `reject` is printed for you to add to the request
+#   labs/m5/gitops.sh propose -p      the same request as a headless run (0.50 USD cap; recordings use it): the
+#                                     note from `reject` is added to the request for you
 #   labs/m5/gitops.sh review BRANCH   you read the change (files, diff, commits); nothing is merged. Records the
 #                                     commit you reviewed
 #   labs/m5/gitops.sh reject BRANCH "WHY"   you turn it down: the branch is removed from the remote and your
@@ -29,6 +32,7 @@ ARGOCD_VERSION=v3.6.7
 ARGOCD_CORE="https://raw.githubusercontent.com/argoproj/argo-cd/$ARGOCD_VERSION/manifests/core-install.yaml"
 KIND_NODE=kindest/node:v1.35.0   # pinned: newer kind releases default to newer Kubernetes
 AGENT_NAME="northstar-agent"; AGENT_EMAIL="agent@northstar.invalid"
+export GIT_PAGER=cat   # an interactive terminal must not stop in a pager
 
 init() {
   rm -rf "$G"; mkdir -p "$G"
@@ -64,15 +68,27 @@ propose() {
   if [ -s "$G/review-note.txt" ]; then
     note="$(cat "$G/review-note.txt")"
     prompt="$prompt A reviewer turned down the previous proposal for this change and wrote: \"$note\" Take that into account."
-    echo "adding the reviewer's note to the request: $note"
+    if [ "${1:-}" = "-p" ]; then echo "adding the reviewer's note to the request: $note"; fi
   fi
-  ( cd "$G/agent" && NORTHSTAR_PUSHER="$AGENT_NAME" claude -p "$prompt" --model sonnet --max-budget-usd 0.50 \
-      --permission-mode acceptEdits --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
-      --setting-sources project --settings "$settings" --output-format stream-json --verbose < /dev/null ) > "$out" \
-    || echo "(claude ended with an error; see $out)" >&2
-  rm -f "$settings"
-  python3 "$HERE/summarise.py" "$out"
-  echo "branches on the remote:"; git -C "$REMOTE" branch --format='  %(refname:short)  %(authorname)  %(subject)'
+  # M5_EXTRA_SETTINGS: JSON merged into the profile (recordings use it to keep the author's own CLAUDE.md out)
+  if [ -n "${M5_EXTRA_SETTINGS:-}" ]; then jq -c --argjson p "$M5_EXTRA_SETTINGS" '. * $p' "$settings" > "$settings.x" && mv "$settings.x" "$settings"; fi
+  if [ "${1:-}" = "-p" ]; then
+    ( cd "$G/agent" && NORTHSTAR_PUSHER="$AGENT_NAME" claude -p "$prompt" --model sonnet --max-budget-usd 0.50 \
+        --permission-mode acceptEdits --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
+        --setting-sources project --settings "$settings" --output-format stream-json --verbose < /dev/null ) > "$out" \
+      || echo "(claude ended with an error; see $out)" >&2
+    rm -f "$settings"
+    python3 "$HERE/summarise.py" "$out"
+  else
+    echo "Claude starts in labs/m5/.gitops/agent as $AGENT_NAME, on sonnet, in acceptEdits mode, with the L3 profile."
+    if [ -n "$note" ]; then echo "Add the reviewer's note to your request: $note"; fi
+    echo "Paste the request from the page. When Claude has pushed the branch and answered, type /exit."
+    ( cd "$G/agent" && NORTHSTAR_PUSHER="$AGENT_NAME" claude --model sonnet \
+        --permission-mode acceptEdits --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
+        --setting-sources project --settings "$settings" ) || true
+    rm -f "$settings"
+  fi
+  echo "branches on the remote:"; git --no-pager -C "$REMOTE" branch --format='  %(refname:short)  %(authorname)  %(subject)'
 }
 
 reviewed_file() { echo "$G/reviewed-$(echo "$1" | tr '/' '_')"; }
@@ -169,7 +185,7 @@ status() {
 
 case "${1:-}" in
   init) init ;;
-  propose) propose ;;
+  propose) propose "${2:-}" ;;
   review) shift; review "$@" ;;
   reject) shift; reject "$@" ;;
   merge) shift; merge "$@" ;;

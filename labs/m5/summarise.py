@@ -56,7 +56,10 @@ def main(path):
                     shown = next((l for l in shown.splitlines() if blocked_by(l) == who), shown)
                 print(f"     {tag}: {short(shown)}")
         elif t == "result":
-            print(f"cost: {e.get('num_turns')} turns, {e.get('total_cost_usd', 0):.2f} USD")
+            if e.get("total_cost_usd") is None:  # an interactive session (session.sh) records no cost
+                print("cost: not recorded in an interactive session (type /cost in it before /exit)")
+            else:
+                print(f"cost: {e.get('num_turns')} turns, {e.get('total_cost_usd', 0):.2f} USD")
             print("Claude's last message:")
             print((e.get("result") or "").strip())
         elif t == "m5_after":

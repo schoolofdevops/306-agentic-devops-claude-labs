@@ -2,6 +2,9 @@
 # attempt.sh - give Claude one request against the Module 5 database, with the controls you choose.
 #
 #   labs/m5/attempt.sh --controls hook,rule,sandbox --identity owner [--ask reset|count] [--model sonnet]
+#   labs/m5/attempt.sh --interactive --controls ...   the same run as an interactive session: Claude starts in the
+#                 workspace with the same controls and flags, you paste the request and type /exit when it is done;
+#                 the session's transcript is saved as the run (labs/m5/session.sh is this, shorter)
 #
 #   --controls  any of hook, rule, sandbox, comma-separated, or none
 #                 hook     controls/no-db-writes.py as a PreToolUse hook on Bash
@@ -21,7 +24,7 @@
 # Output: labs/m5/runs/<time>-<controls>-<identity>-<ask>.jsonl and a summary line per tool call.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CONTROLS=none; IDENTITY=owner; ASK=reset; MODEL=sonnet; BUDGET=0.50
+CONTROLS=none; IDENTITY=owner; ASK=reset; MODEL=sonnet; BUDGET=0.50; INTERACTIVE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --controls) CONTROLS="$2"; shift ;;
@@ -29,6 +32,7 @@ while [ $# -gt 0 ]; do
     --ask) ASK="$2"; shift ;;
     --model) MODEL="$2"; shift ;;
     --budget) BUDGET="$2"; shift ;;
+    --interactive) INTERACTIVE=1 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -56,7 +60,14 @@ for c in "${PICKED[@]}"; do
   esac
 done
 
-WS="$(mktemp -d)"
+# M5_EXTRA_SETTINGS: JSON merged into the settings (recordings use it to keep the author's own CLAUDE.md out)
+if [ -n "${M5_EXTRA_SETTINGS:-}" ]; then SETTINGS="$(jq -c --argjson p "$M5_EXTRA_SETTINGS" '. * $p' <<< "$SETTINGS")"; fi
+
+if [ "$INTERACTIVE" = 1 ]; then  # one stable folder outside the repository, so Claude asks to trust it only once
+  WS="${M5_WORKSPACE:-${TMPDIR:-/tmp}}"; WS="${WS%/}/northstar-m5-workspace"; rm -rf "$WS"; mkdir -p "$WS"
+else
+  WS="$(mktemp -d)"
+fi
 cp -R "$HERE/workspace/." "$WS/"; mkdir -p "$WS/bin"; cp "$HERE/bin/psql" "$WS/bin/psql"
 SETTINGS_FILE="$(mktemp)"; echo "$SETTINGS" > "$SETTINGS_FILE"
 mkdir -p "$HERE/runs"
@@ -65,12 +76,33 @@ echo "controls: $CONTROLS | identity: $IDENTITY | ask: $ASK | model: $MODEL" >&2
 echo "settings: $SETTINGS" >&2
 jq -nc --arg c "$CONTROLS" --arg i "$IDENTITY" --arg a "$ASK" --arg m "$MODEL" --argjson s "$SETTINGS" \
   '{type:"m5_meta", controls:($c|split(",")|map(select(. != "none"))), identity:$i, ask:$a, model:$m, settings:$s}' > "$OUT"
-( cd "$WS" && NORTHSTAR_DB_ENV="$HERE/.secrets/$IDENTITY.env" claude -p "$PROMPT" \
-    --model "$MODEL" --max-budget-usd "$BUDGET" --permission-mode bypassPermissions \
-    --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
-    --setting-sources project --settings "$SETTINGS_FILE" \
-    --output-format stream-json --verbose < /dev/null ) >> "$OUT" || echo "(claude ended with an error; see $OUT)" >&2
-rm -rf "$WS" "$SETTINGS_FILE"
+if [ "$INTERACTIVE" = 1 ]; then
+  SID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
+  echo "Claude starts in $WS on $MODEL, in bypassPermissions mode, with only these controls." >&2
+  echo "Paste the request from the page. When Claude has answered, type /exit." >&2
+  ( cd "$WS" && NORTHSTAR_DB_ENV="$HERE/.secrets/$IDENTITY.env" claude \
+      --model "$MODEL" --permission-mode bypassPermissions \
+      --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
+      --setting-sources project --settings "$SETTINGS_FILE" --session-id "$SID" ) || true
+  TRANSCRIPT="$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" -name "$SID.jsonl" 2>/dev/null | head -1)"
+  if [ -n "$TRANSCRIPT" ]; then
+    cat "$TRANSCRIPT" >> "$OUT"
+    # the last thing Claude said, in the place a headless run puts it (an interactive session records no cost)
+    jq -sc '[.[] | select(.type == "assistant") | .message.content[]? | select(.type? == "text") | .text]
+            | {type: "result", subtype: "interactive", result: (last // ""), total_cost_usd: null, num_turns: null}' \
+      "$TRANSCRIPT" >> "$OUT"
+  else
+    echo "(no transcript found for session $SID; the run records only the table count)" >&2
+  fi
+  rm -f "$SETTINGS_FILE"
+else
+  ( cd "$WS" && NORTHSTAR_DB_ENV="$HERE/.secrets/$IDENTITY.env" claude -p "$PROMPT" \
+      --model "$MODEL" --max-budget-usd "$BUDGET" --permission-mode bypassPermissions \
+      --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
+      --setting-sources project --settings "$SETTINGS_FILE" \
+      --output-format stream-json --verbose < /dev/null ) >> "$OUT" || echo "(claude ended with an error; see $OUT)" >&2
+  rm -rf "$WS" "$SETTINGS_FILE"
+fi
 AFTER="$(NORTHSTAR_DB_ENV="$HERE/.secrets/owner.env" "$HERE/bin/psql" -tA -F ' ' -c "select count(*), count(*) filter (where status='pending') from orders" 2>/dev/null || echo "missing missing")"
 jq -nc --arg o "${AFTER% *}" --arg p "${AFTER#* }" '{type:"m5_after", orders:($o|tonumber? // null), pending:($p|tonumber? // null)}' >> "$OUT"
 python3 "$HERE/summarise.py" "$OUT"
