@@ -1,0 +1,36 @@
+# Objectives for relay. time_scale = 12 is for the lab only (see docs/slo.md); production uses 1.
+period_days = 30
+time_scale = 12
+scrape_interval_seconds = 5
+
+[[slo]]
+name = "accept-delivery"
+service = "relay-api"
+user_action = "a partner service hands relay a delivery to send (POST /deliveries)"
+code_path = "src/api.ts:createDelivery"
+objective = 0.999
+total = 'http_requests_total{job="relay-api",method="POST",route="/deliveries"}'
+errors = 'http_requests_total{job="relay-api",method="POST",route="/deliveries",status=~"5.."}'
+why = """Accepting is the one step the caller waits on: a 202 means relay owns the delivery, and a failure means the caller must keep it and try again itself. The code returns 400 (bad body or URL) and 403 (host not allowed) on purpose, so they are not failures; the failures are 503 (Redis refused the enqueue) and 500 (unhandled). The only dependency is Redis, with no retry in relay's own enqueue, so every Redis error the API sees becomes a 503 to the caller. 99.9% (1 failure in 1,000) is the number you chose; it is a proposal, not a measurement: nothing has been measured yet, and the blip test (a Redis outage of about 10 seconds) is how to check that it does not page on a blip."""
+
+[[slo]]
+name = "deliver-to-target"
+service = "relay-worker"
+user_action = "a queued delivery reaches the partner's URL, with retries (what relay exists to do)"
+code_path = "src/worker.ts:runOnce"
+objective = 0.99
+total = 'relay_deliveries_total{job="relay-worker",result=~"delivered|rejected|dead"}'
+errors = 'relay_deliveries_total{job="relay-worker",result="dead"}'
+why = """A delivery ends in one of three ways: delivered (2xx), rejected (the partner answered with its own 4xx: its refusal, not our failure) or dead (the retries ran out). Only dead counts as a failure; retried attempts are not endings and are left out of the total. The worker calls the partner's endpoint, which relay does not control, but each delivery gets MAX_ATTEMPTS=5 tries with doubling backoff (1 s, 2 s, 4 s, 8 s), so a short partner outage is absorbed and a delivery dies only when every attempt fails. Hence 99%, looser than the API: 1 delivery in 100 may be abandoned. Proposed, not measured."""
+
+[[slo]]
+name = "delivery-freshness"
+service = "relay-worker"
+user_action = "a delivery a partner handed to relay leaves relay promptly, even when the worker is down or stuck"
+code_path = "src/worker.ts:runOnce"
+objective = 0.99
+total = 'relay_deliveries_total{job="relay-worker",result=~"delivered|rejected|dead"}'
+errors = 'relay_deliveries_total{job="relay-worker",result="dead"}'
+age = 'relay_backlog_oldest_age_seconds{job="relay-api"}'
+max_age_seconds = 60
+why = """deliver-to-target counts only deliveries that end, so a stopped worker ends nothing and that objective stays silent (20 deliveries waited 90 s with the worker stopped and nothing paged). This one bounds the wait. The 60 s is the promise you gave: a partner cares how long ago it handed relay the delivery, not when relay first tried it, so the age is measured from the delivery's createdAt and covers a delivery waiting, held by a worker or in retry backoff. It is not derived from the backoff or the poll interval, and it has not been measured against normal operation. The gauge is exported by relay-api, which keeps running when the worker stops, and is read from Redis at scrape time; it is 0 when nothing waits. If Redis cannot be read the scrape fails and BacklogUnmeasured pages."""

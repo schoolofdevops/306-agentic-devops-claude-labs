@@ -1,0 +1,87 @@
+# A Rollout, not a StatefulSet: Argo Rollouts cannot canary a StatefulSet. Its pods have random names, so WORKER_ID
+# (the pod name) is no longer stable across restarts. A worker killed mid-delivery leaves the job in
+# relay:processing:<WORKER_ID> and no replacement claims that id. A separate change must reclaim stale
+# `processing` entries before this is merged (see the change-risk note).
+# No Service, no probes: this process serves no traffic and offers no health endpoint. There is no service mesh,
+# so setWeight is the share of PODS; 4 replicas make one canary pod 25%. Each worker pops from one shared queue,
+# so the canary's share of deliveries follows how fast its pod pulls, not the weight: the analysis reads the
+# canary's own delivery rate for that reason.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: {{ include "relay-worker.fullname" . }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    {{- include "relay-worker.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "relay-worker.selectorLabels" . | nindent 6 }}
+  strategy:
+    canary:
+      maxUnavailable: 0
+      maxSurge: 1
+      steps:
+        - setWeight: 25
+        # long enough for the canary's one-minute rate to fill before it is judged
+        - pause: {duration: 30s}
+        - analysis:
+            templates:
+              - templateName: relay-worker-canary
+            args:
+              - name: canary-hash
+                valueFrom:
+                  podTemplateHashValue: Latest
+        - setWeight: 100
+  template:
+    metadata:
+      labels:
+        {{- include "relay-worker.selectorLabels" . | nindent 8 }}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      containers:
+        - name: worker
+          image: {{ include "relay-worker.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: metrics
+              containerPort: 9100   # the worker's metrics-only listener (METRICS_PORT)
+          env:
+            - name: WORKER_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: RELAY_QUEUE
+              value: {{ .Values.config.queue | quote }}
+            - name: MAX_ATTEMPTS
+              value: {{ .Values.config.maxAttempts | quote }}
+            - name: BACKOFF_BASE_MS
+              value: {{ .Values.config.backoffBaseMs | quote }}
+            - name: BACKOFF_MAX_MS
+              value: {{ .Values.config.backoffMaxMs | quote }}
+            - name: DELIVERY_TIMEOUT_MS
+              value: {{ .Values.config.deliveryTimeoutMs | quote }}
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.redis.secretName }}
+                  key: {{ .Values.redis.secretKey }}
+            {{- if .Values.signing.secretName }}
+            - name: RELAY_SIGNING_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.signing.secretName }}
+                  key: {{ .Values.signing.secretKey }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: {{ .Values.securityContext.runAsUser }}
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault

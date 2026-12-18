@@ -1,0 +1,9 @@
+replicaCount: 1
+redis:
+  secretName: relay-redis   # created by deploy/dev/redis.yaml
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 96Mi

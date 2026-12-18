@@ -1,0 +1,5 @@
+# The pipeline and its security rules are owned by the security reviewers. An agent may propose a change here;
+# it cannot merge one without their review (branch protection: "Require review from Code Owners").
+/.github/     @meera
+/security/    @meera
+/.claude/     @meera

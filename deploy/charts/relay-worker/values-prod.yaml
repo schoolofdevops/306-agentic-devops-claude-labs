@@ -1,0 +1,11 @@
+replicaCount: 2
+redis:
+  secretName: relay-redis   # points at the managed Redis; created outside this chart
+signing:
+  secretName: relay-signing # created outside this chart
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    memory: 256Mi

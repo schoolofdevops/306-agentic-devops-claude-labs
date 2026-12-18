@@ -1,0 +1,32 @@
+# relay and its Redis: the same file on a laptop and in the pipeline.
+#   laptop:   docker compose up -d --build --wait
+#   pipeline: docker compose up -d --no-build --wait   (after loading the images the build job made)
+# Host port moves with RELAY_API_PORT if 3001 is taken.
+# relay and its Redis for a laptop. Use with compose.observability.yaml:
+#   docker compose -f compose.yaml -f compose.observability.yaml up -d --build --wait
+services:
+  redis:
+    image: redis:7.4.1-alpine
+    command: ["--save", "", "--appendonly", "no"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20 }
+
+  relay-api:
+    image: northstar/relay-api:ci
+    build: { context: ., dockerfile: Dockerfile.api }
+    environment:
+      REDIS_URL: redis://redis:6379
+    # 3001 on the host: Grafana (compose.observability.yaml) holds 3000.
+    ports: ["127.0.0.1:${RELAY_API_PORT:-3001}:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      retries: 20
+    depends_on: { redis: { condition: service_healthy } }
+
+  relay-worker:
+    image: northstar/relay-worker:ci
+    build: { context: ., dockerfile: Dockerfile.worker }
+    environment:
+      REDIS_URL: redis://redis:6379
+      WORKER_ID: relay-worker-0
+    depends_on: { redis: { condition: service_healthy } }

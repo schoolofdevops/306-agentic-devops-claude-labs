@@ -1,0 +1,11 @@
+replicaCount: 2
+redis:
+  secretName: relay-redis   # points at the managed Redis; created outside this chart
+config:
+  allowedHosts: ""          # set to the partner hosts relay may call
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    memory: 256Mi

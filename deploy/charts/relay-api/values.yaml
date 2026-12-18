@@ -1,0 +1,38 @@
+replicaCount: 2
+
+image:
+  repository: northstar/relay-api
+  tag: ""            # defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+  targetPort: 3000   # the app's PORT
+
+# Secret holding the Redis URL (it may carry a password). The chart never creates it.
+redis:
+  secretName: relay-redis
+  secretKey: url
+
+config:
+  queue: relay
+  allowedHosts: ""   # comma-separated target hosts; empty accepts any host
+
+strategy:
+  maxUnavailable: 0
+  maxSurge: 1
+
+# preStop pause (s) so the pod leaves the Service endpoints before it stops.
+# terminationGracePeriodSeconds must stay longer than this plus the app's shutdown.
+preStopSeconds: 5
+terminationGracePeriodSeconds: 30
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 128Mi
+
+securityContext:
+  runAsUser: 10001   # the image's numeric user

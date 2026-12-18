@@ -1,0 +1,16 @@
+# Alertmanager for the local application. The receiver sends nowhere on purpose: in the lab an alert is read from
+# Alertmanager's own API and UI. In production, `page` goes to the pager and `ticket` to the ticket queue.
+route:
+  receiver: lab-none
+  group_by: [alertname, slo]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+  routes:
+    - matchers: ['severity="page"']
+      receiver: lab-none
+    - matchers: ['severity="ticket"']
+      receiver: lab-none
+
+receivers:
+  - name: lab-none

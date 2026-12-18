@@ -1,0 +1,37 @@
+replicaCount: 4   # the canary's first step is 25% of the pods: with 4, one pod
+
+image:
+  repository: northstar/relay-worker
+  tag: ""            # defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+
+# Secret holding the Redis URL (it may carry a password). The chart never creates it.
+redis:
+  secretName: relay-redis
+  secretKey: url
+
+# Optional Secret holding the HMAC signing key. Leave secretName empty for unsigned deliveries.
+signing:
+  secretName: ""
+  secretKey: key
+
+config:
+  queue: relay
+  maxAttempts: 5
+  backoffBaseMs: 1000
+  backoffMaxMs: 60000
+  deliveryTimeoutMs: 10000
+
+# A worker finishes the delivery it holds on SIGTERM (up to deliveryTimeoutMs plus about 1 s waiting on the
+# queue). Keep this longer than that; raise it together with config.deliveryTimeoutMs.
+terminationGracePeriodSeconds: 30
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 128Mi
+
+securityContext:
+  runAsUser: 10001   # the image's numeric user
