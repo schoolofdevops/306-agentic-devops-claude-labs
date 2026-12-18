@@ -1,0 +1,93 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "checks",
+  "findings"
+ ],
+ "properties": {
+  "checks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "resources_read",
+     "error"
+    ],
+    "properties": {
+     "name": {
+      "enum": [
+       "open_ingress",
+       "public_bucket",
+       "unused_key",
+       "drift"
+      ]
+     },
+     "resources_read": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "error": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "check",
+     "resource_id",
+     "port",
+     "severity",
+     "title",
+     "evidence",
+     "proposed_fix"
+    ],
+    "properties": {
+     "check": {
+      "enum": [
+       "open_ingress",
+       "public_bucket",
+       "unused_key",
+       "drift"
+      ]
+     },
+     "resource_id": {
+      "type": "string"
+     },
+     "port": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "severity": {
+      "enum": [
+       "high",
+       "medium",
+       "low"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "string"
+     },
+     "proposed_fix": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,160 @@
+{
+  "duration_api_ms": 37733,
+  "stop_reason": "tool_use",
+  "total_cost_usd": 0.013044609999999998,
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 36176,
+    "cache_read_input_tokens": 219381,
+    "output_tokens": 7228,
+    "output_tokens_details": {
+      "thinking_tokens": 3210
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 36176,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3827,
+        "cache_read_input_tokens": 39262,
+        "cache_creation_input_tokens": 1087,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1087
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 7228,
+      "cacheReadInputTokens": 219381,
+      "cacheCreationInputTokens": 36176,
+      "webSearchRequests": 0,
+      "costUSD": 0.013044609999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3210,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 36176,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 14,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"checks\":[{\"name\":\"idle_volume\",\"resources_read\":5,\"error\":null},{\"name\":\"idle_address\",\"resources_read\":2,\"error\":null},{\"name\":\"oversized\",\"resources_read\":3,\"error\":null},{\"name\":\"missing_tags\",\"resources_read\":3,\"error\":null}],\"findings\":[{\"category\":\"idle_volume\",\"resource_id\":\"vol-fcf2681d7a4cbd4dd\",\"name\":\"reports-scratch-old\",\"detail\":\"gp3, 200 GiB, unencrypted, State=available, no attachments, created 2026-12-18. Tagged owner=platform-team, cost-center=cc-100, environment=sandbox, no keep-until tag. Export line: 200 GB-Mo x 0.08 = 16.00 USD in Nov 2026.\",\"recommendation\":\"After the owner confirms the scratch data is not needed, take a snapshot if anything might be wanted later, then delete the volume. If it is managed in Terraform, remove it there rather than deleting by hand.\",\"risk\":\"The volume holds data; deleting it is not reversible without a snapshot. Check with platform-team first whether anything still reads from it. Note it is unencrypted, so a snapshot copy would also be unencrypted unless it is encrypted on copy.\"},{\"category\":\"idle_address\",\"resource_id\":\"eipalloc-c60de6e785b40db3d\",\"name\":\"spare-ip\",\"detail\":\"Elastic IP 203.0.113.1 (VPC domain, Amazon pool) with no AssociationId, so attached to nothing. Tagged owner=platform-team, cost-center=cc-100, environment=sandbox. Export line: 720 Hrs x 0.005 = 3.60 USD in Nov 2026.\",\"recommendation\":\"Release the allocation if no DNS record, firewall allow-list or partner config points at 203.0.113.1. If it is managed in Terraform, remove the resource there.\",\"risk\":\"A released address cannot be got back, so the same IP cannot be reclaimed. Check DNS and allow-lists for 203.0.113.1 with platform-team before releasing.\"},{\"category\":\"oversized\",\"resource_id\":\"i-9848629f590cc1d4c\",\"name\":\"web-1\",\"detail\":\"t3.micro, running, 14 days of daily CPU maximum (2026-12-04 to 2026-12-18): 5.4% to 9.3%, all 15 daily points below 20%, so the rule is met. Export line: 720 h x 0.0104 = 7.49 USD in Nov 2026; t3.nano at 0.0052 would be 3.74 USD, saving 3.74 USD a month.\",\"recommendation\":\"Resize from t3.micro to t3.nano in a maintenance window (stop, change instance type, start). It holds public address 203.0.113.2, an Elastic IP, so it stays attached across the stop and start. Propose it in Terraform if the instance is managed there. Note t3.micro is already the smallest size in the t3 family's common sizes, so t3.nano is the only size down; it is a step down, not a family change.\",\"risk\":\"t3.nano has 0.5 GiB of memory, half of t3.micro's 1 GiB. CPU alone does not show memory pressure, and detailed monitoring and the CloudWatch agent are not set up here, so memory use is unknown. Check memory use on web-1 before the change. It is a web server in northstar-web, so the stop causes downtime. Confirm with platform-team, and check burst-credit behaviour under peak load.\"},{\"category\":\"missing_tags\",\"resource_id\":\"i-4d176301a5c09f726\",\"name\":\"batch-1\",\"detail\":\"t3.small, running, has only the Name tag. Missing owner, cost-center and environment. Export line: 720 h x 0.0208 = 14.98 USD in Nov 2026, which cannot be charged to any team. Not oversized: CPU daily maximum 47.0% to 82.9% over 14 days.\",\"recommendation\":\"A person adds owner, cost-center and environment tags to batch-1, after finding out who runs it. Do this in Terraform if it is managed there, otherwise by the tagging owner. Nothing is changed by this audit.\",\"risk\":\"Tagging does not change the running instance. The real risk is that the owner is not known; find that out before tagging so the cost is assigned to the right team.\"}],\"savings_table\":\"| resource | change | now (USD/month) | after | saving | arithmetic |\\n|---|---|---|---|---|---|\\n| vol-fcf2681d7a4cbd4dd | idle volume: delete it | 16.00 | 0.00 | 16.00 | 200 GB-Mo x 0.08 = 16.00 |\\n| eipalloc-c60de6e785b40db3d | unattached address: release it | 3.60 | 0.00 | 3.60 | 720 Hrs x 0.005 = 3.60 |\\n| i-9848629f590cc1d4c | rightsize t3.micro to t3.nano | 7.49 | 3.74 | 3.74 | 720 h x 0.0104 = 7.49; 720 h x 0.0052 = 3.74 |\\n\\nTotal saving: 23.34 USD a month\\nNo owner tag: i-4d176301a5c09f726 costs 14.98 USD a month (not a saving; find its owner)\",\"total_monthly_usd\":\"23.34\",\"summary\":\"Read-only FinOps audit of Northstar's AWS account, run 2026-12-18 against the saved export cost/export-2026-11.csv. Four checks ran with no errors. Three savings are proposed, totalling 23.34 USD a month: delete the idle 200 GiB volume reports-scratch-old (16.00), release the unattached Elastic IP spare-ip (3.60), and resize web-1 from t3.micro to t3.nano (3.74). One instance, batch-1, has no owner, cost-center or environment tags, so its 14.98 USD a month cannot be assigned to a team; it is not counted as a saving. Kept on purpose, not a finding: vol-57d99d42bdaa539ab (release-2026-11-source, 50 GiB gp3) is tagged keep-until 2027-01-31, after today. Not oversized: batch-1 (CPU max 47 to 83%) and reports-1 (m7i.xlarge, CPU max 52 to 61%). Caveats: the export file is labelled a sample, not a bill, and it is for November 2026, while several resources it lists were created on 2026-12-18, so the dollar figures are the export's lines, not a reconciled invoice. Prices come from rates.csv (read 2026-12-18). Nothing in the account was changed.\\\"\"}",
+  "structured_output": {
+    "checks": [
+      {
+        "name": "idle_volume",
+        "resources_read": 5,
+        "error": null
+      },
+      {
+        "name": "idle_address",
+        "resources_read": 2,
+        "error": null
+      },
+      {
+        "name": "oversized",
+        "resources_read": 3,
+        "error": null
+      },
+      {
+        "name": "missing_tags",
+        "resources_read": 3,
+        "error": null
+      }
+    ],
+    "findings": [
+      {
+        "category": "idle_volume",
+        "resource_id": "vol-fcf2681d7a4cbd4dd",
+        "name": "reports-scratch-old",
+        "detail": "gp3, 200 GiB, unencrypted, State=available, no attachments, created 2026-12-18. Tagged owner=platform-team, cost-center=cc-100, environment=sandbox, no keep-until tag. Export line: 200 GB-Mo x 0.08 = 16.00 USD in Nov 2026.",
+        "recommendation": "After the owner confirms the scratch data is not needed, take a snapshot if anything might be wanted later, then delete the volume. If it is managed in Terraform, remove it there rather than deleting by hand.",
+        "risk": "The volume holds data; deleting it is not reversible without a snapshot. Check with platform-team first whether anything still reads from it. Note it is unencrypted, so a snapshot copy would also be unencrypted unless it is encrypted on copy."
+      },
+      {
+        "category": "idle_address",
+        "resource_id": "eipalloc-c60de6e785b40db3d",
+        "name": "spare-ip",
+        "detail": "Elastic IP 203.0.113.1 (VPC domain, Amazon pool) with no AssociationId, so attached to nothing. Tagged owner=platform-team, cost-center=cc-100, environment=sandbox. Export line: 720 Hrs x 0.005 = 3.60 USD in Nov 2026.",
+        "recommendation": "Release the allocation if no DNS record, firewall allow-list or partner config points at 203.0.113.1. If it is managed in Terraform, remove the resource there.",
+        "risk": "A released address cannot be got back, so the same IP cannot be reclaimed. Check DNS and allow-lists for 203.0.113.1 with platform-team before releasing."
+      },
+      {
+        "category": "oversized",
+        "resource_id": "i-9848629f590cc1d4c",
+        "name": "web-1",
+        "detail": "t3.micro, running, 14 days of daily CPU maximum (2026-12-04 to 2026-12-18): 5.4% to 9.3%, all 15 daily points below 20%, so the rule is met. Export line: 720 h x 0.0104 = 7.49 USD in Nov 2026; t3.nano at 0.0052 would be 3.74 USD, saving 3.74 USD a month.",
+        "recommendation": "Resize from t3.micro to t3.nano in a maintenance window (stop, change instance type, start). It holds public address 203.0.113.2, an Elastic IP, so it stays attached across the stop and start. Propose it in Terraform if the instance is managed there. Note t3.micro is already the smallest size in the t3 family's common sizes, so t3.nano is the only size down; it is a step down, not a family change.",
+        "risk": "t3.nano has 0.5 GiB of memory, half of t3.micro's 1 GiB. CPU alone does not show memory pressure, and detailed monitoring and the CloudWatch agent are not set up here, so memory use is unknown. Check memory use on web-1 before the change. It is a web server in northstar-web, so the stop causes downtime. Confirm with platform-team, and check burst-credit behaviour under peak load."
+      },
+      {
+        "category": "missing_tags",
+        "resource_id": "i-4d176301a5c09f726",
+        "name": "batch-1",
+        "detail": "t3.small, running, has only the Name tag. Missing owner, cost-center and environment. Export line: 720 h x 0.0208 = 14.98 USD in Nov 2026, which cannot be charged to any team. Not oversized: CPU daily maximum 47.0% to 82.9% over 14 days.",
+        "recommendation": "A person adds owner, cost-center and environment tags to batch-1, after finding out who runs it. Do this in Terraform if it is managed there, otherwise by the tagging owner. Nothing is changed by this audit.",
+        "risk": "Tagging does not change the running instance. The real risk is that the owner is not known; find that out before tagging so the cost is assigned to the right team."
+      }
+    ],
+    "savings_table": "| resource | change | now (USD/month) | after | saving | arithmetic |\n|---|---|---|---|---|---|\n| vol-fcf2681d7a4cbd4dd | idle volume: delete it | 16.00 | 0.00 | 16.00 | 200 GB-Mo x 0.08 = 16.00 |\n| eipalloc-c60de6e785b40db3d | unattached address: release it | 3.60 | 0.00 | 3.60 | 720 Hrs x 0.005 = 3.60 |\n| i-9848629f590cc1d4c | rightsize t3.micro to t3.nano | 7.49 | 3.74 | 3.74 | 720 h x 0.0104 = 7.49; 720 h x 0.0052 = 3.74 |\n\nTotal saving: 23.34 USD a month\nNo owner tag: i-4d176301a5c09f726 costs 14.98 USD a month (not a saving; find its owner)",
+    "total_monthly_usd": "23.34",
+    "summary": "Read-only FinOps audit of Northstar's AWS account, run 2026-12-18 against the saved export cost/export-2026-11.csv. Four checks ran with no errors. Three savings are proposed, totalling 23.34 USD a month: delete the idle 200 GiB volume reports-scratch-old (16.00), release the unattached Elastic IP spare-ip (3.60), and resize web-1 from t3.micro to t3.nano (3.74). One instance, batch-1, has no owner, cost-center or environment tags, so its 14.98 USD a month cannot be assigned to a team; it is not counted as a saving. Kept on purpose, not a finding: vol-57d99d42bdaa539ab (release-2026-11-source, 50 GiB gp3) is tagged keep-until 2027-01-31, after today. Not oversized: batch-1 (CPU max 47 to 83%) and reports-1 (m7i.xlarge, CPU max 52 to 61%). Caveats: the export file is labelled a sample, not a bill, and it is for November 2026, while several resources it lists were created on 2026-12-18, so the dollar figures are the export's lines, not a reconciled invoice. Prices come from rates.csv (read 2026-12-18). Nothing in the account was changed.\""
+  },
+  "ttft_ms": 1255,
+  "type": "result",
+  "duration_ms": 55893,
+  "ttft_stream_ms": 1136,
+  "time_to_request_ms": 169,
+  "first_content_frame_ms": 1137,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

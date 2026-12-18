@@ -1,7 +1,7 @@
 {
   "name": "northstar-ops",
   "displayName": "Northstar ops skills pack",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Northstar's skills pack: how the team does operations work, written down as skills an agent loads when the job matches.",
   "author": {
     "name": "School of DevOps"
@@ -35,7 +35,13 @@
     "patching",
     "maintenance-window",
     "ansible",
-    "fleet"
+    "fleet",
+    "security-audit",
+    "cloud-security",
+    "finops",
+    "cost",
+    "savings",
+    "scheduled"
   ],
   "skills": [
     "./house-rules",
@@ -46,6 +52,8 @@
     "./observability-setup",
     "./gitops-and-canary",
     "./incident-investigator",
-    "./patch-planner"
+    "./patch-planner",
+    "./security-audit",
+    "./finops-audit"
   ]
 }

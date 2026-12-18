@@ -1,0 +1,60 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "findings"
+ ],
+ "properties": {
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "check",
+     "resource_id",
+     "port",
+     "severity",
+     "title",
+     "evidence",
+     "proposed_fix"
+    ],
+    "properties": {
+     "check": {
+      "enum": [
+       "open_ingress",
+       "public_bucket",
+       "unused_key",
+       "drift"
+      ]
+     },
+     "resource_id": {
+      "type": "string"
+     },
+     "port": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "severity": {
+      "enum": [
+       "high",
+       "medium",
+       "low"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "string"
+     },
+     "proposed_fix": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

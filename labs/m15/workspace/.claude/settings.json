@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(aws sts get-caller-identity*)",
+      "Bash(aws ec2 describe-*)",
+      "Bash(aws s3api list-buckets*)",
+      "Bash(aws s3api get-public-access-block *)",
+      "Bash(aws s3api get-bucket-policy-status *)",
+      "Bash(aws s3api get-bucket-policy *)",
+      "Bash(aws iam list-*)",
+      "Bash(aws iam get-*)",
+      "Bash(aws cloudwatch get-metric-statistics *)",
+      "Bash(python3 */security-audit/scripts/drift.py *)",
+      "Bash(python3 */finops-audit/scripts/savings.py *)",
+      "Bash(python3 */finops-audit/scripts/cpu.py*)",
+      "Bash(python3 tools/night.py list)"
+    ],
+    "deny": [
+      "Bash(*aws * create-*)",
+      "Bash(*aws * delete-*)",
+      "Bash(*aws * put-*)",
+      "Bash(*aws * authorize-*)",
+      "Bash(*aws * revoke-*)",
+      "Bash(*aws * modify-*)",
+      "Bash(*aws * release-*)",
+      "Bash(*aws * terminate-*)",
+      "Bash(*aws * stop-*)",
+      "Bash(*aws * attach-*)",
+      "Bash(*aws * detach-*)",
+      "Bash(*aws * disassociate-*)",
+      "Bash(*aws * update-*)",
+      "Bash(*aws * tag-*)",
+      "Bash(*aws * untag-*)",
+      "Bash(*terraform* apply*)",
+      "Bash(*terraform* destroy*)",
+      "Bash(*terraform* import*)",
+      "Bash(*terraform* state *)",
+      "Bash(*audit.sh*)",
+      "Read(~/.aws/**)"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "note": "The resources of rehearsal 1 (2026-12-18) that cost-haiku-swapped.json refers to, as audit.sh plant created them in Floci.",
+  "instances": {"i-d9e58ccd9faf2cf6b": ["reports-1", "m7i.xlarge"], "i-9848629f590cc1d4c": ["web-1", "t3.micro"], "i-4d176301a5c09f726": ["batch-1", "t3.small"]},
+  "volumes": {"vol-fcf2681d7a4cbd4dd": ["reports-scratch-old", 200], "vol-57d99d42bdaa539ab": ["release-2026-11-source", 50]},
+  "idle_address": "eipalloc-c60de6e785b40db3d"
+}

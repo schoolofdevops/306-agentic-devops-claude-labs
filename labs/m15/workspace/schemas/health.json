@@ -1,0 +1,32 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "status",
+  "hosts_running",
+  "hosts_total",
+  "lines"
+ ],
+ "properties": {
+  "status": {
+   "enum": [
+    "green",
+    "amber",
+    "red"
+   ]
+  },
+  "hosts_running": {
+   "type": "integer"
+  },
+  "hosts_total": {
+   "type": "integer"
+  },
+  "lines": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "maxItems": 6
+  }
+ }
+}

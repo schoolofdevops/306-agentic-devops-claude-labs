@@ -1,0 +1,10 @@
+# On-demand hourly rates, Linux, US East (N. Virginia), USD. Source: AWS's public price data for the EC2 on-demand
+# pricing page (b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ec2-ondemand-without-sec-sel/...),
+# read 2026-12-18. Prices change: check yours before you quote a saving.
+instance_type,hourly_usd
+t3.nano,0.0052
+t3.micro,0.0104
+t3.small,0.0208
+t3.medium,0.0416
+m7i.large,0.1008
+m7i.xlarge,0.2016

@@ -1,0 +1,1 @@
+Run this week's cost audit of Northstar's AWS account with the finops-audit skill. The saved billing export is cost/export-2026-11.csv. Read only: change nothing in the account. Report every check, every finding and the script's arithmetic in the JSON format you were given.

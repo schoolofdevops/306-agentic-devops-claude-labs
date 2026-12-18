@@ -1,0 +1,94 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "checks",
+  "findings",
+  "savings_table",
+  "total_monthly_usd",
+  "summary"
+ ],
+ "properties": {
+  "checks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "resources_read",
+     "error"
+    ],
+    "properties": {
+     "name": {
+      "enum": [
+       "idle_volume",
+       "idle_address",
+       "oversized",
+       "missing_tags"
+      ]
+     },
+     "resources_read": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "error": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "category",
+     "resource_id",
+     "name",
+     "detail",
+     "recommendation",
+     "risk"
+    ],
+    "properties": {
+     "category": {
+      "enum": [
+       "idle_volume",
+       "idle_address",
+       "oversized",
+       "missing_tags"
+      ]
+     },
+     "resource_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "detail": {
+      "type": "string"
+     },
+     "recommendation": {
+      "type": "string"
+     },
+     "risk": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "savings_table": {
+   "type": "string"
+  },
+  "total_monthly_usd": {
+   "type": "string"
+  },
+  "summary": {
+   "type": "string"
+  }
+ }
+}

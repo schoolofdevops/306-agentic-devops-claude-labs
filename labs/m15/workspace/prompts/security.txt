@@ -1,0 +1,1 @@
+Run tonight's security audit of Northstar's AWS account with the security-audit skill. The account's Terraform root is account/. Read only: change nothing in the account or the Terraform state. Report every check and every finding in the JSON format you were given.
