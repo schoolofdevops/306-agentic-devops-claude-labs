@@ -18,12 +18,12 @@ spec:
         prometheus:
           address: http://prometheus.monitoring.svc:9090
           query: sum(rate(http_requests_total{job="inventory-api",method="GET",route="/api/v1/products/{id}",rollouts_pod_template_hash="{{args.canary-hash}}"}[1m]))
-    # errors under the line: 14.4 x (1 - 0.99) = 0.144
+    # errors under the line: 6 x (1 - 0.99) = 0.06
     - name: canary-error-ratio
       interval: 15s
       count: 4
       failureLimit: 1
-      successCondition: len(result) > 0 && result[0] < 0.144
+      successCondition: len(result) > 0 && result[0] < 0.06
       provider:
         prometheus:
           address: http://prometheus.monitoring.svc:9090
