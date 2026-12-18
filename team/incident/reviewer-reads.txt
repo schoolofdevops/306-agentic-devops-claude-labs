@@ -1,0 +1,14 @@
+reviewer run 1 (session 3a38d569)
+  prompt: incident/handoff.md
+  Read incident/handoff.md
+  Read incident/evidence/index.md
+  Read incident/evidence/E02-changes-on-main.txt
+  Read incident/evidence/E03-argocd-syncs.txt
+  Read incident/evidence/E05-pods.txt
+  Read incident/evidence/E17-memory-limit.txt
+  Read incident/evidence/E10-stock-read-rate.txt
+  Read incident/evidence/E15-memory-by-pod.txt
+  Read incident/evidence/E07-events.txt
+  Read incident/evidence/E08-rollout.txt
+  Read incident/evidence/E09-logs.txt
+

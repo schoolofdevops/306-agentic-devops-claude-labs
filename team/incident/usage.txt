@@ -1,14 +1,14 @@
-session 886e1b4a  last write 2026-12-18T08:27:40Z
+session 211f7ce9  last write 2026-12-18T08:58:48Z
   agent          model               requests  input tokens  output tokens
-  main           claude-sonnet-5-5          4       173,801          3,425
-  total                                     4       173,801          3,425
+  main           claude-sonnet-5-5          4       174,828          4,784
+  total                                     4       174,828          4,784
 
-session 6ca6d9e6  last write 2026-12-18T08:31:47Z
+session 3a38d569  last write 2026-12-18T09:01:34Z
   agent          model               requests  input tokens  output tokens
-  main           claude-sonnet-5-5          9       394,796          4,514
-  investigator   claude-sonnet-5-5          4        57,411          2,829
-  investigator   claude-sonnet-5-5          4        56,869          3,358
-  investigator   claude-sonnet-5-5          6       125,559          5,443
-  reviewer       claude-opus-5-5            4        48,409          2,254
-  total                                    27       683,044         18,398
+  main           claude-sonnet-5-5          9       404,639          5,310
+  investigator   claude-sonnet-5-5          5        84,343          3,744
+  investigator   claude-sonnet-5-5          6        93,784          3,837
+  investigator   claude-sonnet-5-5          4        58,510          6,410
+  reviewer       claude-opus-5-5            4        48,272          2,376
+  total                                    28       689,548         21,677
 
