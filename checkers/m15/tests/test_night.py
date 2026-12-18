@@ -174,3 +174,12 @@ def test_cost_accepts_the_total_written_with_its_unit(tmp_path):
     p = tmp_path / "runs" / "cost.json"
     p.write_text(json.dumps(cost_result(total="92.18 USD a month")))
     assert night.main(["cost", str(p), "w"], ws=tmp_path) == 0
+
+
+def test_only_open_ingress_findings_carry_a_port_in_their_identity(tmp_path):
+    """Review run 2026-12-18: on night 3 Haiku gave the drift finding port 3389, and it was filed a second time."""
+    run(tmp_path, result([finding("drift", "aws_security_group.app", None, "drift")]), "n1")
+    code, line = run(tmp_path, result([finding("drift", "aws_security_group.app", 3389, "drift on 3389")]), "n2")
+    assert "new=0" in line
+    files = list((tmp_path / "issues").glob("SEC-*.md"))
+    assert len(files) == 1 and "port: \n" in files[0].read_text()

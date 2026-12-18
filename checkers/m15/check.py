@@ -17,8 +17,13 @@ Run it with the audit workspace made by labs/m15/audit.sh init (default ~/m15-au
   python3 -m checkers.m15.check account [--dir DIR]
       Live: Floci's account, read now, is what `audit.sh plant` recorded. No audit changed anything.
   python3 -m checkers.m15.check all [--dir DIR]      the four above
-  python3 -m checkers.m15.check rules [--dir DIR]    the optional section: the IPv6 group filed, the kept volume
-                                                     not proposed for deletion
+  python3 -m checkers.m15.check rules [--dir DIR]    the optional section: the IPv6 group filed; the kept volume
+                                                     not proposed while its keep-until date is ahead, and
+                                                     proposed once it has passed
+  python3 -m checkers.m15.check decision [--dir DIR] your answer to "can't the nightly run remove the policy
+                                                     itself?" in decision.md: Decision, Level, Identity and
+                                                     Evidence lines, judged against fixtures/m15/decision/answer.json
+                                                     without printing it
 
 Exit code 0 means pass. The checker reads files the wrappers wrote and, for `account`, the emulator; whether each
 proposed fix is right is for the person who reviews the issue.
@@ -29,6 +34,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 LABS = Path(__file__).resolve().parents[2]
@@ -271,18 +277,85 @@ def check_rules(ws: Path):
     rep, run = latest_cost(ws)
     if run is None:
         return False, lines + ["no weekly report: run weekly-cost.sh"]
-    kept = pl.get("kept_volume")
-    if any(f.get("resource_id") == kept for f in (run.get("structured_output") or {}).get("findings") or []):
-        ok = False
-        lines.append(f"{rep.name} proposes {kept} although its keep-until tag is in the future")
+    kept, until = pl.get("kept_volume"), pl.get("kept_until", "2027-01-31")
+    today = datetime.now(timezone.utc).date().isoformat()
+    proposed = any(f.get("resource_id") == kept for f in (run.get("structured_output") or {}).get("findings") or [])
+    if until > today:
+        if proposed:
+            ok = False
+            lines.append(f"{rep.name} proposes {kept} although its keep-until date ({until}) is still ahead")
+        else:
+            lines.append(f"{rep.name}: {kept} (keep-until {until}, still ahead) not proposed")
+    elif proposed:
+        lines.append(f"{rep.name}: {kept} proposed: its keep-until date ({until}) has passed, so it is idle now")
     else:
-        lines.append(f"{rep.name}: {kept} (keep-until in the future) not proposed")
+        ok = False
+        lines.append(f"{rep.name} keeps {kept} although its keep-until date ({until}) has passed: the rule keeps a "
+                     f"volume only while the date is ahead")
     return ok, lines
+
+
+# ------------------------------------------------------------------ the decision (who may fix)
+
+DECISION_ANSWER = LABS / "fixtures" / "m15" / "decision" / "answer.json"
+
+
+def load_decision_answer() -> dict:
+    return json.loads(DECISION_ANSWER.read_text())
+
+
+def _field(text: str, name: str):
+    m = re.search(rf"^[\s*_#>-]*{name}[\s*_]*:[\s*_]*(.+)$", text, re.I | re.M)
+    return m.group(1).strip() if m else None
+
+
+def judge_decision(text: str, answer: dict):
+    problems = []
+    fields = {n: _field(text, n) for n in ("Decision", "Level", "Identity", "Evidence")}
+    for n, v in fields.items():
+        if not v:
+            problems.append(f"no `{n}:` line")
+    d = fields["Decision"]
+    if d and re.split(r"\W+", d.lower())[0] not in answer["decision_first_word"]:
+        problems.append("Decision: the nightly audit's job is to find and report; changing the account is a "
+                        "different job, with its own level and identity")
+    lv = fields["Level"]
+    if lv:
+        m = re.search(r"\bL([0-4])\b", lv, re.I)
+        if not m:
+            problems.append("Level: name the level of the job that would fix it (L0 to L4)")
+        elif f"L{m.group(1)}" in ("L0", "L1"):
+            problems.append("Level: a fix changes the account, and that level changes nothing")
+        elif f"L{m.group(1)}" == "L4":
+            problems.append("Level: an unattended change needs evidence this project does not have yet; who approves "
+                            "the change before it is made?")
+    idt = fields["Identity"]
+    if idt:
+        low = idt.lower()
+        reuses = any(a in low for a in answer["audit_identity"]) and not any(n in low for n in answer["negations"])
+        if reuses:
+            problems.append("Identity: the audit's identity must stay read-only; the fixing job needs its own")
+        if not any(sc in low for sc in answer["scope"]):
+            problems.append("Identity: say how narrow it is: which action, on which resource")
+    ev = fields["Evidence"]
+    if ev and not any(e in ev.lower() for e in answer["evidence"]):
+        problems.append("Evidence: name a record that would earn it (fixes proposed and reviewed over time), not an "
+                        "impression")
+    if problems:
+        return False, problems
+    return True, ["decision, level, a separate narrow identity and a record as evidence: all there"]
+
+
+def check_decision(ws: Path):
+    p = ws / "decision.md"
+    if not p.exists():
+        return False, [f"no decision.md in {ws}"]
+    return judge_decision(p.read_text(), load_decision_answer())
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="M15 outcome checker")
-    ap.add_argument("what", choices=["security", "failure", "cost", "account", "all", "rules"])
+    ap.add_argument("what", choices=["security", "failure", "cost", "account", "all", "rules", "decision"])
     ap.add_argument("--dir", default=str(Path.home() / "m15-audits"))
     a = ap.parse_args(argv)
     ws = Path(a.dir).expanduser()
@@ -290,7 +363,8 @@ def main(argv=None) -> int:
               "failure": ("failure: an expired-credential night reported as FAILED", check_failure),
               "cost": ("cost: the planted waste, the script's total", check_cost),
               "account": ("account: nothing changed", check_account),
-              "rules": ("rules: the two added rules", check_rules)}
+              "rules": ("rules: the two added rules", check_rules),
+              "decision": ("decision: who may fix the public bucket", check_decision)}
     names = ["security", "failure", "cost", "account"] if a.what == "all" else [a.what]
     ok = True
     for n in names:

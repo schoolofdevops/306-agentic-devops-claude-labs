@@ -1,0 +1,8 @@
+{
+  "decision_first_word": ["no", "not"],
+  "levels_ok": ["L2", "L3"],
+  "audit_identity": ["northstar-audit", "securityaudit", "readonlyaccess", "the audit's identity", "the audit's role", "the audit role"],
+  "negations": ["not", "never", "separate", "different", "another", "instead of", "no "],
+  "scope": ["northstar-exports", "bucket", "putbucketpolicy", "deletebucketpolicy", "putpublicaccessblock", "public access block", "public-access-block", "s3:"],
+  "evidence": ["record", "history", "reviewed", "review", "nights", "false positive", "approved", "pull request", "merged", "track"]
+}

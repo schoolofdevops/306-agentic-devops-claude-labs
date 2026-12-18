@@ -26,8 +26,13 @@ COST_CHECKS = ("idle_volume", "idle_address", "oversized", "missing_tags")
 TOTAL = re.compile(r"Total saving:\s*([0-9]+\.[0-9]{2})\s*USD")
 
 
+def port_of(f: dict):
+    """Only an open security group rule has a port in its identity; for the other checks the model may add one."""
+    return f.get("port") if f.get("check") == "open_ingress" else None
+
+
 def issue_id(f: dict) -> str:
-    port = "" if f.get("port") is None else str(f.get("port"))
+    port = "" if port_of(f) is None else str(port_of(f))
     key = f"{f.get('check')}|{f.get('resource_id')}|{port}"
     return "SEC-" + hashlib.sha1(key.encode()).hexdigest()[:8]
 
@@ -61,7 +66,7 @@ def file_findings(ws: Path, findings: list, label: str):
         else:
             new += 1
             meta = {"id": iid, "check": f.get("check"), "resource": f.get("resource_id"),
-                    "port": "" if f.get("port") is None else f.get("port"), "severity": f.get("severity"),
+                    "port": "" if port_of(f) is None else port_of(f), "severity": f.get("severity"),
                     "status": "open", "first_seen": label, "last_seen": label, "nights_seen": "1"}
             write_issue(p, meta, f)
     open_count = sum(1 for p in store.glob("SEC-*.md") if front(p.read_text()).get("status") == "open")

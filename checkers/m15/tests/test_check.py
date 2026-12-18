@@ -32,6 +32,7 @@ PLANTED = {
         {"category": "oversized", "resource_id": "i-web", "label": "web-1"},
     ],
     "kept_volume": "vol-kept",
+    "kept_until": "2999-01-01",
 }
 
 EXPORT = """bill_billing_period_start_date,line_item_resource_id,line_item_product_code,line_item_usage_type,line_item_usage_amount,pricing_unit,line_item_unblended_rate,line_item_unblended_cost
@@ -269,3 +270,38 @@ def test_rules_fail_when_the_kept_volume_is_proposed(tmp_path):
                                     "rightsize": {"i-reports": "m7i.large"}, "untagged": ["i-batch"]})
     ok, lines = check.check_rules(ws)
     assert not ok and any("keep-until" in x for x in lines)
+
+
+# ------------------------------------------------------------------ the keep-until date (relative to the plant)
+
+def _rules_ws(tmp_path, keep_until, propose_kept):
+    ws = workspace(tmp_path)
+    pl = dict(PLANTED, kept_until=keep_until)
+    (ws / ".m15" / "planted.json").write_text(json.dumps(pl))
+    security_night(ws, "n1", [sec_finding(p) for p in PLANTED["security"] + PLANTED["security_optional"]])
+    f = [{"category": p["category"], "resource_id": p["resource_id"], "name": "", "detail": "", "recommendation": "",
+          "risk": ""} for p in PLANTED["cost"]]
+    vols = ["vol-old"]
+    if propose_kept:
+        f.append({"category": "idle_volume", "resource_id": "vol-kept", "name": "", "detail": "", "recommendation": "",
+                  "risk": ""})
+        vols.append("vol-kept")
+    cost_week(ws, findings=f, args={"idle_volumes": vols, "idle_addresses": ["eipalloc-spare"],
+                                    "rightsize": {"i-reports": "m7i.large"}, "untagged": ["i-batch"]})
+    return ws
+
+
+def test_rules_after_the_keep_until_date_expect_the_volume_proposed(tmp_path):
+    ok, lines = check.check_rules(_rules_ws(tmp_path, "2000-01-01", propose_kept=True))
+    assert ok, lines
+    assert any("passed" in x for x in lines)
+
+
+def test_rules_after_the_keep_until_date_fail_when_it_is_still_kept(tmp_path):
+    ok, lines = check.check_rules(_rules_ws(tmp_path, "2000-01-01", propose_kept=False))
+    assert not ok and any("passed" in x for x in lines)
+
+
+def test_rules_before_the_date_name_it(tmp_path):
+    ok, lines = check.check_rules(_rules_ws(tmp_path, "2999-01-01", propose_kept=False))
+    assert ok and any("2999-01-01" in x for x in lines)

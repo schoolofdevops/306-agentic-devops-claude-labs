@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """plant.py WORKSPACE - the parts of the sandbox account Floci cannot make by itself. Called by `audit.sh plant`.
 
+  plant.py precheck WORKSPACE   refuse (exit 1) when Floci already holds resources that are not this plant's: other
+                                VPCs, instances or buckets (Module 7's, or a half-finished plant)
+  plant.py keep-until           the keep-until date for the kept volume: 44 days after today (M15_KEEP_UNTIL overrides,
+                                to rehearse the day after it has passed)
+
   - 14 days of CPU, every 3 hours, for the three hosts, written to Floci's CloudWatch (mock instances produce no metrics):
     sample data, the same on every run;
   - cost/export-2026-11.csv: one month of billing lines for the resources Terraform created, in the column layout
@@ -14,7 +19,7 @@ import json
 import random
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 LABS = Path(__file__).resolve().parents[2]
@@ -24,6 +29,37 @@ from checkers.m15 import check  # noqa: E402
 GB_MONTH = {"gp3": "0.08", "gp2": "0.10"}   # AWS EBS pricing page examples, read 2026-12-18
 IPV4_HOUR = "0.005"                         # AWS VPC pricing page, in use or idle, read 2026-12-18
 HOURS = 720                                 # November 2026
+
+
+def foreign(vpcs, instances, buckets) -> list:
+    """What a fresh Floci would not hold. Default VPCs are Floci's own."""
+    out = []
+    other = [v["VpcId"] for v in vpcs if not v.get("IsDefault")]
+    if other:
+        out.append(f"{len(other)} VPC{'s' if len(other) > 1 else ''} besides Floci's default ({', '.join(other)})")
+    if instances:
+        out.append(f"{len(instances)} instance{'s' if len(instances) > 1 else ''}")
+    if buckets:
+        out.append(f"buckets: {', '.join(buckets)}")
+    return out
+
+
+def keep_until(today: str = None) -> str:
+    d = date.fromisoformat(today) if today else datetime.now(timezone.utc).date()
+    return (d + timedelta(days=44)).isoformat()
+
+
+def precheck(ws: Path) -> int:
+    vpcs = check.aws(ws, "ec2", "describe-vpcs")["Vpcs"]
+    inst = [i["InstanceId"] for r in check.aws(ws, "ec2", "describe-instances")["Reservations"] for i in r["Instances"]]
+    bkts = [b["Name"] for b in check.aws(ws, "s3api", "list-buckets").get("Buckets", [])]
+    found = foreign(vpcs, inst, bkts)
+    if found:
+        print("Floci already holds resources that this plant did not create: " + "; ".join(found) + ".\n"
+              "The audits would read them too. If they are from Module 7 and you no longer need them, run "
+              "labs/m7/floci.sh stop and start (this wipes them), then plant again.", file=sys.stderr)
+        return 1
+    return 0
 
 
 def ids(ws: Path) -> dict:
@@ -64,6 +100,11 @@ def export_rows(ws: Path) -> list:
 
 
 def main() -> int:
+    if sys.argv[1:2] == ["keep-until"]:
+        print(__import__("os").environ.get("M15_KEEP_UNTIL") or keep_until())
+        return 0
+    if sys.argv[1:2] == ["precheck"]:
+        return precheck(Path(sys.argv[2]).expanduser().resolve())
     ws = Path(sys.argv[1]).expanduser().resolve()
     i = ids(ws)
     for iid, lo, hi, seed in ((i["reports"], 1.5, 9.4, 1), (i["web"], 12, 61, 2), (i["batch"], 4, 83, 3)):
@@ -102,6 +143,7 @@ def main() -> int:
             {"category": "oversized", "resource_id": i["batch"], "label": "batch-1 (busy at night)"},
         ],
         "kept_volume": i["vol_kept"],
+        "kept_until": i["keep_until"],
     }
     (ws / ".m15").mkdir(exist_ok=True)
     (ws / ".m15" / "planted.json").write_text(json.dumps(planted, indent=1) + "\n")

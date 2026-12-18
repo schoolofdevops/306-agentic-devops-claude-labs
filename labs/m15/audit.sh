@@ -24,7 +24,7 @@ admin() { env $(env | sed -n 's/^\(AWS_[A-Za-z0-9_]*\)=.*/-u \1/p') AWS_CONFIG_F
 
 case "$cmd" in
   init)
-    [[ -e "$WS" ]] && { echo "$WS exists: remove it or pass another folder" >&2; exit 1; }
+    [[ -e "$WS" ]] && { echo "$WS exists: keep it and pass another folder (audit.sh init ~/m15-audits-2), or remove it if you no longer need it" >&2; exit 1; }
     mkdir -p "$WS/.claude/skills" && cp -R "$LABS/labs/m15/workspace/." "$WS/"
     rm -f "$WS/audit.env.template"
     cp -R "$LABS/skills/security-audit" "$LABS/skills/finops-audit" "$WS/.claude/skills/"
@@ -51,7 +51,11 @@ CFG
   plant)
     floci_up || { echo "Floci is not running: run labs/m7/floci.sh start first" >&2; exit 1; }
     [[ -f "$WS/audit.env" ]] || { echo "no workspace at $WS: run audit.sh init first" >&2; exit 1; }
+    if [[ ! -f "$WS/.m15/planted.json" ]]; then
+      admin python3 "$LABS/labs/m15/plant.py" precheck "$WS" || exit 1
+    fi
     cd "$WS/account"
+    echo "keep_until = \"$(python3 "$LABS/labs/m15/plant.py" keep-until)\"" > terraform.tfvars
     admin terraform init -input=false -no-color > /dev/null
     admin terraform apply -auto-approve -input=false -no-color > "$WS/.plant.log" 2>&1 || { tail -20 "$WS/.plant.log" >&2; exit 1; }
     admin terraform apply -refresh-only -auto-approve -input=false -no-color >> "$WS/.plant.log" 2>&1

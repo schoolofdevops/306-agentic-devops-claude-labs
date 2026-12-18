@@ -24,6 +24,11 @@ provider "aws" {
   }
 }
 
+variable "keep_until" {
+  description = "the date the release source volume may go (audit.sh plant writes it to terraform.tfvars)"
+  type        = string
+}
+
 locals {
   tags = { owner = "platform-team", cost-center = "cc-100", environment = "sandbox" }
   ami  = "ami-0abcdef1234567890" # Floci has no real images; any ID will do
@@ -182,7 +187,7 @@ resource "aws_ebs_volume" "kept" {
   availability_zone = "us-east-1a"
   size              = 50
   type              = "gp3"
-  tags              = merge(local.tags, { Name = "release-2026-11-source", keep-until = "2027-01-31" })
+  tags              = merge(local.tags, { Name = "release-2026-11-source", keep-until = var.keep_until })
 }
 
 # A spare address.
@@ -203,6 +208,6 @@ output "ids" {
     sg_vpn = aws_security_group.vpn.id, bucket_public = aws_s3_bucket.exports.id, bucket_private = aws_s3_bucket.assets.id
     ci_user = aws_iam_user.ci.name, web = aws_instance.web.id, reports = aws_instance.reports.id
     batch = aws_instance.batch.id, vol_old = aws_ebs_volume.old.id, vol_kept = aws_ebs_volume.kept.id
-    eip_spare = aws_eip.spare.allocation_id, eip_web = aws_eip.web.allocation_id
+    eip_spare = aws_eip.spare.allocation_id, eip_web = aws_eip.web.allocation_id, keep_until = var.keep_until
   }
 }
