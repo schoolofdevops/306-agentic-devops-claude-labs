@@ -1,0 +1,64 @@
+# E07 events
+# question: What did Kubernetes record in the window (it keeps events for an hour)?
+# command: kubectl get events -n northstar --sort-by=.lastTimestamp -o custom-columns=LAST:.lastTimestamp,FIRST:.firstTimestamp,COUNT:.count,TYPE:.type,REASON:.reason,OBJECT:.involvedObject.name,MESSAGE:.message  (rows last seen before 2026-12-18T05:14:11Z left out)
+# collected: 2026-12-18T05:34:16Z
+
+LAST                   FIRST                  COUNT   TYPE      REASON                   OBJECT                           MESSAGE
+2026-12-18T05:29:05Z   2026-12-18T05:29:05Z   1       Normal    WaitForFirstConsumer     data-postgres-0                  waiting for first consumer to be created before binding
+2026-12-18T05:29:05Z   2026-12-18T05:29:05Z   1       Normal    Provisioning             data-postgres-0                  External provisioner is provisioning volume for claim "northstar/data-postgres-0"
+2026-12-18T05:29:05Z   2026-12-18T05:29:05Z   1       Normal    SuccessfulCreate         postgres                         Create Pod postgres-0 in StatefulSet postgres successful
+2026-12-18T05:29:05Z   2026-12-18T05:29:05Z   1       Normal    SuccessfulCreate         postgres                         Create Claim data-postgres-0 Pod postgres-0 in StatefulSet postgres success
+2026-12-18T05:29:06Z   2026-12-18T05:29:05Z   3       Normal    ExternalProvisioning     data-postgres-0                  Waiting for a volume to be created either by the external provisioner 'rancher.io/local-path' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+2026-12-18T05:29:07Z   2026-12-18T05:29:07Z   1       Normal    ProvisioningSucceeded    data-postgres-0                  Successfully provisioned volume pvc-28635358-bf1e-43e9-bff8-a62af0d5f8f4
+2026-12-18T05:29:08Z   2026-12-18T05:29:08Z   1       Normal    Scheduled                postgres-0                       Successfully assigned northstar/postgres-0 to c306-m11-control-plane
+2026-12-18T05:29:09Z   2026-12-18T05:29:09Z   1       Normal    Pulling                  postgres-0                       Pulling image "postgres:16-alpine"
+2026-12-18T05:29:39Z   2026-12-18T05:29:39Z   1       Normal    Pulled                   postgres-0                       Successfully pulled image "postgres:16-alpine" in 30.113s (30.113s including waiting). Image size: 116785840 bytes.
+2026-12-18T05:29:39Z   2026-12-18T05:29:39Z   1       Normal    Started                  postgres-0                       Container started
+2026-12-18T05:29:39Z   2026-12-18T05:29:39Z   1       Normal    Created                  postgres-0                       Container created
+2026-12-18T05:29:40Z   2026-12-18T05:29:40Z   1       Normal    Created                  orders-api-migrate-vwzqj         Container created
+2026-12-18T05:29:40Z   2026-12-18T05:29:40Z   1       Normal    Scheduled                orders-api-migrate-vwzqj         Successfully assigned northstar/orders-api-migrate-vwzqj to c306-m11-control-plane
+2026-12-18T05:29:40Z   2026-12-18T05:29:40Z   1       Normal    Pulled                   orders-api-migrate-vwzqj         Container image "northstar/orders-api:0.1.0" already present on machine and can be accessed by the pod
+2026-12-18T05:29:40Z   2026-12-18T05:29:40Z   1       Normal    SuccessfulCreate         orders-api-migrate               Created pod: orders-api-migrate-vwzqj
+2026-12-18T05:29:40Z   2026-12-18T05:29:40Z   1       Normal    Started                  orders-api-migrate-vwzqj         Container started
+2026-12-18T05:29:43Z   2026-12-18T05:29:43Z   1       Normal    Completed                orders-api-migrate               Job completed
+2026-12-18T05:29:48Z   2026-12-18T05:29:48Z   2       Normal    NoPods                   orders-api                       No matching pods found
+2026-12-18T05:29:48Z   2026-12-18T05:29:48Z   1       Normal    ScalingReplicaSet        orders-api                       Scaled up replica set orders-api-7cbfc645d4 from 0 to 1
+2026-12-18T05:29:48Z   2026-12-18T05:29:48Z   1       Normal    SuccessfulCreate         orders-api-7cbfc645d4            Created pod: orders-api-7cbfc645d4-74brc
+2026-12-18T05:29:48Z   2026-12-18T05:29:48Z   2       Normal    NoPods                   inventory-api                    No matching pods found
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    RolloutNotCompleted      inventory-api                    Rollout not completed, started update to revision 1 (7bf948b7cc)
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    Scheduled                inventory-api-7bf948b7cc-jk9c9   Successfully assigned northstar/inventory-api-7bf948b7cc-jk9c9 to c306-m11-control-plane
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    SuccessfulCreate         inventory-api-7bf948b7cc         Created pod: inventory-api-7bf948b7cc-5jdcp
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    SuccessfulCreate         inventory-api-7bf948b7cc         Created pod: inventory-api-7bf948b7cc-jk9c9
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    RolloutAddedToInformer   inventory-api                    Rollout resource added to informer: northstar/inventory-api
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    RolloutUpdated           inventory-api                    Rollout updated to revision 1
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    NewReplicaSetCreated     inventory-api                    Created ReplicaSet inventory-api-7bf948b7cc (revision 1)
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    SuccessfulCreate         inventory-api-7bf948b7cc         Created pod: inventory-api-7bf948b7cc-h8dx4
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    ScalingReplicaSet        inventory-api                    Scaled up ReplicaSet inventory-api-7bf948b7cc (revision 1) from 0 to 4
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    RolloutCompleted         inventory-api                    Rollout completed update to revision 1 (7bf948b7cc): Initial deploy
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    Scheduled                orders-api-7cbfc645d4-74brc      Successfully assigned northstar/orders-api-7cbfc645d4-74brc to c306-m11-control-plane
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    Scheduled                inventory-api-7bf948b7cc-5jdcp   Successfully assigned northstar/inventory-api-7bf948b7cc-5jdcp to c306-m11-control-plane
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    Scheduled                inventory-api-7bf948b7cc-h8dx4   Successfully assigned northstar/inventory-api-7bf948b7cc-h8dx4 to c306-m11-control-plane
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    SuccessfulCreate         inventory-api-7bf948b7cc         Created pod: inventory-api-7bf948b7cc-nf54p
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    Scheduled                inventory-api-7bf948b7cc-nf54p   Successfully assigned northstar/inventory-api-7bf948b7cc-nf54p to c306-m11-control-plane
+2026-12-18T05:29:49Z   2026-12-18T05:29:49Z   1       Normal    Pulled                   inventory-api-7bf948b7cc-nf54p   Container image "northstar/inventory-api:0.2.0" already present on machine and can be accessed by the pod
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Pulled                   inventory-api-7bf948b7cc-h8dx4   Container image "northstar/inventory-api:0.2.0" already present on machine and can be accessed by the pod
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Created                  orders-api-7cbfc645d4-74brc      Container created
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Pulled                   orders-api-7cbfc645d4-74brc      Container image "northstar/orders-api:0.1.0" already present on machine and can be accessed by the pod
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Started                  orders-api-7cbfc645d4-74brc      Container started
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Pulled                   inventory-api-7bf948b7cc-5jdcp   Container image "northstar/inventory-api:0.2.0" already present on machine and can be accessed by the pod
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Started                  inventory-api-7bf948b7cc-nf54p   Container started
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Created                  inventory-api-7bf948b7cc-5jdcp   Container created
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Started                  inventory-api-7bf948b7cc-jk9c9   Container started
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Created                  inventory-api-7bf948b7cc-jk9c9   Container created
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Pulled                   inventory-api-7bf948b7cc-jk9c9   Container image "northstar/inventory-api:0.2.0" already present on machine and can be accessed by the pod
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Started                  inventory-api-7bf948b7cc-5jdcp   Container started
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Created                  inventory-api-7bf948b7cc-nf54p   Container created
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Created                  inventory-api-7bf948b7cc-h8dx4   Container created
+2026-12-18T05:29:50Z   2026-12-18T05:29:50Z   1       Normal    Started                  inventory-api-7bf948b7cc-h8dx4   Container started
+2026-12-18T05:31:36Z   2026-12-18T05:31:36Z   1       Normal    Scheduled                orders-api-migrate-tzztf         Successfully assigned northstar/orders-api-migrate-tzztf to c306-m11-control-plane
+2026-12-18T05:31:36Z   2026-12-18T05:31:36Z   1       Normal    SuccessfulCreate         orders-api-migrate               Created pod: orders-api-migrate-tzztf
+2026-12-18T05:31:37Z   2026-12-18T05:31:37Z   1       Normal    Started                  orders-api-migrate-tzztf         Container started
+2026-12-18T05:31:37Z   2026-12-18T05:31:37Z   1       Normal    Pulled                   orders-api-migrate-tzztf         Container image "northstar/orders-api:0.1.0" already present on machine and can be accessed by the pod
+2026-12-18T05:31:37Z   2026-12-18T05:31:37Z   1       Normal    Created                  orders-api-migrate-tzztf         Container created
+2026-12-18T05:31:40Z   2026-12-18T05:31:40Z   1       Normal    Completed                orders-api-migrate               Job completed
+2026-12-18T05:33:41Z   2026-12-18T05:31:47Z   25      Warning   Unhealthy                orders-api-7cbfc645d4-74brc      Readiness probe failed: HTTP probe failed with statuscode: 503

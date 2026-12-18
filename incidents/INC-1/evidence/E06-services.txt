@@ -1,0 +1,12 @@
+# E06 services
+# question: Which Services and endpoints exist?
+# command: kubectl get services,endpointslices -n northstar
+# collected: 2026-12-18T05:34:15Z
+
+NAME                 TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/orders-api   ClusterIP   10.96.94.117   <none>        8080/TCP   4m27s
+service/postgres     ClusterIP   None           <none>        5432/TCP   5m10s
+
+NAME                                              ADDRESSTYPE   PORTS   ENDPOINTS     AGE
+endpointslice.discovery.k8s.io/orders-api-dsc42   IPv4          8080    10.244.0.20   4m27s
+endpointslice.discovery.k8s.io/postgres-vl7tb     IPv4          5432    10.244.0.14   5m10s

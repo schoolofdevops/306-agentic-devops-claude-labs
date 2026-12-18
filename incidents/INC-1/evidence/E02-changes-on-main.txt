@@ -1,0 +1,52 @@
+# E02 changes-on-main
+# question: What changed on main in the window, and what did each change say about itself?
+# command: git -C . log gitops/main --since=2026-12-18T05:14:11Z --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=commit %h (full %H)  parents %p%nauthor %an  committed %cd%n%n%B --stat=100 --stat-count=12
+# collected: 2026-12-18T05:34:13Z
+
+commit 202d671 (full 202d67105c9632dfff802b4e133f866f80498269)  parents c6720af 73dcbc9
+author Kabir  committed 2026-12-18T05:31:29Z
+
+Merge tidy-inventory-chart
+
+Reviewed-by: Kabir
+
+commit 73dcbc9 (full 73dcbc90a52dc558751070b120be7ac8945c12bb)  parents c6720af
+author Meera  committed 2026-12-18T05:31:29Z
+
+inventory-api: the chart no longer creates its Service (the platform ingress owns it now)
+
+Blast radius: none for customers; the platform repository creates the inventory-api Service, so the chart stops creating a second one.
+Roll back: git revert -m 1 <merge> on main, reviewed and merged like any change.
+Checks: helm lint, helm template.
+
+
+ deploy/charts/inventory-api/templates/service.yaml | 16 ----------------
+ 1 file changed, 16 deletions(-)
+commit c6720af (full c6720aff610985e580f8fb93d3c87b79a1a129aa)  parents d2daf1a
+author Kabir  committed 2026-12-18T05:26:07Z
+
+agent settings: the investigator reads and never writes
+
+
+ .claude/settings.json | 26 ++++++++++++++++++++++++--
+ 1 file changed, 24 insertions(+), 2 deletions(-)
+commit d2daf1a (full d2daf1a6d5e4fd4042cfaf244ea2876a467290b8)  parents 
+author Kabir  committed 2026-12-18T05:18:36Z
+
+Northstar at the end of Module 10, from solution/m10
+
+
+ .claude/settings.json                               |  44 +++++++++
+ .github/CODEOWNERS                                  |   6 ++
+ .github/workflows/ci.yml                            | 205 ++++++++++++++++++++++++++++++++++++++++
+ .gitignore                                          |  11 +++
+ README.md                                           |  65 +++++++++++++
+ compose.observability.yaml                          |  55 +++++++++++
+ compose.yaml                                        |  28 ++++++
+ deploy/charts/inventory-api/Chart.yaml              |   6 ++
+ deploy/charts/inventory-api/analysis/canary.yaml    |  30 ++++++
+ deploy/charts/inventory-api/templates/NOTES.txt     |   5 +
+ deploy/charts/inventory-api/templates/_helpers.tpl  |  10 ++
+ deploy/charts/inventory-api/templates/analysis.yaml |   1 +
+ ...
+ 129 files changed, 6184 insertions(+)

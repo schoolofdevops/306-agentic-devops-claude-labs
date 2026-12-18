@@ -1,0 +1,9 @@
+# E15 alerts
+# question: Which alerts fired, and from when to when?
+# command: PromQL over 2026-12-18T05:32:16Z to 2026-12-18T05:37:16Z: ALERTS{alertstate="firing"}
+# collected: 2026-12-18T05:37:16Z
+
+step 15 s; a run of equal values is shown once, with the time it started and ended
+
+{alertname="StockReadsStopped", alertstate="firing", severity="page"}
+  05:33:46Z..05:36:31Z=1

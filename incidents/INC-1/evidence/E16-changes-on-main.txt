@@ -1,0 +1,24 @@
+# E16 changes-on-main
+# question: What changed on main in the window, and what did each change say about itself?
+# command: git -C . log gitops/main --since=2026-12-18T05:32:16Z --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=commit %h (full %H)  parents %p%nauthor %an  committed %cd%n%n%B --stat=100 --stat-count=12
+# collected: 2026-12-18T05:37:18Z
+
+commit a82d665 (full a82d665a6cc76e9ca57886194d5c61571b284b83)  parents 202d671 61e378e
+author Kabir  committed 2026-12-18T05:36:01Z
+
+Merge revert-inc1
+
+Reviewed-by: Kabir
+
+commit 61e378e (full 61e378e74cecc65cfac6adeda135033f1e306bdd)  parents 202d671
+author Kabir  committed 2026-12-18T05:36:00Z
+
+Revert 202d671: the chart creates the inventory-api Service again (INC-1)
+
+Blast radius: inventory-api gets its Service back; stock reads and orders-api readiness recover. No pods change.
+
+Roll back: git revert -m 1 <merge> on main, once the platform repository really creates the Service.
+
+
+ deploy/charts/inventory-api/templates/service.yaml | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)

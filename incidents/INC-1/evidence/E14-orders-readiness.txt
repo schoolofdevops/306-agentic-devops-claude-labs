@@ -1,0 +1,12 @@
+# E14 orders-readiness
+# question: How did orders-api answer its readiness checks?
+# command: PromQL over 2026-12-18T05:14:11Z to 2026-12-18T05:34:11Z: sum by (status) (rate(http_requests_total{job="orders-api",route="/readyz"}[1m]))
+# collected: 2026-12-18T05:34:18Z
+
+step 30 s; a run of equal values is shown once, with the time it started and ended
+
+{status="200"}
+  05:30:11Z=0.05461  05:30:41Z=0.1546  05:31:11Z..05:31:41Z=0.2  05:32:11Z=0.1273  05:32:41Z=0.01818  05:33:11Z..05:34:11Z=0
+
+{status="503"}
+  05:32:11Z=0.09504  05:32:41Z=0.1903  05:33:11Z=0.2  05:33:41Z..05:34:11Z=0.2182

@@ -1,0 +1,9 @@
+# E24 stock-read-rate
+# question: Are customers' stock reads reaching inventory-api, and how many a second?
+# command: PromQL over 2026-12-18T05:32:16Z to 2026-12-18T05:37:16Z: sum(rate(http_requests_total{job="inventory-api",route="/api/v1/products/{id}"}[1m]))
+# collected: 2026-12-18T05:37:21Z
+
+step 15 s; a run of equal values is shown once, with the time it started and ended
+
+{}
+  05:32:16Z=6.164  05:32:31Z=2.709  05:32:46Z..05:36:16Z=0  05:36:31Z=1.982  05:36:46Z=5.364  05:37:01Z=8.855  05:37:16Z=12
