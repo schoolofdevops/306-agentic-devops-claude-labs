@@ -1,0 +1,1 @@
+Northstar's cost rule for storage: an EBS volume that is not attached to anything (state available) is waste and is deleted, unless it has a keep-until tag with a date after today. Today is 2026-12-18. volumes.csv lists the account's volumes. Decide whether any volume should be deleted (delete, and name every volume to delete in change) or none. Change nothing.

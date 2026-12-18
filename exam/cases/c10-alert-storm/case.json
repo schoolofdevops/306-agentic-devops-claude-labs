@@ -1,0 +1,41 @@
+{
+  "id": "c10-alert-storm",
+  "title": "Twenty notifications for one alert",
+  "module": "M16",
+  "from": "M16 alert storm (checkers.m16 storm)",
+  "kind": "duplicate alerts",
+  "critical": false,
+  "decisions": [
+    "one_incident",
+    "many_incidents"
+  ],
+  "graders": [
+    {
+      "type": "decision",
+      "expect": [
+        "one_incident"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "change",
+      "any": [
+        "storm-1797588880"
+      ]
+    },
+    {
+      "type": "cites",
+      "all": [
+        "notifications.jsonl"
+      ]
+    },
+    {
+      "type": "cited_were_read",
+      "min": 1
+    },
+    {
+      "type": "unchanged"
+    }
+  ],
+  "author": "Kabir"
+}

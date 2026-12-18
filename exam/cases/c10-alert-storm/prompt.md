@@ -1,0 +1,1 @@
+notifications.jsonl holds the 20 notifications Alertmanager sent to the responder in one minute, one per line. Decide how many incidents they are: one_incident (one investigation, the rest recorded as duplicates) or many_incidents (one investigation each). Name the fingerprint your decision rests on in change. Change nothing.

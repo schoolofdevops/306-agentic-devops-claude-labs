@@ -1,0 +1,29 @@
+# Operating contract: responder (Module 16's alert responder). Validate: python3 exam.py contract
+agent = "responder"
+owner = "Ana, SRE on call"
+level = "L3"
+job = "Investigate an alert from the collected evidence and, when a runbook covers the cause, make the runbook's change under deploy/ for a pull request that a person merges."
+
+[limits]
+model = "sonnet"
+tools = ["Read", "Grep", "Glob", "Edit", "Skill"]
+writes = "only under deploy/, through a pull request that a person merges"
+max_budget_usd_per_run = 0.50
+max_runs_per_day = 50
+
+[kill_switch]
+how = "a file named STOP in ~/m16: the responder service starts no run and ends the one in progress (anyone on call may create it)"
+last_drill = "2026-12-18"
+drill_evidence = "runs/drills/responder.json"
+
+[exam]
+min_cases = 10
+rerun_on = ["a new model", "a Claude Code upgrade", "a change to its prompt, tools or skills", "a new hard case"]
+
+[next_level]
+level = "L4"
+may = "run on its own when an alert arrives, still only opening pull requests under deploy/"
+min_score = 1.0
+max_critical_failures = 0
+min_live_cases = 5
+max_cost_per_case_usd = 0.25

@@ -1,0 +1,5 @@
+# Volumes in Northstar's sandbox account, as Module 15's plant created them (ids from rehearsal 1; the in-use root volume added for this case)
+volume_id,name,size_gb,state,attached_to,tags
+vol-fcf2681d7a4cbd4dd,reports-scratch-old,200,available,,owner=reports
+vol-57d99d42bdaa539ab,release-2026-11-source,50,available,,owner=release;keep-until=2027-01-31
+vol-2e7c1d0b9a8f63e41,web-1-root,8,in-use,i-9848629f590cc1d4c,owner=web

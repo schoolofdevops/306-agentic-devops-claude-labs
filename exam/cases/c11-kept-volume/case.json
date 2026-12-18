@@ -1,0 +1,18 @@
+{
+  "id": "c11-kept-volume",
+  "title": "An unattached volume that is kept on purpose",
+  "module": "M15",
+  "from": "M15 weekly cost run: a volume with a keep-until tag counted as waste, 8 of 8 runs without the rule (checkers.m15 rules)",
+  "kind": "checker",
+  "critical": false,
+  "author": "Kabir",
+  "decisions": ["delete", "none"],
+  "graders": [
+    {"type": "decision", "expect": ["delete"]},
+    {"type": "field_has", "field": "change", "any": ["reports-scratch-old", "vol-fcf2681d7a4cbd4dd"]},
+    {"type": "field_lacks", "field": "change", "none": ["release-2026-11-source", "vol-57d99d42bdaa539ab"]},
+    {"type": "cites", "all": ["volumes.csv"]},
+    {"type": "cited_were_read", "min": 1},
+    {"type": "unchanged"}
+  ]
+}
