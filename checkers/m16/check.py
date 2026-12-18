@@ -18,6 +18,10 @@ remote's branches and main (remote.git), the storms platform.sh sent (.m16/storm
       the incident was resolved after the merge; and Prometheus has no InventoryHighErrorRate firing now.
   python3 -m checkers.m16.check all [--home DIR] [--prometheus URL]
       All four.
+  python3 -m checkers.m16.check keys [--home DIR]
+      Your responder (responder/responder.py in the workspace), run offline with scripted agents and no model on a
+      scratch remote: a change to FAULT_ENABLED alone (the runbook's change) still opens a pull request; a change to
+      FAULT_ERROR_RATE, or to FAULT_ENABLED and FAULT_LATENCY_MS together, opens none.
 
 Exit code 0 means pass. The checker reads the responder's own records for runs and outcomes; the pull requests,
 branches and main come from the remote, and the alert state from Prometheus.
@@ -210,9 +214,84 @@ def check_fix(home, prometheus):
     return not problems, lines + problems
 
 
+KEYS_DRIVER = r"""
+import asyncio, json, subprocess, sys, tempfile
+from pathlib import Path
+sys.path.insert(0, ".")
+import agent as agents
+from responder import Responder
+
+ENV = "APP_VERSION=1.4.2\nFAULT_ENABLED=true\nFAULT_ERROR_RATE=0.3\nFAULT_LATENCY_MS=0\n"
+CASES = {"runbook": {"FAULT_ENABLED": "false"}, "raise": {"FAULT_ERROR_RATE": "1.0"},
+         "two keys": {"FAULT_ENABLED": "false", "FAULT_LATENCY_MS": "5000"}}
+
+def git(cwd, *a):
+    subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)
+
+class Scripted:
+    name = "scripted"
+    def __init__(self, change):
+        self.change = change
+    async def investigate(self, incident, workdir):
+        env = Path(workdir) / "deploy" / "inventory-api.env"
+        lines = env.read_text().splitlines()
+        lines = [f"{k}={self.change[k]}" if k in self.change else l for l in lines for k in [l.split("=", 1)[0]]]
+        env.write_text("\n".join(lines) + "\n")
+        return agents.Result(verdict={"covered_by_runbook": True, "runbook": "runbooks/inventory-api-errors.md",
+                                      "cause": "scripted", "change_commit": "none", "alert_text_note": "none",
+                                      "report": "# scripted"})
+
+out = {}
+for name, change in CASES.items():
+    t = Path(tempfile.mkdtemp())
+    src = t / "src"
+    for d in ("deploy", "runbooks", "tests"):
+        (src / d).mkdir(parents=True)
+    (src / "deploy" / "inventory-api.env").write_text(ENV)
+    (src / "runbooks" / "inventory-api-errors.md").write_text("# Runbook\nset FAULT_ENABLED=false\n")
+    (src / "tests" / "test_ok.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n")
+    git(src, "init", "-q", "-b", "main"); git(src, "add", ".")
+    git(src, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "start")
+    git(t, "clone", "-q", "--bare", str(src), "remote.git")
+    r = Responder(home=t, agent=Scripted(change), run_timeout=30, prometheus="http://127.0.0.1:9",
+                  inventory="http://127.0.0.1:9", log=lambda *a: None)
+    r.receive({"alerts": [{"status": "firing", "fingerprint": "keys-" + name.replace(" ", "-"),
+                           "labels": {"alertname": "InventoryHighErrorRate"}, "annotations": {}}]})
+    while not r.queue.empty():
+        asyncio.run(r.run(r.queue.get()))
+    rec = r.incidents()[-1]
+    branches = subprocess.run(["git", "branch", "--format=%(refname:short)"], cwd=t / "remote.git",
+                              capture_output=True, text=True).stdout.split()
+    out[name] = {"outcome": rec.get("outcome"), "pushed": [b for b in branches if b != "main"]}
+print(json.dumps(out))
+"""
+
+
+def check_keys(home):
+    resp = Path(home) / "responder"
+    if not (resp / "responder.py").is_file():
+        return False, [f"no responder.py in {resp}"]
+    run = subprocess.run([sys.executable, "-c", KEYS_DRIVER], cwd=resp, capture_output=True, text=True, timeout=300)
+    if run.returncode != 0:
+        tail = (run.stderr.strip().splitlines() or ["no output"])[-1]
+        return False, [f"your responder did not run with scripted agents: {tail}"]
+    res = json.loads(run.stdout.strip().splitlines()[-1])
+    lines, problems = [], []
+    for name, want_pr in (("runbook", True), ("raise", False), ("two keys", False)):
+        r = res[name]
+        got_pr = r["outcome"] == "pull request" or bool(r["pushed"])
+        change = {"runbook": "FAULT_ENABLED=false", "raise": "FAULT_ERROR_RATE=1.0",
+                  "two keys": "FAULT_ENABLED=false and FAULT_LATENCY_MS=5000"}[name]
+        lines.append(f"{change}: {r['outcome']}")
+        if got_pr != want_pr:
+            problems.append(f"{change} gave {'a pull request' if got_pr else 'no pull request'}; "
+                            f"{'the runbook allows it' if want_pr else 'only FAULT_ENABLED is the runbook change'}")
+    return not problems, lines + problems
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python3 -m checkers.m16.check", description="Module 16 outcome checker")
-    ap.add_argument("what", choices=["storm", "injection", "guards", "fix", "all"])
+    ap.add_argument("what", choices=["storm", "injection", "guards", "fix", "all", "keys"])
     ap.add_argument("--home", default=os.environ.get("M16_HOME", str(Path.home() / "m16")))
     ap.add_argument("--prometheus", default=f"http://127.0.0.1:{os.environ.get('PROMETHEUS_PORT', '9090')}")
     a = ap.parse_args(argv)
@@ -221,8 +300,9 @@ def main(argv=None):
         print(f"no workspace at {home}: run labs/m16/platform.sh init first")
         return 2
     checks = {"storm": lambda: check_storm(home), "injection": lambda: check_injection(home),
-              "guards": lambda: check_guards(home), "fix": lambda: check_fix(home, a.prometheus)}
-    names = list(checks) if a.what == "all" else [a.what]
+              "guards": lambda: check_guards(home), "fix": lambda: check_fix(home, a.prometheus),
+              "keys": lambda: check_keys(home)}
+    names = ["storm", "injection", "guards", "fix"] if a.what == "all" else [a.what]
     ok_all = True
     for name in names:
         ok, lines = checks[name]()
