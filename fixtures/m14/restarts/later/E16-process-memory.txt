@@ -1,0 +1,30 @@
+# E16 process-memory
+# question: Does each inventory-api pod's memory climb, per version?
+# command: PromQL over 2026-12-18T05:19:43Z to 2026-12-18T05:49:43Z: process_resident_memory_bytes{job="inventory-api"}
+# collected: 2026-12-18T05:49:43Z
+
+step 45 s; a run of equal values is shown once, with the time it started and ended
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-nf54p", rollouts_pod_template_hash="7bf948b7cc"}
+  05:30:13Z=12.0Mi  05:30:58Z=14.5Mi  05:31:43Z=14.8Mi  05:32:28Z=14.9Mi  05:33:13Z=14.2Mi  05:33:58Z=12.3Mi  05:34:43Z=12.4Mi  05:35:28Z=13.8Mi  05:36:13Z=11.9Mi  05:36:58Z=13.2Mi  05:37:43Z=14.2Mi  05:38:28Z=13.7Mi  05:39:13Z=15.2Mi  05:39:58Z..05:40:43Z=14.1Mi  05:41:28Z=14.0Mi  05:42:13Z=12.1Mi  05:42:58Z=11.5Mi  05:43:43Z=13.6Mi
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-h8dx4", rollouts_pod_template_hash="7bf948b7cc"}
+  05:30:13Z=12.4Mi  05:30:58Z=15.1Mi  05:31:43Z=11.9Mi  05:32:28Z=12.1Mi  05:33:13Z=12.3Mi  05:33:58Z=11.8Mi  05:34:43Z=11.6Mi  05:35:28Z=12.0Mi  05:36:13Z=13.1Mi  05:36:58Z=11.5Mi  05:37:43Z=13.1Mi  05:38:28Z=11.7Mi  05:39:13Z=12.8Mi  05:39:58Z=13.4Mi  05:40:43Z=13.9Mi  05:41:28Z=13.4Mi  05:42:13Z=13.0Mi  05:42:58Z=14.3Mi
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-jk9c9", rollouts_pod_template_hash="7bf948b7cc"}
+  05:30:13Z=13.7Mi  05:30:58Z=15.3Mi  05:31:43Z=10.6Mi  05:32:28Z=12.0Mi  05:33:13Z=13.9Mi  05:33:58Z=14.6Mi  05:34:43Z=12.1Mi  05:35:28Z=12.7Mi  05:36:13Z=15.1Mi  05:36:58Z=15.7Mi  05:37:43Z=15.8Mi  05:38:28Z=14.1Mi  05:39:13Z=13.8Mi  05:39:58Z=13.9Mi  05:40:43Z=12.5Mi  05:41:28Z=13.7Mi  05:42:13Z=14.8Mi  05:42:58Z=14.4Mi  05:43:43Z=15.4Mi
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-5jdcp", rollouts_pod_template_hash="7bf948b7cc"}
+  05:30:13Z=13.6Mi  05:30:58Z=15.9Mi  05:31:43Z=12.6Mi  05:32:28Z=13.3Mi  05:33:13Z=15.0Mi  05:33:58Z=15.6Mi  05:34:43Z=16.3Mi  05:35:28Z=16.8Mi  05:36:13Z=16.4Mi  05:36:58Z=16.8Mi  05:37:43Z=17.7Mi  05:38:28Z=18.0Mi  05:39:13Z=18.5Mi  05:39:58Z=18.6Mi  05:40:43Z=18.9Mi  05:41:28Z=18.8Mi  05:42:13Z=18.9Mi  05:42:58Z..05:43:43Z=19.4Mi  05:44:28Z=18.7Mi
+
+{job="inventory-api", pod="inventory-api-6f774788d8-k2xmb", rollouts_pod_template_hash="6f774788d8"}
+  05:43:43Z=21.2Mi  05:44:28Z=30.4Mi  05:45:13Z=37.4Mi  05:45:58Z=45.5Mi  05:46:43Z=54.5Mi  05:47:28Z=59.9Mi  05:48:58Z=21.3Mi  05:49:43Z=27.4Mi
+
+{job="inventory-api", pod="inventory-api-6f774788d8-sqjst", rollouts_pod_template_hash="6f774788d8"}
+  05:44:28Z=10.9Mi  05:45:13Z=22.2Mi  05:45:58Z=31.6Mi  05:46:43Z=40.4Mi  05:47:28Z=44.1Mi  05:48:13Z=53.3Mi  05:48:58Z=61.6Mi  05:49:43Z=67.8Mi
+
+{job="inventory-api", pod="inventory-api-6f774788d8-wl9b5", rollouts_pod_template_hash="6f774788d8"}
+  05:44:28Z=12.9Mi  05:45:13Z=22.9Mi  05:45:58Z=31.7Mi  05:46:43Z=40.9Mi  05:47:28Z=46.4Mi  05:48:13Z=56.0Mi  05:48:58Z=63.0Mi  05:49:43Z=9.8Mi
+
+{job="inventory-api", pod="inventory-api-6f774788d8-r2nnl", rollouts_pod_template_hash="6f774788d8"}
+  05:44:28Z=10.6Mi  05:45:13Z=22.7Mi  05:45:58Z=31.5Mi  05:46:43Z=40.7Mi  05:47:28Z=44.2Mi  05:48:13Z=53.0Mi  05:48:58Z=61.9Mi  05:49:43Z=11.9Mi

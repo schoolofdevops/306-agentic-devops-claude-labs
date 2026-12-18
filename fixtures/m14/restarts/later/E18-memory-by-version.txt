@@ -1,0 +1,12 @@
+# E18 memory-by-version
+# question: Does memory grow on one version only (compare the versions before and after a release)?
+# command: PromQL over 2026-12-18T05:29:01Z to 2026-12-18T05:49:01Z: max by (rollouts_pod_template_hash) (process_resident_memory_bytes{job="inventory-api"})
+# collected: 2026-12-18T05:51:38Z
+
+step 30 s; a run of equal values is shown once, with the time it started and ended
+
+{rollouts_pod_template_hash="6f774788d8"}
+  05:43:31Z=18.9Mi  05:44:01Z=25.1Mi  05:44:31Z=31.7Mi  05:45:01Z=35.9Mi  05:45:31Z=40.9Mi  05:46:01Z=46.5Mi  05:46:31Z=52.2Mi  05:47:01Z=58.4Mi  05:47:31Z=61.0Mi  05:48:01Z=66.4Mi  05:48:31Z=58.8Mi  05:49:01Z=63.7Mi
+
+{rollouts_pod_template_hash="7bf948b7cc"}
+  05:30:01Z=10.7Mi  05:30:31Z=15.1Mi  05:31:01Z=16.9Mi  05:31:31Z=15.7Mi  05:32:01Z=14.1Mi  05:32:31Z=15.4Mi  05:33:01Z=15.0Mi  05:33:31Z=15.3Mi  05:34:01Z=15.6Mi  05:34:31Z=17.0Mi  05:35:01Z=16.3Mi  05:35:31Z=16.8Mi  05:36:01Z=16.4Mi  05:36:31Z=16.6Mi  05:37:01Z=16.8Mi  05:37:31Z=17.7Mi  05:38:01Z=17.8Mi  05:38:31Z=18.0Mi  05:39:01Z=18.1Mi  05:39:31Z..05:40:31Z=18.6Mi  05:41:01Z..05:41:31Z=18.8Mi  05:42:01Z=18.9Mi  05:42:31Z=19.1Mi  05:43:01Z..05:44:01Z=19.4Mi  05:44:31Z=18.7Mi
