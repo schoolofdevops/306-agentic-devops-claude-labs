@@ -38,6 +38,33 @@ def test_receipt_is_html_with_order_details():
     assert "PROD-001" in resp.text and "Order 7" in resp.text
 
 
+def test_receipt_escapes_the_note():
+    order = SimpleNamespace(id=7, product_id="PROD-001", quantity=2, status="completed",
+                            created_at=datetime(2026, 12, 1), customer_note=None)
+    resp = client_with([order]).get("/api/v1/orders/7/receipt", params={"note": "<script>alert(1)</script>"})
+    assert "<script>" not in resp.text
+    assert "&lt;script&gt;" in resp.text
+
+
+def test_search_binds_the_product_as_a_parameter():
+    captured = []
+
+    class Spy(FakeSession):
+        async def execute(self, query, params=None):
+            captured.append((str(query), params))
+            return FakeResult([])
+
+    app = create_app()
+    async def fake_db():
+        yield Spy([])
+    app.dependency_overrides[get_db] = fake_db
+    payload = "x' OR '1'='1"
+    TestClient(app).get("/api/v1/orders/search", params={"product": payload})
+    sql, params = captured[0]
+    assert payload not in sql
+    assert params == {"product": payload}
+
+
 def test_receipt_missing_order_is_404():
     assert client_with([]).get("/api/v1/orders/99/receipt").status_code == 404
 
