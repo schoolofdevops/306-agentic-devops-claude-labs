@@ -1,0 +1,11 @@
+$ kubectl --context kind-c306-m10 -n northstar get rollout,analysisrun; kubectl --context kind-c306-m10 -n argocd get application northstar
+# 2026-12-18T05:02:38Z
+NAME                                DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+rollout.argoproj.io/inventory-api   4         4                      4           8m7s
+
+NAME                                                   STATUS       AGE
+analysisrun.argoproj.io/inventory-api-7bf948b7cc-2-2   Successful   6m19s
+analysisrun.argoproj.io/inventory-api-7ddc6f4fd-3-2    Failed       2m22s
+NAME        SYNC STATUS   HEALTH STATUS
+northstar   Synced        Degraded
+# exit 0

@@ -1,0 +1,31 @@
+$ kubectl --context kind-c306-m10 -n northstar get analysisrun; kubectl --context kind-c306-m10 -n northstar describe analysisrun | grep -E "Phase:|Value:|^    Name:"
+# 2026-12-18T04:58:53Z
+NAME                           STATUS       AGE
+inventory-api-7bf948b7cc-2-2   Successful   2m34s
+    Name:                  inventory-api
+    Name:   canary-hash
+    Value:  7bf948b7cc
+    Name:           canary-traffic
+    Name:               canary-error-ratio
+      Phase:        Successful
+      Value:        [0]
+      Phase:        Successful
+      Value:        [0]
+      Phase:        Successful
+      Value:        [0]
+      Phase:        Successful
+      Value:        [0]
+    Name:                         canary-error-ratio
+    Phase:                        Successful
+      Phase:        Successful
+      Value:        [1.7399973333333332]
+      Phase:        Successful
+      Value:        [2.44276375]
+      Phase:        Successful
+      Value:        [3.309848787878788]
+      Phase:        Successful
+      Value:        [3.2909090909090906]
+    Name:                         canary-traffic
+    Phase:                        Successful
+  Phase:                          Successful
+# exit 0

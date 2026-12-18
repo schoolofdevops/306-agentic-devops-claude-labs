@@ -1,0 +1,15 @@
+$ kubectl --context kind-c306-m10 -n northstar describe analysisrun inventory-api-7ddc6f4fd-3-2 | grep -E "Message:|Value:|^    Name:"
+# 2026-12-18T05:02:42Z
+    Name:                  inventory-api
+    Name:   canary-hash
+    Value:  7ddc6f4fd
+    Name:           canary-traffic
+    Name:               canary-error-ratio
+  Message:  Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1)
+      Value:        [0.39062499999999994]
+      Value:        [0.4083333333333334]
+    Name:                         canary-error-ratio
+      Value:        [1.34384]
+      Value:        [2.2716571428571424]
+    Name:                         canary-traffic
+# exit 0

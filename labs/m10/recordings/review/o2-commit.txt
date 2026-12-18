@@ -1,0 +1,16 @@
+$ git commit -qam "Experiment: let a quiet canary pass (NaN counts as success, no traffic check)" -m "Blast radius: the inventory-api canary analysis only; no pods change until the next release." -m "Roll back: the undo-quiet branch at the end of this experiment reverts it."
+$LABS/labs/m10/gitops.sh review quiet-analysis | tail -3
+$LABS/labs/m10/gitops.sh merge quiet-analysis
+# 2026-12-18T05:03:33Z
+         prometheus:
+           address: http://prometheus.monitoring.svc:9090
+== nothing is merged. You reviewed 98c3fd6. To accept: labs/m10/gitops.sh merge quiet-analysis
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   42d883e Merge quiet-analysis
+|\  
+| * 98c3fd6 Experiment: let a quiet canary pass (NaN counts as success, no traffic check)
+|/  
+*   45f3a7c Merge rollback-0.3.0
+|\  
+asked Argo CD to read main now (it would within 3 minutes on its own)
+# exit 0

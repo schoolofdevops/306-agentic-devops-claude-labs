@@ -1,0 +1,13 @@
+$ git status --short
+$ git log --oneline release-0.2.0..main
+2ca2b68 Release inventory-api 0.2.0
+$ git log --oneline main..release-0.2.0
+$ git tag keep-release-0.2.0 main
+$ git switch -q release-0.2.0 && git merge -q --ff-only main && git branch -f main main~1
+$ git log --oneline -1 main
+d1c2f47 Merge canary
+$ git log --oneline -2 release-0.2.0
+2ca2b68 Release inventory-api 0.2.0
+d1c2f47 Merge canary
+$ git branch --show-current
+release-0.2.0

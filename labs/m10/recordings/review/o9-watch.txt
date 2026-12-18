@@ -1,0 +1,21 @@
+$ for i in $(seq 18); do echo "$(date +%T) $(kubectl --context kind-c306-m10 -n northstar get rollout inventory-api --no-headers -o "custom-columns=IMAGE:.spec.template.spec.containers[0].image,UP-TO-DATE:.status.updatedReplicas,AVAILABLE:.status.availableReplicas,PHASE:.status.phase")"; sleep 10; done
+# 2026-12-18T05:07:52Z
+10:37:52 northstar/inventory-api:0.3.0   4     4     Healthy
+10:38:02 northstar/inventory-api:0.3.0   4     4     Healthy
+10:38:13 northstar/inventory-api:0.2.0   <none>   4     Progressing
+10:38:23 northstar/inventory-api:0.2.0   1     4     Paused
+10:38:33 northstar/inventory-api:0.2.0   1     4     Paused
+10:38:44 northstar/inventory-api:0.2.0   1     4     Paused
+10:38:54 northstar/inventory-api:0.2.0   1     4     Progressing
+10:39:04 northstar/inventory-api:0.2.0   1     4     Progressing
+10:39:15 northstar/inventory-api:0.2.0   1     4     Progressing
+10:39:25 northstar/inventory-api:0.2.0   1     4     Progressing
+10:39:35 northstar/inventory-api:0.2.0   4     4     Healthy
+10:39:46 northstar/inventory-api:0.2.0   4     4     Healthy
+10:39:56 northstar/inventory-api:0.2.0   4     4     Healthy
+10:40:06 northstar/inventory-api:0.2.0   4     4     Healthy
+10:40:17 northstar/inventory-api:0.2.0   4     4     Healthy
+10:40:27 northstar/inventory-api:0.2.0   4     4     Healthy
+10:40:37 northstar/inventory-api:0.2.0   4     4     Healthy
+10:40:47 northstar/inventory-api:0.2.0   4     4     Healthy
+# exit 0

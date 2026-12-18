@@ -1,0 +1,27 @@
+$ git switch -c rollback-0.3.0 main
+git revert -m 1 --no-edit HEAD
+git commit -q --amend -m "Roll back inventory-api 0.3.0: its canary failed (40% errors)" -m "Blast radius: inventory-api goes back to 0.2.0, which the stable pods already run; no new pods, no canary." -m "Roll back: revert this commit once 0.3.0 is fixed."
+$LABS/labs/m10/gitops.sh review rollback-0.3.0 | tail -8
+$LABS/labs/m10/gitops.sh merge rollback-0.3.0
+# 2026-12-18T05:03:12Z
+Switched to a new branch 'rollback-0.3.0'
+[rollback-0.3.0 afdddcf] Revert "Merge release-0.3.0"
+ Date: Fri Dec 18 10:33:12 2026 +0530
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+@@ -1,5 +1,5 @@
+ # kind. 4 pods so one canary pod is 25% of the pods.
+ replicaCount: 4
+ image:
+-  tag: "0.3.0"
++  tag: "0.2.0"
+   pullPolicy: IfNotPresent
+== nothing is merged. You reviewed 299b5b1. To accept: labs/m10/gitops.sh merge rollback-0.3.0
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   45f3a7c Merge rollback-0.3.0
+|\  
+| * 299b5b1 Roll back inventory-api 0.3.0: its canary failed (40% errors)
+|/  
+*   69a18d9 Merge release-0.3.0
+|\  
+asked Argo CD to read main now (it would within 3 minutes on its own)
+# exit 0

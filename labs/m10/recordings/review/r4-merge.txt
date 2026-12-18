@@ -1,0 +1,11 @@
+$ $LABS/labs/m10/gitops.sh merge release-0.2.0
+# 2026-12-18T04:55:34Z
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   6265c18 Merge release-0.2.0
+|\  
+| * 3ab05cb deploy: release inventory-api 0.2.0 to dev
+|/  
+*   2976995 Merge canary
+|\  
+asked Argo CD to read main now (it would within 3 minutes on its own)
+# exit 0

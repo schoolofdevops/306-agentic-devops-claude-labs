@@ -1,0 +1,9 @@
+$ docker run --rm alpine:3.21 free -m; kind get clusters; which helm; helm version --short
+# 2026-12-18T04:48:20Z
+              total        used        free      shared  buff/cache   available
+Mem:           7933        1544        4459         665        1931        5472
+Swap:             0           0           0
+agentic
+/Users/you/c306/bin/helm
+v3.18.6+gb76a950
+# exit 0

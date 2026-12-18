@@ -1,0 +1,8 @@
+$ kubectl --context kind-c306-m10 -n northstar get rollout,analysistemplate
+# 2026-12-18T04:54:35Z
+NAME                                DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+rollout.argoproj.io/inventory-api   4         4         4            4           4s
+
+NAME                                                AGE
+analysistemplate.argoproj.io/inventory-api-canary   17s
+# exit 0

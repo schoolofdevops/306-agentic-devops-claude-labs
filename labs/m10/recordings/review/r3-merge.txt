@@ -1,0 +1,11 @@
+$ $LABS/labs/m10/gitops.sh merge canary
+# 2026-12-18T04:54:17Z
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   2976995 Merge canary
+|\  
+| * 1bf5feb deploy: inventory-api canary judged on the stock-read objective
+|/  
+*   3b0a3c4 Merge waves
+|\  
+asked Argo CD to read main now (it would within 3 minutes on its own)
+# exit 0

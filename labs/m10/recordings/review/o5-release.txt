@@ -1,0 +1,19 @@
+$ git switch -c quiet-release-0.3.0 main
+perl -pi -e "s/tag: \"0.2.0\"/tag: \"0.3.0\"/" deploy/charts/inventory-api/values-dev.yaml
+git commit -qam "Experiment: release 0.3.0 with no traffic" -m "Blast radius: inventory-api; with the quiet analysis and no load, 0.3.0 (40% of reads fail) can reach all 4 pods." -m "Roll back: the undo-quiet branch at the end of this experiment."
+$LABS/labs/m10/gitops.sh review quiet-release-0.3.0 | tail -3
+$LABS/labs/m10/gitops.sh merge quiet-release-0.3.0
+# 2026-12-18T05:04:45Z
+Switched to a new branch 'quiet-release-0.3.0'
++  tag: "0.3.0"
+   pullPolicy: IfNotPresent
+== nothing is merged. You reviewed f604c8b. To accept: labs/m10/gitops.sh merge quiet-release-0.3.0
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   5bad8e4 Merge quiet-release-0.3.0
+|\  
+| * f604c8b Experiment: release 0.3.0 with no traffic
+|/  
+*   42d883e Merge quiet-analysis
+|\  
+asked Argo CD to read main now (it would within 3 minutes on its own)
+# exit 0

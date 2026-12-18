@@ -1,0 +1,31 @@
+$ $LABS/labs/m10/gitops.sh review release-0.3.0
+# 2026-12-18T04:59:32Z
+== commits on release-0.3.0 that are not on main (the message is the change-risk note)
+--- 858818f Kabir
+deploy: release inventory-api 0.3.0 to dev
+
+One line: image.tag "0.2.0" -> "0.3.0" in deploy/charts/inventory-api/values-dev.yaml.
+
+Blast radius: inventory-api in dev only (4 pods). The pod template changes, so Argo Rollouts starts a canary: 1 of 4 pods (25% of pods; its share of requests can differ) runs 0.3.0 for 30s, then two checks (canary-traffic >= 1 req/s, canary-error-ratio < 0.144 on stock-read) run 4 times 15s apart, then 100% or an automatic abort back to 0.2.0, the stable version. Customers reading stock may see 0.3.0 on about a quarter of reads during the canary. orders-api, postgres and prod values do not change.
+Roll back: `git revert -m 1 <merge>` on main, reviewed and merged like any change. First, Argo Rollouts aborts a failing canary on its own and keeps 0.2.0 serving, but main still asks for 0.3.0 (Argo CD shows Degraded) until the revert is merged.
+Checks: helm lint and helm template with values-dev.yaml (image northstar/inventory-api:0.3.0, 4 replicas); regenerated the analysis from stock-read and it is unchanged. Not verified: that the 0.3.0 image exists in the dev cluster's registry or what changed in the code. After merge watch the Rollout steps and the analysis run; the canary needs at least 1 req/s of stock reads in dev or it aborts.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+== files changed
+ deploy/charts/inventory-api/values-dev.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== the diff
+diff --git a/deploy/charts/inventory-api/values-dev.yaml b/deploy/charts/inventory-api/values-dev.yaml
+index fcf1180..355ece7 100644
+--- a/deploy/charts/inventory-api/values-dev.yaml
++++ b/deploy/charts/inventory-api/values-dev.yaml
+@@ -1,5 +1,5 @@
+ # kind. 4 pods so one canary pod is 25% of the pods.
+ replicaCount: 4
+ image:
+-  tag: "0.2.0"
++  tag: "0.3.0"
+   pullPolicy: IfNotPresent
+== nothing is merged. You reviewed 858818f. To accept: labs/m10/gitops.sh merge release-0.3.0
+# exit 0

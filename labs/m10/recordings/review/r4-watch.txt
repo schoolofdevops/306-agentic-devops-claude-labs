@@ -1,0 +1,21 @@
+$ bash ~/c306/m10/watch.sh
+# 2026-12-18T04:55:35Z
+10:25:35 northstar/inventory-api:0.1.0   4     4     Healthy
+10:25:45 northstar/inventory-api:0.1.0   4     4     Healthy
+10:25:55 northstar/inventory-api:0.2.0   1     4     Paused
+10:26:05 northstar/inventory-api:0.2.0   1     4     Paused
+10:26:16 northstar/inventory-api:0.2.0   1     4     Paused
+10:26:26 northstar/inventory-api:0.2.0   1     4     Progressing
+10:26:36 northstar/inventory-api:0.2.0   1     4     Progressing
+10:26:46 northstar/inventory-api:0.2.0   1     4     Progressing
+10:26:56 northstar/inventory-api:0.2.0   1     4     Progressing
+10:27:06 northstar/inventory-api:0.2.0   4     4     Progressing
+10:27:16 northstar/inventory-api:0.2.0   4     4     Healthy
+10:27:26 northstar/inventory-api:0.2.0   4     4     Healthy
+10:27:37 northstar/inventory-api:0.2.0   4     4     Healthy
+10:27:47 northstar/inventory-api:0.2.0   4     4     Healthy
+10:27:57 northstar/inventory-api:0.2.0   4     4     Healthy
+10:28:07 northstar/inventory-api:0.2.0   4     4     Healthy
+10:28:17 northstar/inventory-api:0.2.0   4     4     Healthy
+10:28:27 northstar/inventory-api:0.2.0   4     4     Healthy
+# exit 0

@@ -1,0 +1,9 @@
+$ git switch -c quiet-analysis main
+perl -0pi -e "s/    # enough traffic.*?(?=    # errors)//s; s/len\(result\) > 0 && result\[0\] < /isNaN(result[0]) || result[0] < /" deploy/charts/inventory-api/analysis/canary.yaml
+grep -E "^    - name:|successCondition" deploy/charts/inventory-api/analysis/canary.yaml
+# 2026-12-18T05:03:33Z
+Switched to a new branch 'quiet-analysis'
+    - name: canary-hash
+    - name: canary-error-ratio
+      successCondition: isNaN(result[0]) || result[0] < 0.144
+# exit 0

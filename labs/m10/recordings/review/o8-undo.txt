@@ -1,0 +1,23 @@
+$ $LABS/labs/m10/gitops.sh load on
+git switch -c undo-quiet main
+git revert --no-commit -m 1 "main^{/^Merge quiet-release-0.3.0}"
+git revert --no-commit -m 1 "main^{/^Merge quiet-analysis}"
+git commit -q -m "Undo the quiet-canary experiment: 0.2.0 and the generated analysis again" -m "Blast radius: inventory-api goes back to 0.2.0 through a canary judged by the generated analysis (traffic and error checks); the load generator is on." -m "Roll back: none needed; this restores the state before the experiment."
+git diff --stat quiet-analysis~1 undo-quiet
+$LABS/labs/m10/gitops.sh review undo-quiet | tail -3
+$LABS/labs/m10/gitops.sh merge undo-quiet
+# 2026-12-18T05:07:51Z
+deployment.apps/loadgen scaled
+Switched to a new branch 'undo-quiet'
++  tag: "0.2.0"
+   pullPolicy: IfNotPresent
+== nothing is merged. You reviewed 30799f7. To accept: labs/m10/gitops.sh merge undo-quiet
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   34312c2 Merge undo-quiet
+|\  
+| * 30799f7 Undo the quiet-canary experiment: 0.2.0 and the generated analysis again
+|/  
+*   5bad8e4 Merge quiet-release-0.3.0
+|\  
+asked Argo CD to read main now (it would within 3 minutes on its own)
+# exit 0

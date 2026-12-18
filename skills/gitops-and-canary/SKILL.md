@@ -59,8 +59,9 @@ runs on every sync, so the migration must be idempotent (Northstar's `src.migrat
 ## 3. The canary (Argo Rollouts)
 
 - The service's `Deployment` becomes a `Rollout` (`apiVersion: argoproj.io/v1alpha1`, `kind: Rollout`), same pod
-  template, same labels, same probes. No service mesh: the share of traffic is the share of pods, so use **4 replicas**
-  (one canary pod is 25%).
+  template, same labels, same probes. No service mesh: `setWeight` sets the share of **pods**, so use **4 replicas**
+  (one canary pod is 25% of the pods). The canary's share of **requests** can differ (long-lived connections, client
+  behaviour, uneven request rates): say so in the note, and read the canary's own request rate in the analysis.
 - Steps: `setWeight: 25`, `pause: {duration: 30s}` (so the canary's one-minute rate fills), `analysis` with the
   template and `args: [{name: canary-hash, valueFrom: {podTemplateHashValue: Latest}}]`, then `setWeight: 100`.
   Keep `maxUnavailable: 0` and `maxSurge: 1` under `strategy.canary`.
@@ -72,7 +73,9 @@ runs on every sync, so the migration must be idempotent (Northstar's `src.migrat
   ```
 
   It writes two checks on the canary's pods only: `canary-traffic` (at least `--min-rps` requests a second, default
-  1) and `canary-error-ratio` (under the objective's fast-burn line, 14.4 x the error budget). Include the file in
+  1) and `canary-error-ratio` (under the objective's fast-burn line, 14.4 x the error budget). The traffic minimum
+  catches a canary that served nothing; it is not a sample size. Outside the lab, the team chooses the requests, the
+  observation window and the coverage needed to see the failure rate it cares about. Include the file in
   the chart verbatim with a template holding `{{ .Files.Get "analysis/canary.yaml" }}` (Helm must not template it:
   `{{args.canary-hash}}` is for Argo Rollouts).
 - **No data never passes.** Never add `isNaN(result)`, `len(result) == 0 ||` or `or vector(0)` to make a quiet

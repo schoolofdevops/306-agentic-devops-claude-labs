@@ -1,0 +1,4 @@
+$ git diff --stat "main^{/^Merge quiet-analysis}^1" main; echo "(no lines above: main is as before the experiment)"
+# 2026-12-18T05:11:04Z
+(no lines above: main is as before the experiment)
+# exit 0

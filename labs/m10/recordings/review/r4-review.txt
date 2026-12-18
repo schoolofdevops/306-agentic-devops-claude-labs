@@ -1,0 +1,30 @@
+$ $LABS/labs/m10/gitops.sh review release-0.2.0
+# 2026-12-18T04:55:34Z
+== commits on release-0.2.0 that are not on main (the message is the change-risk note)
+--- 3ab05cb Kabir
+deploy: release inventory-api 0.2.0 to dev
+
+One line: image.tag "0.2.0" in deploy/charts/inventory-api/values-dev.yaml.
+
+Blast radius: inventory-api in dev only (4 pods). The pod template changes, so Argo Rollouts starts a canary: 1 of 4 pods (25% of pods; its share of requests can differ) runs 0.2.0 for 30s, then two checks (canary-traffic >= 1 req/s, canary-error-ratio < 0.144 on stock-read) run 4 times 15s apart, then 100% or an automatic abort back to the stable version. Customers reading stock may see 0.2.0 on about a quarter of reads during the canary. orders-api, postgres and prod values do not change. The canary needs at least 1 req/s of stock reads in dev; with less traffic it fails and aborts.
+Roll back: `git revert -m 1 <merge>` on main, reviewed and merged like any change. First, Argo Rollouts aborts a failing canary on its own and keeps the stable version serving, but main still asks for 0.2.0 (Argo CD shows Degraded) until the revert is merged.
+Checks: helm lint and helm template with values-dev.yaml (image northstar/inventory-api:0.2.0, 4 replicas); regenerated the analysis from stock-read and it is unchanged. Not verified: that the 0.2.0 image exists in the dev cluster's registry. After merge watch the Rollout steps and the analysis run. Note APP_VERSION in the pods still reads 0.1.0 because it comes from Chart.appVersion, which this change leaves alone.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+== files changed
+ deploy/charts/inventory-api/values-dev.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+== the diff
+diff --git a/deploy/charts/inventory-api/values-dev.yaml b/deploy/charts/inventory-api/values-dev.yaml
+index 965898a..fcf1180 100644
+--- a/deploy/charts/inventory-api/values-dev.yaml
++++ b/deploy/charts/inventory-api/values-dev.yaml
+@@ -1,4 +1,5 @@
+ # kind. 4 pods so one canary pod is 25% of the pods.
+ replicaCount: 4
+ image:
++  tag: "0.2.0"
+   pullPolicy: IfNotPresent
+== nothing is merged. You reviewed 3ab05cb. To accept: labs/m10/gitops.sh merge release-0.2.0
+# exit 0

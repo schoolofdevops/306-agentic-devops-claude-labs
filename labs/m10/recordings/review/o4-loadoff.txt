@@ -1,0 +1,4 @@
+$ $LABS/labs/m10/gitops.sh load off
+# 2026-12-18T05:03:35Z
+deployment.apps/loadgen scaled
+# exit 0

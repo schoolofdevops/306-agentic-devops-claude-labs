@@ -1,0 +1,10 @@
+$ $LABS/labs/m10/gitops.sh merge waves
+# 2026-12-18T04:52:51Z
+remote: main: merge accepted (reviewed, helm lint passed)        
+*   3b0a3c4 Merge waves
+|\  
+| * 0e22e2a deploy: order the Argo CD sync - database, then migration, then services
+|/  
+* 4ce18b2 agent settings: Claude may not push, merge or change the cluster
+asked Argo CD to read main now (it would within 3 minutes on its own)
+# exit 0

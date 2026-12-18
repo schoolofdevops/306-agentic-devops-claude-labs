@@ -1,0 +1,6 @@
+$ $LABS/labs/m10/gitops.sh delete && git switch -q main && git branch m10-attempt-1 && git reset --keep m10-start && git log --oneline -1 && git branch --list m10-attempt-1
+# 2026-12-18T05:16:23Z
+removed the cluster c306-m10 and labs/m10/.gitops
+76844e8 Northstar at the end of Module 9, from solution/m9
+  m10-attempt-1
+# exit 0

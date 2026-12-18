@@ -1,0 +1,13 @@
+$ cd $LABS && .venv/bin/python -m checkers.m10.check repo --repo ~/c306/m10/northstar; cd ~/c306/m10/northstar
+# 2026-12-18T05:03:34Z
+PASS  waves on gitops/main: the database, then the migration, then the services
+        - database 0, migration 1 (an Argo CD Sync hook), services 2
+PASS  inventory-api is a canary with an analysis before full weight
+        - 4 replicas; steps: setWeight 25, pause, analysis, setWeight 100
+NOT yet  the analysis judges the canary, needs traffic, and never passes on no data
+        - canary-error-ratio: isNaN(...) in a condition lets no data pass: a canary that served nothing would be promoted
+        - no traffic check: an error check alone has nothing to count when the canary gets no traffic
+PASS  every change to deploy/ carries a change-risk note
+        - 6 change(s) to deploy/, each with a blast radius and a roll back
+m10 repo: NOT yet
+# exit 0

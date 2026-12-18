@@ -1,0 +1,18 @@
+$ kubectl --context kind-c306-m10 -n northstar get analysisrun
+kubectl --context kind-c306-m10 -n northstar describe analysisrun $(kubectl --context kind-c306-m10 -n northstar get analysisrun --sort-by=.metadata.creationTimestamp -o name | tail -1 | cut -d/ -f2) | grep -E "Message:|Value:|^    Name:|^  Phase:"
+# 2026-12-18T05:07:51Z
+NAME                           STATUS       AGE
+inventory-api-7bf948b7cc-2-2   Successful   11m
+inventory-api-7ddc6f4fd-3-2    Failed       7m35s
+inventory-api-7ddc6f4fd-5-2    Successful   2m5s
+    Name:                  inventory-api
+    Name:   canary-hash
+    Value:  7ddc6f4fd
+    Name:           canary-error-ratio
+      Value:        [NaN]
+      Value:        [NaN]
+      Value:        [NaN]
+      Value:        [NaN]
+    Name:                         canary-error-ratio
+  Phase:                          Successful
+# exit 0

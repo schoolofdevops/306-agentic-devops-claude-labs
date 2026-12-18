@@ -1,0 +1,10 @@
+$ kubectl --context kind-c306-m10 -n northstar get pods; kubectl --context kind-c306-m10 -n argocd get application northstar
+# 2026-12-18T04:52:07Z
+NAME                             READY   STATUS              RESTARTS      AGE
+inventory-api-5b9f587464-x5b9b   1/1     Running             0             51s
+orders-api-96db5f75-6dwz8        0/1     Running             0             51s
+orders-api-migrate-1-zxbk5       0/1     Error               3 (37s ago)   50s
+postgres-0                       0/1     ContainerCreating   0             50s
+NAME        SYNC STATUS   HEALTH STATUS
+northstar   Synced        Progressing
+# exit 0

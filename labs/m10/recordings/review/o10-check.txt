@@ -1,0 +1,25 @@
+$ kubectl --context kind-c306-m10 -n loadgen get deployment loadgen
+kubectl --context kind-c306-m10 -n northstar get analysisrun --sort-by=.metadata.creationTimestamp | tail -2
+cd $LABS && .venv/bin/python -m checkers.m10.check repo --repo ~/c306/m10/northstar && .venv/bin/python -m checkers.m10.check live --context kind-c306-m10 --repo ~/c306/m10/northstar; cd ~/c306/m10/northstar
+# 2026-12-18T05:10:58Z
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+loadgen   1/1     1            1           21m
+inventory-api-7ddc6f4fd-5-2    Successful   5m12s
+inventory-api-7bf948b7cc-6-2   Successful   2m12s
+PASS  waves on gitops/main: the database, then the migration, then the services
+        - database 0, migration 1 (an Argo CD Sync hook), services 2
+PASS  inventory-api is a canary with an analysis before full weight
+        - 4 replicas; steps: setWeight 25, pause, analysis, setWeight 100
+PASS  the analysis judges the canary, needs traffic, and never passes on no data
+        - canary-traffic: at least 1 request(s) a second on the canary; canary-error-ratio: len(result) > 0 && result[0] < 0.144
+PASS  every change to deploy/ carries a change-risk note
+        - 8 change(s) to deploy/, each with a blast radius and a roll back
+m10 repo: PASS
+PASS  Argo CD applies main
+        - sync Synced at 34312c2, health Healthy
+PASS  the migration ran before the services it started
+        - the latest migration ran 05:08:03 to 05:08:08; no ReplicaSet was created since, so this sync started no new pods to order
+PASS  inventory-api's last release is fully promoted
+        - phase Healthy, stable 7bf948b7cc, newest 7bf948b7cc, 4/4 available
+m10 live: PASS
+# exit 0
