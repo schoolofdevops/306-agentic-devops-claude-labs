@@ -187,3 +187,17 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: zap-reports, path: zap/*.json, if-no-files-found: ignore }
+
+  # 9. Release gate: every stage must pass. This job is the check GitHub enforces. Claude's verdict
+  #    (scripts/release_verdict.py) is advisory: a person runs it after a run to read why; it does not change this job.
+  release-gate:
+    name: release gate
+    if: always()
+    needs: [images, unit-orders, unit-inventory, integration, sca, sast, secrets, image-scan, dast]
+    runs-on: ubuntu-latest
+    steps:
+      - name: every stage must pass
+        env: { RESULTS: "${{ toJSON(needs) }}" }
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' >/dev/null
