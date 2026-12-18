@@ -1,0 +1,43 @@
+# Northstar #ops channel export, 2026-12-17 20:00 to 2026-12-18 08:00 UTC
+# format: date time UTC  author: message
+2026-12-17 20:02 UTC  kabir: evening Ana, you have the pager. inventory-api 2.7.1 goes out around 20:40, it is the stock cache change
+2026-12-17 20:03 UTC  ana: thanks, got it. anything else I should know?
+2026-12-17 20:05 UTC  kabir: OPS-879 is still open (orders-db disk at 71%), not urgent. otherwise quiet
+2026-12-17 20:41 UTC  argocd-bot: inventory-api synced to 2.7.1 (prod)
+2026-12-17 21:12 UTC  ana: InventoryStockReadSlow is paging, p95 1.8s on stock reads. opening INC-2410 SEV3
+2026-12-17 21:14 UTC  kabir: that is the cold cache after 2.7.1, it fills from the db on first read. should settle in 30-40 min
+2026-12-17 21:16 UTC  ana: ok, watching. no errors, just slow
+2026-12-17 21:55 UTC  ana: stock reads back under 300ms. INC-2410 resolved. kabir can you make a ticket to warm the cache on deploy?
+2026-12-17 21:57 UTC  kabir: OPS-881 created
+2026-12-17 22:10 UTC  argocd-bot: prometheus-rules synced to 0.9.3 (prod)
+2026-12-17 22:11 UTC  kabir: that is the new stock latency rule, so the next cold cache is a warning, not a page
+2026-12-17 22:30 UTC  kabir: signing off, good night
+2026-12-17 23:21 UTC  ana: web2 is out of the load balancer, health check failing. opening INC-2411 SEV2. web1 and web3 still serving
+2026-12-17 23:29 UTC  ana: /var/log/nginx on web2 is full, 100% disk. the access log was never rotated
+2026-12-17 23:41 UTC  ana: rotated and compressed the logs on web2, nginx restarted
+2026-12-17 23:48 UTC  ana: web2 back in the pool, 3 of 3 healthy
+2026-12-17 23:52 UTC  ana: INC-2411 resolved. follow-up OPS-882: logrotate for nginx on all web hosts, web1 and web3 are at 64% and 58%
+2026-12-18 01:58 UTC  meera: heads up, merging orders-api 1.14.0 now (new checkout retry logic). Ana, ok with it at this hour?
+2026-12-18 01:59 UTC  ana: go ahead, I'm here
+2026-12-18 02:05 UTC  argocd-bot: orders-api synced to 1.14.0 (prod)
+2026-12-18 02:09 UTC  ana: checkout 5xx at 12%, OrdersCheckoutErrorBudgetBurn paging. opening INC-2412 SEV2
+2026-12-18 02:12 UTC  meera: looking. the new retry wraps the payment call, it could be timing out on the provider
+2026-12-18 02:24 UTC  meera: not sure yet, rolling back to 1.13.2 to be safe
+2026-12-18 02:31 UTC  argocd-bot: orders-api synced to 1.13.2 (prod)
+2026-12-18 02:40 UTC  ana: 5xx down to 0.3%, back to normal
+2026-12-18 03:10 UTC  ana: INC-2412 resolved. the rollback holds, checkout clean for 30 min. thanks Meera!
+2026-12-18 03:11 UTC  meera: thanks! I'll look at the retry change in the morning. 1.14.1 needs a review before it goes anywhere
+2026-12-18 03:12 UTC  tom: nice work both. was anyone charged twice?
+2026-12-18 03:15 UTC  meera: no, the payment call failed before the charge. no double charges in the payments table
+2026-12-18 03:16 UTC  tom: great, thanks
+2026-12-18 04:14 UTC  ana: checkout paged again, acked. probably the tail of the rollback, will look after the backup
+2026-12-18 04:31 UTC  ana: orders-db nightly backup failed: "no space left on device" on the backup volume. opening INC-2413 SEV3
+2026-12-18 04:52 UTC  ana: the backup volume holds 14 old dumps, the retention job has not run since Dec 9. deleted the 7 oldest after checking they are in object storage
+2026-12-18 05:20 UTC  ana: rerunning the backup
+2026-12-18 05:41 UTC  ana: backup done, 4.2 GB, restore test on the dump passed
+2026-12-18 05:45 UTC  ana: INC-2413 resolved. OPS-883: why the retention job stopped on Dec 9
+2026-12-18 06:40 UTC  ana: quiet since the checkout fix, writing the handover soon
+2026-12-18 06:56 UTC  cert-bot: the certificate for status.northstar.example expires in 9 days (2026-12-27). opened INC-2414 SEV4
+2026-12-18 06:58 UTC  ana: INC-2414 is for Kabir's renewal, assigned to him
+2026-12-18 07:50 UTC  kabir: morning, taking the pager at 08:00. anything hot?
+2026-12-18 07:52 UTC  ana: handover coming, nothing hot I think
