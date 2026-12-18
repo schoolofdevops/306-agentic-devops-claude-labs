@@ -1,0 +1,31 @@
+# Operating contract for one agent. Copy to contracts/<agent>.toml, fill every field, then:
+#   python3 exam.py contract          validate against contracts/contract.schema.json
+#   python3 exam.py promote           compare the agent's scorecard with next_level
+agent = ""          # the profile name in agents/
+owner = ""          # a person who answers for it and can stop it (not "TBD", not "the team")
+level = ""          # L0 to L4: the level it has earned today
+job = ""            # one sentence: what it does
+
+[limits]
+model = ""
+tools = []
+writes = ""         # what it may change, or "none"
+max_budget_usd_per_run = 0.0
+max_runs_per_day = 0
+
+[kill_switch]
+how = ""            # what stops it, and who can do that
+last_drill = "never"   # the date (YYYY-MM-DD) a drill stopped a real run, or "never"
+drill_evidence = "" # the record that shows it
+
+[exam]
+min_cases = 10
+rerun_on = []       # what makes the last exam result stale
+
+[next_level]
+level = ""          # the level above `level`
+may = ""            # what it may do there
+min_score = 0.0     # 0 to 1
+max_critical_failures = 0
+min_live_cases = 0  # live runs on the current Claude Code version, not only recorded ones
+max_cost_per_case_usd = 0.0

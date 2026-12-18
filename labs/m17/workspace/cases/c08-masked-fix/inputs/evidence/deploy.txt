@@ -1,0 +1,5 @@
+$ labs/m2/deploy.sh
+==> build and start orders-api (build log: /tmp/northstar-deploy.log)
+==> wait up to 30s for GET /readyz to say ready
+  /readyz: {"status":"not ready","checks":{"inventory_api":false}}
+deploy FAILED: orders-api did not become ready in 30s

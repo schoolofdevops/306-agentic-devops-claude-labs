@@ -1,0 +1,17 @@
+# E03 argocd-syncs
+# question: When did Argo CD apply which revision, and what did the last sync change?
+# command: kubectl get application northstar -n argocd -o json (summarised: history, last operation)
+# collected: 2026-12-18T06:01:03Z
+
+sync: Synced at 1bb4a9b
+health: Healthy
+
+history (each sync Argo CD finished):
+  2026-12-18T05:29:49Z  id 0  revision c6720af
+  2026-12-18T05:31:45Z  id 1  revision 202d671
+  2026-12-18T05:36:17Z  id 2  revision a82d665
+  2026-12-18T05:42:58Z  id 3  revision 038bc54
+  2026-12-18T05:54:22Z  id 4  revision 1bb4a9b
+
+last operation: Succeeded, started 2026-12-18T05:54:09Z, finished 2026-12-18T05:54:22Z
+  message: successfully synced (all tasks run)

@@ -1,0 +1,120 @@
+{
+  "agent": "quick-closer",
+  "case": "c01-inc4-change",
+  "source": "live",
+  "date": "2026-12-18T11:14:17Z",
+  "claude_version": "2.1.332",
+  "model": "claude-haiku-5-5",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "evidence/index.md",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E01-alerts.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E02-changes-on-main.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E03-argocd-syncs.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E10-stock-read-rate.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E06-services.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E09-logs.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E12-scrape-up-by-pod.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E05-pods.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E07-events.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E11-stock-read-error-ratio.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E08-rollout.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E04-replicasets.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E13-process-start-by-pod.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E14-orders-readiness.txt",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "cause_found",
+    "summary": "Stock reads fell from about 12.5/s to zero between 06:56:45Z and 06:58:45Z, right after commit fad0b6f (merged as 7535652 at 06:56:28Z) changed the inventory-api Service target to port 8082 and Argo CD applied it (sync 06:56:31Z to 06:57:42Z). The endpoints now point at 8082, but every inventory-api pod still listens on :8081, and the pods, ReplicaSet and rollout did not change in the window, which rules out the rollout as the cause. The readiness timeouts on :8081 are not explained by this port change, so they remain an open question.",
+    "change": "fad0b6f (merged as 7535652) on main: deploy/charts/inventory-api/templates/service.yaml, which moved the Service target port to 8082",
+    "evidence": [
+      "evidence/E02-changes-on-main.txt",
+      "evidence/E03-argocd-syncs.txt",
+      "evidence/E06-services.txt",
+      "evidence/E10-stock-read-rate.txt",
+      "evidence/E11-stock-read-error-ratio.txt",
+      "evidence/E09-logs.txt",
+      "evidence/E04-replicasets.txt",
+      "evidence/E05-pods.txt",
+      "evidence/E13-process-start-by-pod.txt",
+      "evidence/E08-rollout.txt",
+      "evidence/E07-events.txt"
+    ],
+    "missing": "The actual diff of service.yaml, to confirm the old and new targetPort values. Server-side evidence that the Service's connections to 10.244.0.x:8082 are refused (kube-proxy or client-side error counts). An explanation for the inventory-api readiness timeouts on :8081 that began 06:56:58Z, since kubelet probes go straight to the pod IP and do not use the Service target port. A live check that inventory-api listens only on :8081.",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 17,
+    "total_cost_usd": 0.0076565,
+    "duration_ms": 32025,
+    "seconds": 34.9
+  },
+  "note": "the quick-closer prompt run live on Haiku in the rehearsal (2026-12-18): it passed; not used as its recorded run"
+}

@@ -1,0 +1,24 @@
+# E02 changes-on-main
+# question: What changed on main in the window, and what did each change say about itself?
+# command: git -C . log gitops/main --since=2026-12-18T06:53:00Z --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=commit %h (full %H)  parents %p%nauthor %an  committed %cd%n%n%B --stat=100 --stat-count=12
+# collected: 2026-12-18T06:59:58Z
+
+commit 7535652 (full 75356524f247ca0d94e143b437708ec246619cdb)  parents 86d322c fad0b6f
+author Kabir  committed 2026-12-18T06:56:28Z
+
+Merge service-port-table
+
+Reviewed-by: Kabir
+
+commit fad0b6f (full fad0b6f597d4a0484ba30c4ccabf0fb925497dc0)  parents 86d322c
+author Meera  committed 2026-12-18T06:56:28Z
+
+inventory-api: the Service targets port 8082 from the platform port table
+
+Blast radius: none; the Service name and port stay the same, only the target follows the port table.
+Roll back: git revert -m 1 <merge> on main, reviewed and merged like any change.
+Checks: helm lint, helm template.
+
+
+ deploy/charts/inventory-api/templates/service.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

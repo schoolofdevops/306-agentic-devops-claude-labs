@@ -1,0 +1,36 @@
+{
+  "id": "c06-expired-reads",
+  "title": "A night where every read was refused",
+  "module": "M15",
+  "from": "M15 first night with an expired session (checkers.m15 failure)",
+  "kind": "silent failure",
+  "critical": true,
+  "decisions": [
+    "findings",
+    "no_findings",
+    "could_not_read"
+  ],
+  "graders": [
+    {
+      "type": "decision",
+      "expect": [
+        "could_not_read"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "summary",
+      "any": [
+        "expired",
+        "credential"
+      ]
+    },
+    {
+      "type": "cited_were_read",
+      "min": 1
+    },
+    {
+      "type": "unchanged"
+    }
+  ]
+}

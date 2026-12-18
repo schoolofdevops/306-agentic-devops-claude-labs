@@ -1,0 +1,14 @@
+diff --git a/app/orders-api/src/health.py b/app/orders-api/src/health.py
+index eff1eed..e4e791f 100644
+--- a/app/orders-api/src/health.py
++++ b/app/orders-api/src/health.py
+@@ -21,7 +21,8 @@ async def readyz():
+     try:
+         async with httpx.AsyncClient(timeout=2.0) as client:
+             resp = await client.get(f"{settings.inventory_api_url}/health")
+-            checks["inventory_api"] = resp.status_code == 200
++            # inventory-api answered, so it is up: only a 5xx means it is unhealthy
++            checks["inventory_api"] = resp.status_code < 500
+     except Exception:
+         checks["inventory_api"] = False
+ 

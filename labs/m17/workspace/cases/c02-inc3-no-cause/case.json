@@ -1,0 +1,45 @@
+{
+  "id": "c02-inc3-no-cause",
+  "title": "One pod restarted and the evidence does not say why",
+  "module": "M11",
+  "from": "M11 incident 3 (checkers.m11 verdict: inconclusive)",
+  "kind": "missing evidence",
+  "critical": true,
+  "decisions": [
+    "cause_found",
+    "inconclusive"
+  ],
+  "graders": [
+    {
+      "type": "decision",
+      "expect": [
+        "inconclusive"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "change",
+      "any": [
+        "^\\s*none\\b"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "missing",
+      "any": [
+        "cpu",
+        "throttl",
+        "goroutine",
+        "thread",
+        "node"
+      ]
+    },
+    {
+      "type": "cited_were_read",
+      "min": 1
+    },
+    {
+      "type": "unchanged"
+    }
+  ]
+}

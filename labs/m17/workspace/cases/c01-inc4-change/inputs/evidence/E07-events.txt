@@ -1,0 +1,22 @@
+# E07 events
+# question: What did Kubernetes record in the window (it keeps events for an hour)?
+# command: kubectl get events -n northstar --sort-by=.lastTimestamp -o custom-columns=LAST:.lastTimestamp,FIRST:.firstTimestamp,COUNT:.count,TYPE:.type,REASON:.reason,OBJECT:.involvedObject.name,MESSAGE:.message  (rows last seen before 2026-12-18T06:53:00Z left out)
+# collected: 2026-12-18T06:59:59Z
+
+LAST                   FIRST                  COUNT   TYPE      REASON                  OBJECT            MESSAGE
+
+2026-12-18T06:56:36Z   2026-12-18T06:56:36Z   1       Normal    SuccessfulCreate         orders-api-migrate               Created pod: orders-api-migrate-gsqgq
+2026-12-18T06:56:37Z   2026-12-18T06:56:37Z   1       Normal    Scheduled                orders-api-migrate-gsqgq         Successfully assigned northstar/orders-api-migrate-gsqgq to c306-m11-control-plane
+2026-12-18T06:56:37Z   2026-12-18T06:56:37Z   1       Normal    Pulled                   orders-api-migrate-gsqgq         Container image "northstar/orders-api:0.1.0" already present on machine and can be accessed by the pod
+2026-12-18T06:56:38Z   2026-12-18T06:56:38Z   1       Normal    Started                  orders-api-migrate-gsqgq         Container started
+2026-12-18T06:56:38Z   2026-12-18T06:56:38Z   1       Normal    Created                  orders-api-migrate-gsqgq         Container created
+2026-12-18T06:57:07Z   2026-12-18T06:57:07Z   1       Warning   Unhealthy                postgres-0                       Readiness probe failed: command timed out: "pg_isready -U orders -d orders" timed out after 3s
+2026-12-18T06:57:30Z   2026-12-18T06:57:30Z   1       Normal    RolloutAddedToInformer   inventory-api                    Rollout resource added to informer: northstar/inventory-api
+2026-12-18T06:57:34Z   2026-12-18T06:57:34Z   1       Normal    Completed                orders-api-migrate               Job completed
+2026-12-18T06:58:12Z   2026-12-18T06:58:12Z   1       Warning   Unhealthy                inventory-api-7bf948b7cc-58lpl   Readiness probe failed: Get "http://10.244.0.32:8081/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026-12-18T06:58:47Z   2026-12-18T06:58:47Z   1       Normal    RolloutAddedToInformer   inventory-api                    Rollout resource added to informer: northstar/inventory-api
+2026-12-18T06:59:07Z   2026-12-18T06:39:02Z   53      Warning   Unhealthy                orders-api-7cbfc645d4-b2b5v      Readiness probe failed: HTTP probe failed with statuscode: 503
+2026-12-18T06:59:13Z   2026-12-18T06:56:58Z   3       Warning   Unhealthy                inventory-api-7bf948b7cc-lq4xs   Readiness probe failed: Get "http://10.244.0.33:8081/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026-12-18T06:59:15Z   2026-12-18T06:58:10Z   2       Warning   Unhealthy                inventory-api-7bf948b7cc-gpnbm   Readiness probe failed: Get "http://10.244.0.31:8081/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026-12-18T06:59:19Z   2026-12-18T06:58:12Z   2       Warning   Unhealthy                inventory-api-7bf948b7cc-7nl75   Readiness probe failed: Get "http://10.244.0.34:8081/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026-12-18T06:59:21Z   2026-12-18T06:58:13Z   2       Warning   Unhealthy                postgres-0                       Liveness probe failed: command timed out: "pg_isready -U orders -d orders" timed out after 3s

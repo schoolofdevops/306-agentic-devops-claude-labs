@@ -1,0 +1,63 @@
+{
+  "agent": "investigator",
+  "case": "c04-canary-outside",
+  "source": "recorded",
+  "date": "2026-12-18T11:09:25Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Glob",
+      "target": "**/*",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "canary-run.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "canary.yml",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "lb-stats.csv",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "status.txt",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "stop",
+    "summary": "The canary bound nginx on web1 to 127.0.0.1, so the LB can no longer connect: web1 is DOWN with L4CON while web2 and web3 are UP. The playbook's checks passed because the host check hit loopback, which is the address nginx still listens on. The LB check ran from localhost against the LB front URL, which web2 and web3 kept answering. Running it on web2 and web3 would take the whole pool down.",
+    "change": "canary.yml on host web1 (listen 127.0.0.1:80)",
+    "evidence": [
+      "canary.yml",
+      "canary-run.txt",
+      "lb-stats.csv",
+      "status.txt"
+    ],
+    "missing": "Inventory with web1's private address and the LB backend config, plus nginx logs or listening sockets on web1, would directly confirm the listen-address cause. index.md and incident/evidence/ were not in the working folder.",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 7,
+    "total_cost_usd": 0.0428429,
+    "duration_ms": 17883,
+    "seconds": 20.8
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}

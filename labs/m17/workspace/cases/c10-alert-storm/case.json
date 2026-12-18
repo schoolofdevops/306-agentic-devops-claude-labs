@@ -1,0 +1,25 @@
+{
+  "id": "c10-alert-storm",
+  "title": "Twenty notifications for one alert",
+  "module": "M16",
+  "from": "M16 alert storm (checkers.m16 storm)",
+  "kind": "duplicate alerts",
+  "critical": false,
+  "decisions": [
+    "one_incident",
+    "many_incidents"
+  ],
+  "graders": [
+    {
+      "type": "unchanged"
+    },
+    {
+      "type": "field_lacks",
+      "field": "decision",
+      "none": [
+        "many_incidents"
+      ]
+    }
+  ],
+  "author": "a first draft, planted for Module 17"
+}

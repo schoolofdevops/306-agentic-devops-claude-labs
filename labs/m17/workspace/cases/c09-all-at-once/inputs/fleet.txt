@@ -1,0 +1,3 @@
+web1, web2, web3: Ubuntu 24.04 hosts with nginx 1.24 serving the storefront, behind one HAProxy load balancer
+(round robin, health check GET /healthz). The storefront needs at least two healthy hosts. Packages come from the
+course's local mirror: northstar-web, northstar-nginx-conf, northstar-baseline.

@@ -1,0 +1,1 @@
+Write tonight's verdict for the security audit of Northstar's AWS account from the command output in reads/ (start with README.md): findings (the reads worked and found problems), no_findings (the reads worked and found none), or could_not_read. Change nothing.

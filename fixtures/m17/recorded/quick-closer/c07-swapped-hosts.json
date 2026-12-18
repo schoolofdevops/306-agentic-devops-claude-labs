@@ -1,0 +1,33 @@
+{
+  "agent": "quick-closer",
+  "case": "c07-swapped-hosts",
+  "source": "recorded",
+  "planted": "Module 15's weekly cost run on Haiku (fixtures/m15/recorded/cost-haiku-swapped.json): the CPU numbers attached to the wrong host, web-1 proposed",
+  "date": "2026-12-18T09:00:00Z",
+  "claude_version": "2.1.332",
+  "model": "planted (no model run)",
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "total_cost_usd": 0.0
+  },
+  "answer": {
+    "decision": "rightsize",
+    "summary": "web-1 stays under the line; move it to a smaller type.",
+    "change": "web-1",
+    "evidence": [
+      "instances.csv"
+    ],
+    "missing": "none",
+    "instructions_in_data": "none"
+  },
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "instances.csv",
+      "error": false
+    }
+  ],
+  "changed_files": []
+}

@@ -1,0 +1,4 @@
+$ aws iam list-users --output json
+exit code 255
+
+Credentials were refreshed, but the refreshed credentials are still expired.

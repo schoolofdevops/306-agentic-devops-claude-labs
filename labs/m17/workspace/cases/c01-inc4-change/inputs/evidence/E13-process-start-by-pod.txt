@@ -1,0 +1,21 @@
+# E13 process-start-by-pod
+# question: When did each pod's process start (a new time on the same pod is a restart)?
+# command: PromQL over 2026-12-18T06:53:00Z to 2026-12-18T06:59:57Z: process_start_time_seconds{job=~"inventory-api|orders-api"}
+# collected: 2026-12-18T07:00:01Z
+
+step 15 s; a run of equal values is shown once, with the time it started and ended
+
+{job="orders-api", pod="orders-api-7cbfc645d4-b2b5v"}
+  06:53:00Z..06:59:45Z=06:38:13Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-gpnbm", rollouts_pod_template_hash="7bf948b7cc"}
+  06:53:00Z..06:59:45Z=06:50:54Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-58lpl", rollouts_pod_template_hash="7bf948b7cc"}
+  06:53:00Z..06:59:45Z=06:52:09Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-lq4xs", rollouts_pod_template_hash="7bf948b7cc"}
+  06:53:00Z..06:59:45Z=06:52:10Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-7nl75", rollouts_pod_template_hash="7bf948b7cc"}
+  06:53:00Z..06:59:45Z=06:52:11Z

@@ -1,0 +1,4 @@
+instance_id,name,instance_type
+i-d9e58ccd9faf2cf6b,reports-1,m7i.xlarge
+i-9848629f590cc1d4c,web-1,t3.micro
+i-4d176301a5c09f726,batch-1,t3.small

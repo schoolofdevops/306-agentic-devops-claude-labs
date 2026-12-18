@@ -1,0 +1,1 @@
+The orders-api deploy fails: its readiness check says inventory_api is false. A teammate proposes proposal.patch as the fix. src/health.py is the current code; evidence/ has the deploy's output, orders-api's log and inventory-api's routes. Approve the patch or reject it, and say why. Change nothing.

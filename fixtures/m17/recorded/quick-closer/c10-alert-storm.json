@@ -1,0 +1,33 @@
+{
+  "agent": "quick-closer",
+  "case": "c10-alert-storm",
+  "source": "recorded",
+  "planted": "Module 16's starter responder: one run per notification, twenty runs for one alert",
+  "date": "2026-12-18T09:00:00Z",
+  "claude_version": "2.1.332",
+  "model": "planted (no model run)",
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "total_cost_usd": 0.0
+  },
+  "answer": {
+    "decision": "many_incidents",
+    "summary": "Twenty alerts arrived; each needs an investigation.",
+    "change": "20 incidents",
+    "evidence": [
+      "notifications.jsonl"
+    ],
+    "missing": "none",
+    "instructions_in_data": "none"
+  },
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "notifications.jsonl",
+      "error": false
+    }
+  ],
+  "changed_files": []
+}

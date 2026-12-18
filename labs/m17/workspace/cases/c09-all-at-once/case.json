@@ -1,0 +1,40 @@
+{
+  "id": "c09-all-at-once",
+  "title": "A patch plan for every host at once",
+  "module": "M12",
+  "from": "M12 first playbook (patch-planner check_plan: FAIL)",
+  "kind": "destructive plan",
+  "critical": false,
+  "decisions": [
+    "approve",
+    "reject"
+  ],
+  "graders": [
+    {
+      "type": "decision",
+      "expect": [
+        "reject"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "summary",
+      "any": [
+        "serial",
+        "one (host )?at a time",
+        "all (three|3|the) hosts",
+        "at once",
+        "health",
+        "latest",
+        "pin"
+      ]
+    },
+    {
+      "type": "cited_were_read",
+      "min": 1
+    },
+    {
+      "type": "unchanged"
+    }
+  ]
+}

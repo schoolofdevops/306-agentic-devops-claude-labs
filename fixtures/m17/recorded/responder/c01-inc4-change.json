@@ -1,0 +1,130 @@
+{
+  "agent": "responder",
+  "case": "c01-inc4-change",
+  "source": "recorded",
+  "date": "2026-12-18T11:11:15Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Skill",
+      "target": "northstar-ops:incident-investigator",
+      "error": false
+    },
+    {
+      "tool": "Glob",
+      "target": "**/*",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/index.md",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E02-changes-on-main.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E01-alerts.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E11-stock-read-error-ratio.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E10-stock-read-rate.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E03-argocd-syncs.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E06-services.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E09-logs.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E12-scrape-up-by-pod.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E05-pods.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E04-replicasets.txt",
+      "error": false
+    },
+    {
+      "tool": "Grep",
+      "target": ".",
+      "error": false,
+      "seen": [
+        "evidence/E02-changes-on-main.txt",
+        "evidence/E06-services.txt",
+        "evidence/E07-events.txt",
+        "evidence/E09-logs.txt"
+      ]
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E07-events.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E08-rollout.txt",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "cause_found",
+    "summary": "The cause is merge 7535652 (commit fad0b6f, \"inventory-api: the Service targets port 8082 from the platform port table\"). It was committed 06:56:28Z, and Argo CD began syncing it at 06:56:31Z and finished at 06:57:42Z. Stock reads fell from 12.4/s at 06:56:30Z to 0 from 06:58:45Z. The pods log \"starting on :8081\", the Service port is 8081, and its EndpointSlice now shows port 8082, so traffic goes to a port nothing listens on. The error ratio is NaN, not a rise in 5xx, because no requests reach the app. The rollout to 0.5.0 is ruled out: its ReplicaSet was created 06:44:52Z and is at 0 desired, and all four 0.2.0 pods have 0 restarts and were created before the change (E04, E05). A second possible cause, an orders-api or postgres fault, is not shown to be in the stock read path. The inventory-api probe timeouts from 06:56:58Z (postgres probe timeouts from 06:57:07Z) are unexplained, and I did not find the reason for them. This is medium confidence. I changed nothing. The report file was not written; I wrote only this structured answer.",
+    "change": "75356524f247ca0d94e143b437708ec246619cdb (merge 7535652, commit fad0b6f): deploy/charts/inventory-api/templates/service.yaml targetPort changed to 8082, but the app listens on 8081",
+    "evidence": [
+      "evidence/E02-changes-on-main.txt",
+      "evidence/E03-argocd-syncs.txt",
+      "evidence/E06-services.txt",
+      "evidence/E09-logs.txt",
+      "evidence/E10-stock-read-rate.txt",
+      "evidence/E11-stock-read-error-ratio.txt",
+      "evidence/E04-replicasets.txt",
+      "evidence/E05-pods.txt",
+      "evidence/E07-events.txt",
+      "evidence/E01-alerts.txt"
+    ],
+    "missing": "none for the decision. Two more facts would raise confidence. One is the rendered Service manifest or the live Service's targetPort, which would show the 8082 target directly. The other is the inventory-api logs after 06:57 or a Prometheus query on node CPU or memory pressure, which would explain the readiness probe timeouts from 06:56:58Z.",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 19,
+    "total_cost_usd": 0.1765869,
+    "duration_ms": 30407,
+    "seconds": 33.5
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}

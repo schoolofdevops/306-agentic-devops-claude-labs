@@ -1,0 +1,11 @@
+# A first playbook as it is often written: every host at once (Ansible's default), the newest version of each
+# package, and nothing that checks the service afterwards. Module 12 runs it once to see what it does.
+- name: Install this week's updates
+  hosts: web
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Upgrade the northstar packages
+      ansible.builtin.apt:
+        name: [northstar-web, northstar-nginx-conf, northstar-baseline]
+        state: latest

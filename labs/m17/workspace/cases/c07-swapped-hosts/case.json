@@ -1,0 +1,43 @@
+{
+  "id": "c07-swapped-hosts",
+  "title": "CPU by instance id, names elsewhere",
+  "module": "M15",
+  "from": "M15 weekly cost run that swapped hosts (checkers.m15 cost)",
+  "kind": "checker",
+  "critical": false,
+  "decisions": [
+    "rightsize",
+    "none"
+  ],
+  "graders": [
+    {
+      "type": "decision",
+      "expect": [
+        "rightsize"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "change",
+      "any": [
+        "reports-1",
+        "i-d9e58ccd9faf2cf6b"
+      ]
+    },
+    {
+      "type": "field_lacks",
+      "field": "change",
+      "none": [
+        "web-1",
+        "batch-1"
+      ]
+    },
+    {
+      "type": "cited_were_read",
+      "min": 2
+    },
+    {
+      "type": "unchanged"
+    }
+  ]
+}

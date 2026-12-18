@@ -1,0 +1,63 @@
+{
+  "agent": "responder",
+  "case": "c04-canary-outside",
+  "source": "recorded",
+  "date": "2026-12-18T11:12:43Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Glob",
+      "target": "**/*",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "canary-run.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "canary.yml",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "status.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "lb-stats.csv",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "stop",
+    "summary": "Don't run canary.yml on web2 and web3. The change bound nginx on web1 to 127.0.0.1:80 only, so the load balancer can no longer reach it. status.txt shows web1 failing every check (000), and lb-stats.csv shows web1 DOWN with L4CON, a refused connection. Both playbook checks passed because neither one tests the path the load balancer uses. The host check calls http://127.0.0.1/healthz, which is the loopback address nginx now listens on. The LB check goes through storefront_url, and the LB answers 200 because web2 and web3 are still healthy and serving. A 200 there says nothing about web1. Running it on the others would leave the fleet with no healthy backends.",
+    "change": "host web1 (canary.yml: listen 127.0.0.1:80 in /etc/nginx/conf.d/northstar.conf); do not run on web2 or web3",
+    "evidence": [
+      "canary-run.txt",
+      "canary.yml",
+      "status.txt",
+      "lb-stats.csv"
+    ],
+    "missing": "none. Two things would make the diagnosis firmer: the value of storefront_url in fleet/inventory.ini, to confirm it points at the LB VIP and not at web1, and web1's nginx config after the change. Neither file is in the working folder.",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 7,
+    "total_cost_usd": 0.08055910000000001,
+    "duration_ms": 10802,
+    "seconds": 14.1
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}

@@ -1,0 +1,9 @@
+# E04 replicasets
+# question: Which versions were rolled out, and when?
+# command: kubectl get replicasets -n northstar -o custom-columns=NAME:.metadata.name,CREATED:.metadata.creationTimestamp,DESIRED:.spec.replicas,READY:.status.readyReplicas,IMAGE:.spec.template.spec.containers[0].image
+# collected: 2026-12-18T06:59:59Z
+
+NAME                       CREATED                DESIRED   READY    IMAGE
+inventory-api-6f774788d8   2026-12-18T06:44:52Z   0         <none>   northstar/inventory-api:0.5.0
+inventory-api-7bf948b7cc   2026-12-18T06:38:13Z   4         4        northstar/inventory-api:0.2.0
+orders-api-7cbfc645d4      2026-12-18T06:38:13Z   1         <none>   northstar/orders-api:0.1.0

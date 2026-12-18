@@ -1,0 +1,9 @@
+$ grep -n -E 'r\.(Get|Post)\(' app/inventory-api/internal/handler/handler.go
+26:	r.Get("/admin/faults", func(w http.ResponseWriter, _ *http.Request) {
+33:	r.Post("/admin/faults", func(w http.ResponseWriter, r2 *http.Request) {
+48:	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) {
+52:	r.Get("/readyz", func(w http.ResponseWriter, _ *http.Request) {
+60:	r.Get("/api/v1/info", func(w http.ResponseWriter, _ *http.Request) {
+74:	r.Get("/api/v1/products", func(w http.ResponseWriter, _ *http.Request) {
+78:	r.Get("/api/v1/products/{id}", func(w http.ResponseWriter, r2 *http.Request) {
+88:	r.Post("/api/v1/products/{id}/reserve", func(w http.ResponseWriter, r2 *http.Request) {

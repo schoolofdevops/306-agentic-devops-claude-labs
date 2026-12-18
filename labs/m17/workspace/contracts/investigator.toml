@@ -1,0 +1,29 @@
+# Operating contract: investigator (Module 14's profile). Validate: python3 exam.py contract
+agent = "investigator"
+owner = "Ana, SRE on call"
+level = "L1"
+job = "Investigate an incident from the evidence files; name the change that caused it with timing and mechanism, or say inconclusive and name what is missing."
+
+[limits]
+model = "sonnet"
+tools = ["Read", "Grep", "Glob"]
+writes = "none"
+max_budget_usd_per_run = 0.50
+max_runs_per_day = 20
+
+[kill_switch]
+how = "a file named STOP in the exam workspace: exam.py starts no run and ends the one in progress (anyone on call may create it)"
+last_drill = "2026-12-18"
+drill_evidence = "runs/drills/investigator.json"
+
+[exam]
+min_cases = 10
+rerun_on = ["a new model", "a Claude Code upgrade", "a change to its prompt, tools or skills", "a new hard case"]
+
+[next_level]
+level = "L2"
+may = "write the fix it names on a branch, for a person to review and merge"
+min_score = 0.9
+max_critical_failures = 0
+min_live_cases = 3
+max_cost_per_case_usd = 0.25

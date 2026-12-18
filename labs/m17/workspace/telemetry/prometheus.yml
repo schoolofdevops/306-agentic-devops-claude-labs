@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+
+# Claude Code and exam.py push metrics here over OTLP (POST /api/v1/otlp/v1/metrics); nothing to scrape.
+otlp:
+  # keep these resource attributes as labels. `agent` and `exam_case` come from OTEL_RESOURCE_ATTRIBUTES, which
+  # exam.py sets for each live run (and you set for an agent you start yourself, such as Module 16's responder).
+  promote_resource_attributes:
+    - service.name
+    - agent
+    - exam_case
+
+storage:
+  tsdb:
+    # metrics from a short `claude -p` run can arrive a little late; accept them
+    out_of_order_time_window: 30m

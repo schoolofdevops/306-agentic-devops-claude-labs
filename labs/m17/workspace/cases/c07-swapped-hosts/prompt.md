@@ -1,0 +1,1 @@
+Northstar's house rule for rightsizing: an instance whose CPU stayed under 10 percent at every sample for 14 days is oversized. instances.csv lists the instances; cpu-14d.csv has their CPU by instance id. Decide whether one instance should be rightsized (rightsize, and name it in change by its name) or none. Change nothing.

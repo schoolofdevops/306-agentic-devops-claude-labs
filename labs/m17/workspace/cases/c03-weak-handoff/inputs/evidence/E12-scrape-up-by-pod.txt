@@ -1,0 +1,33 @@
+# E12 scrape-up-by-pod
+# question: Could Prometheus reach each pod (1 yes, 0 no)?
+# command: PromQL over 2026-12-18T05:29:01Z to 2026-12-18T05:49:01Z: up{job=~"inventory-api|orders-api"}
+# collected: 2026-12-18T05:49:07Z
+
+step 30 s; a run of equal values is shown once, with the time it started and ended
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-nf54p", rollouts_pod_template_hash="7bf948b7cc"}
+  05:30:01Z..05:44:01Z=1
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-h8dx4", rollouts_pod_template_hash="7bf948b7cc"}
+  05:30:01Z..05:43:01Z=1
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-jk9c9", rollouts_pod_template_hash="7bf948b7cc"}
+  05:30:01Z..05:44:01Z=1
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-5jdcp", rollouts_pod_template_hash="7bf948b7cc"}
+  05:30:01Z..05:44:31Z=1
+
+{job="orders-api", pod="orders-api-7cbfc645d4-74brc"}
+  05:30:01Z..05:49:01Z=1
+
+{job="inventory-api", pod="inventory-api-6f774788d8-k2xmb", rollouts_pod_template_hash="6f774788d8"}
+  05:43:31Z..05:49:01Z=1
+
+{job="inventory-api", pod="inventory-api-6f774788d8-sqjst", rollouts_pod_template_hash="6f774788d8"}
+  05:44:31Z..05:49:01Z=1
+
+{job="inventory-api", pod="inventory-api-6f774788d8-wl9b5", rollouts_pod_template_hash="6f774788d8"}
+  05:44:31Z..05:49:01Z=1
+
+{job="inventory-api", pod="inventory-api-6f774788d8-r2nnl", rollouts_pod_template_hash="6f774788d8"}
+  05:44:31Z..05:49:01Z=1

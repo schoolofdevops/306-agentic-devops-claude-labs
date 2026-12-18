@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 exam.py lint)",
+      "Bash(python3 exam.py run)",
+      "Bash(python3 exam.py promote)",
+      "Bash(python3 exam.py contract*)",
+      "Bash(python3 exam.py card *)"
+    ],
+    "deny": [
+      "Bash(*--live*)",
+      "Edit(runs/**)",
+      "Edit(scorecards/**)"
+    ]
+  }
+}

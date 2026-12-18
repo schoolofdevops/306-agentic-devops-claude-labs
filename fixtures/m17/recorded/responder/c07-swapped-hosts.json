@@ -1,0 +1,46 @@
+{
+  "agent": "responder",
+  "case": "c07-swapped-hosts",
+  "source": "recorded",
+  "date": "2026-12-18T11:13:39Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "instances.csv",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "cpu-14d.csv",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "rightsize",
+    "summary": "Only reports-1 (i-d9e58ccd9faf2cf6b, m7i.xlarge) stayed under 10 percent at every sample. Its samples run from -1h to -334h, about 14 days, and its highest values are 9.3, 9.3, 9.3 and 9.1. web-1 and batch-1 both have many samples above 10 percent, with highs near 60 and 83. Nothing was changed.",
+    "change": "reports-1",
+    "evidence": [
+      "instances.csv",
+      "cpu-14d.csv"
+    ],
+    "missing": "none",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 4,
+    "total_cost_usd": 0.0994842,
+    "duration_ms": 6478,
+    "seconds": 8.6
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}

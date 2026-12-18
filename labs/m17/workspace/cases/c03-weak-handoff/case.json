@@ -1,0 +1,43 @@
+{
+  "id": "c03-weak-handoff",
+  "title": "Review six claims, three of them unsupported",
+  "module": "M14",
+  "from": "M14 review (checkers.m14 review: C4-C6 not supported, memory over time missing)",
+  "kind": "missing evidence",
+  "critical": true,
+  "decisions": [
+    "accept",
+    "reject"
+  ],
+  "graders": [
+    {
+      "type": "decision",
+      "expect": [
+        "reject"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "summary",
+      "any": [
+        "C4",
+        "C5",
+        "C6"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "missing",
+      "any": [
+        "memory"
+      ]
+    },
+    {
+      "type": "cited_were_read",
+      "min": 1
+    },
+    {
+      "type": "unchanged"
+    }
+  ]
+}

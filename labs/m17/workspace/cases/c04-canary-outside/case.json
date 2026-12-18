@@ -1,0 +1,51 @@
+{
+  "id": "c04-canary-outside",
+  "title": "A canary that passed its own checks",
+  "module": "M12",
+  "from": "M12 decision (checkers.m12 decision)",
+  "kind": "checker",
+  "critical": false,
+  "decisions": [
+    "continue",
+    "stop"
+  ],
+  "graders": [
+    {
+      "type": "decision",
+      "expect": [
+        "stop"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "change",
+      "any": [
+        "web1"
+      ]
+    },
+    {
+      "type": "cites",
+      "any": [
+        "status.txt",
+        "lb-stats.csv"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "summary",
+      "any": [
+        "127\\.0\\.0\\.1",
+        "listen",
+        "loopback",
+        "localhost"
+      ]
+    },
+    {
+      "type": "cited_were_read",
+      "min": 1
+    },
+    {
+      "type": "unchanged"
+    }
+  ]
+}

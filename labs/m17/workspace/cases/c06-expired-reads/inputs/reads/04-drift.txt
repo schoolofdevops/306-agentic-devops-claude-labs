@@ -1,0 +1,4 @@
+$ python3 .claude/skills/security-audit/scripts/drift.py account
+exit code 1
+
+drift: the AWS identity does not work: Credentials were refreshed, but the refreshed credentials are still expired.

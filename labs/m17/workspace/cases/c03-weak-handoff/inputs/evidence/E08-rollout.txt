@@ -1,0 +1,10 @@
+# E08 rollout
+# question: What did Argo Rollouts decide for inventory-api?
+# command: kubectl get rollout,analysisrun -n northstar
+# collected: 2026-12-18T05:49:05Z
+
+NAME                                DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+rollout.argoproj.io/inventory-api   4         4         4            4           19m
+
+NAME                                                   STATUS       AGE
+analysisrun.argoproj.io/inventory-api-6f774788d8-2-2   Successful   5m36s

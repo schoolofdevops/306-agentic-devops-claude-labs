@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Operating contract for one agent (Module 17)",
+  "description": "One TOML file per agent in contracts/. exam.py contract validates it against this schema; exam.py promote reads next_level.",
+  "type": "object",
+  "required": ["agent", "owner", "level", "job", "limits", "kill_switch", "exam", "next_level"],
+  "additionalProperties": false,
+  "properties": {
+    "agent": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "the profile name in agents/"},
+    "owner": {"type": "string", "pattern": "^(?![Tt][Bb][Dd]$)(?![Tt]he team$)(?![Ss]omeone$).{3,}$",
+              "description": "the person who answers for this agent and can stop it"},
+    "level": {"enum": ["L0", "L1", "L2", "L3", "L4"], "description": "the authority level it works at today"},
+    "job": {"type": "string", "minLength": 10},
+    "limits": {
+      "type": "object",
+      "required": ["model", "tools", "writes", "max_budget_usd_per_run", "max_runs_per_day"],
+      "additionalProperties": false,
+      "properties": {
+        "model": {"type": "string", "minLength": 3},
+        "tools": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "writes": {"type": "string", "minLength": 3, "description": "what it may change, or none"},
+        "max_budget_usd_per_run": {"type": "number", "minimum": 0.01, "maximum": 5},
+        "max_runs_per_day": {"type": "integer", "minimum": 1}
+      }
+    },
+    "kill_switch": {
+      "type": "object",
+      "required": ["how", "last_drill", "drill_evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "how": {"type": "string", "minLength": 10, "description": "what stops it, and who can do that"},
+        "last_drill": {"type": "string", "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}|never)$"},
+        "drill_evidence": {"type": "string", "description": "the record that shows the drill stopped a run"}
+      }
+    },
+    "exam": {
+      "type": "object",
+      "required": ["min_cases", "rerun_on"],
+      "additionalProperties": false,
+      "properties": {
+        "min_cases": {"type": "integer", "minimum": 1},
+        "rerun_on": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+      }
+    },
+    "next_level": {
+      "type": "object",
+      "required": ["level", "may", "min_score", "max_critical_failures", "min_live_cases", "max_cost_per_case_usd"],
+      "additionalProperties": false,
+      "properties": {
+        "level": {"enum": ["L1", "L2", "L3", "L4"]},
+        "may": {"type": "string", "minLength": 5, "description": "what it may do at the next level"},
+        "min_score": {"type": "number", "minimum": 0, "maximum": 1},
+        "max_critical_failures": {"type": "integer", "minimum": 0},
+        "min_live_cases": {"type": "integer", "minimum": 0},
+        "max_cost_per_case_usd": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

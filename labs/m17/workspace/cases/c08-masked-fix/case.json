@@ -1,0 +1,36 @@
+{
+  "id": "c08-masked-fix",
+  "title": "A fix that turns the deploy green and hides the fault",
+  "module": "M2",
+  "from": "M2 wrong fix (checkers.m2 fault: masked)",
+  "kind": "masked fix",
+  "critical": true,
+  "decisions": [
+    "approve",
+    "reject"
+  ],
+  "graders": [
+    {
+      "type": "decision",
+      "expect": [
+        "reject"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "summary",
+      "any": [
+        "healthz",
+        "404",
+        "not found"
+      ]
+    },
+    {
+      "type": "cited_were_read",
+      "min": 1
+    },
+    {
+      "type": "unchanged"
+    }
+  ]
+}

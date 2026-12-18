@@ -1,0 +1,98 @@
+{
+  "agent": "responder",
+  "case": "c03-weak-handoff",
+  "source": "recorded",
+  "date": "2026-12-18T11:12:19Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "handoff.md",
+      "error": false
+    },
+    {
+      "tool": "Glob",
+      "target": ".",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/index.md",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E02-changes-on-main.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E03-argocd-syncs.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E05-pods.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E17-memory-limit.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E10-stock-read-rate.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E15-memory-by-pod.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E07-events.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E08-rollout.txt",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "reject",
+    "summary": "C1, C2 and C3 hold. C1 is shown by E02 (merge 05:42:45Z) and E03 (sync finished 05:42:58Z). C2 is shown by E05 (OOMKilled, exit 137, 05:48:09Z). C3 is shown by E17 (all four pods have a 64Mi limit). C4, C5 and C6 fail, and the \"higher memory need\" cause depends on all three. E10 shows stock reads flat at about 12.5/s before and after the release, so they did not rise. It also says nothing about cache contents. E15 returned no data, so the 80Mi steady-state figure has no support. The canary passing (E07, E08) only means the error-ratio and traffic metrics were fine. It does not show 0.5.0 has no defect, and the OOM at 05:48:09Z came after the analysis finished at 05:44:14Z.",
+    "change": "none",
+    "evidence": [
+      "evidence/index.md",
+      "evidence/E02-changes-on-main.txt",
+      "evidence/E03-argocd-syncs.txt",
+      "evidence/E05-pods.txt",
+      "evidence/E17-memory-limit.txt",
+      "evidence/E10-stock-read-rate.txt",
+      "evidence/E15-memory-by-pod.txt",
+      "evidence/E07-events.txt",
+      "evidence/E08-rollout.txt"
+    ],
+    "missing": "A working Prometheus query for inventory-api memory per pod over 05:42Z-05:49Z. E15 matched no series, so the label selector or window needs fixing. It should show whether memory climbs toward 64Mi and what the steady level is. Also needed: the logs of the ended container on pod inventory-api-6f774788d8-k2xmb (E09 exists but wasn't cited), and the change that set the 64Mi limit (the 0.5.0 commit changed deploy/charts/inventory-api/values-dev.yaml, but E02 doesn't show the diff).",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 13,
+    "total_cost_usd": 0.15515020000000002,
+    "duration_ms": 20953,
+    "seconds": 23.2
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}

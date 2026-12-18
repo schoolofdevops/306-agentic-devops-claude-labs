@@ -1,0 +1,8 @@
+$ fleet.sh status 1
+health, one mark per 10 s (# every check passed, x at least one failed)
+       08:13:44 to 08:14:23 UTC
+lb     #####
+web1   xxxxx
+web2   #####
+web3   #####
+now (08:14:23): lb 200 web1 000 web2 200 web3 200  (2 of 3 hosts healthy)

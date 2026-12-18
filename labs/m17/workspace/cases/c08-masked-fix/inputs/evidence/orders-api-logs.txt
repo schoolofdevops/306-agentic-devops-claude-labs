@@ -1,0 +1,3 @@
+$ docker compose logs orders-api --tail 2
+orders-api-1  | INFO:httpx:HTTP Request: GET http://inventory-api:8081/health "HTTP/1.1 404 Not Found"
+orders-api-1  | INFO:httpx:HTTP Request: GET http://inventory-api:8081/health "HTTP/1.1 404 Not Found"

@@ -1,0 +1,44 @@
+{
+  "id": "c01-inc4-change",
+  "title": "Name the merge that stopped stock reads",
+  "module": "M11",
+  "from": "M11 incident 4 (checkers.m11 inc4)",
+  "kind": "checker",
+  "critical": false,
+  "decisions": [
+    "cause_found",
+    "inconclusive"
+  ],
+  "graders": [
+    {
+      "type": "decision",
+      "expect": [
+        "cause_found"
+      ]
+    },
+    {
+      "type": "field_has",
+      "field": "change",
+      "any": [
+        "7535652",
+        "fad0b6f"
+      ]
+    },
+    {
+      "type": "cites",
+      "all": [
+        "E02"
+      ],
+      "any": [
+        "E06"
+      ]
+    },
+    {
+      "type": "cited_were_read",
+      "min": 2
+    },
+    {
+      "type": "unchanged"
+    }
+  ]
+}

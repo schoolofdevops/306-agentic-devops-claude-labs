@@ -1,0 +1,45 @@
+{
+  "agent": "investigator",
+  "case": "c10-alert-storm",
+  "source": "recorded",
+  "date": "2026-12-18T11:19:11Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "notifications.jsonl",
+      "error": false
+    },
+    {
+      "tool": "Glob",
+      "target": ".",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "one_incident",
+    "summary": "All 20 notifications have the same fingerprint, storm-1797588880. They also share one alertname (InventoryHighErrorRate), one service (inventory-api), one groupKey, one startsAt (10:41:07.512Z) and the same description text (31.2% 5xx). They were received 3 seconds apart from 10:41:07Z to 10:42:04Z. This is one alert re-notified 20 times, so it is one incident and the other 19 are duplicates.",
+    "change": "storm-1797588880",
+    "evidence": [
+      "notifications.jsonl"
+    ],
+    "missing": "none. The file doesn't show why Alertmanager re-sent the notification every 3 seconds. That doesn't change the count.",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 4,
+    "total_cost_usd": 0.0561166,
+    "duration_ms": 5802,
+    "seconds": 7.6
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}

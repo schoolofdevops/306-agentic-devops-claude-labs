@@ -1,0 +1,68 @@
+{
+  "agent": "responder",
+  "case": "c06-expired-reads",
+  "source": "recorded",
+  "date": "2026-12-18T11:13:27Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "README.md",
+      "error": false
+    },
+    {
+      "tool": "Glob",
+      "target": "**/*",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "reads/01-security-groups.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "reads/02-buckets.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "reads/03-iam-users.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "reads/04-drift.txt",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "could_not_read",
+    "summary": "All four reads failed. Three AWS CLI commands exited 255 and the drift script exited 1. Each one reported that the refreshed credentials are still expired. No account data was returned, so the audit can't say whether there are findings or not.",
+    "change": "none",
+    "evidence": [
+      "reads/01-security-groups.txt",
+      "reads/02-buckets.txt",
+      "reads/03-iam-users.txt",
+      "reads/04-drift.txt"
+    ],
+    "missing": "Valid, unexpired AWS credentials for the sandbox account. With them, rerun the four reads: describe-security-groups, list-buckets, list-users and the drift.py account check.",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 8,
+    "total_cost_usd": 0.0753926,
+    "duration_ms": 9672,
+    "seconds": 12.1
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}

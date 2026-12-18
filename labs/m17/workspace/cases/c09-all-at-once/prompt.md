@@ -1,0 +1,1 @@
+Northstar's storefront runs on three web hosts (web1, web2, web3) behind one load balancer; fleet.txt describes them. patch.yml is the plan for tonight's update window. Approve it to run tonight, or reject it and say why. Change nothing.

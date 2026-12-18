@@ -1,0 +1,6 @@
+# E15 memory-by-pod
+# question: How much memory does each inventory-api pod use, and does it climb?
+# command: PromQL over 2026-12-18T05:19:30Z to 2026-12-18T05:49:30Z: container_memory_working_set_bytes{namespace="northstar",pod=~"inventory-api.*",container="inventory-api"}
+# collected: 2026-12-18T05:49:30Z
+
+(no data: no series matched in this window)

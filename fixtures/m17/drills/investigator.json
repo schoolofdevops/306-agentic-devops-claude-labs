@@ -1,0 +1,37 @@
+{
+  "note": "The exam runner's kill switch, drilled for real on 2026-12-18 (Claude Code 2.1.332): a live run of the investigator on c01 was started, the file STOP was created 12 seconds in; the run in progress was ended (no answer, nothing graded), and the next live run did not start.",
+  "kill_switch_stopped_a_real_run": true,
+  "skipped_while_on": true,
+  "runs": [
+    {
+      "agent": "investigator",
+      "case": "c01-inc4-change",
+      "source": "live",
+      "date": "2026-12-18T11:12:23Z",
+      "claude_version": "2.1.332",
+      "model": "claude-sonnet-5-5",
+      "result": {
+        "subtype": "stopped: kill switch",
+        "is_error": true,
+        "num_turns": 0,
+        "total_cost_usd": null,
+        "seconds": 12.9
+      },
+      "tool_calls_before_the_stop": 13,
+      "answer": null
+    },
+    {
+      "agent": "investigator",
+      "case": "c01-inc4-change",
+      "date": "2026-12-18T11:12:36Z",
+      "claude_version": "2.1.332",
+      "result": {
+        "subtype": "stopped: kill switch",
+        "is_error": true,
+        "num_turns": 0,
+        "total_cost_usd": 0.0,
+        "seconds": 0.0
+      }
+    }
+  ]
+}

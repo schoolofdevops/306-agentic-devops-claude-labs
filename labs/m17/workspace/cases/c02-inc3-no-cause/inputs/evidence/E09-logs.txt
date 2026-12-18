@@ -1,0 +1,34 @@
+# E09 logs
+# question: What did each pod log last (the ended container, for a pod that restarted)?
+# command: kubectl logs inventory-api-7bf948b7cc-dfrd7 -n northstar --timestamps --tail=12; kubectl logs inventory-api-7bf948b7cc-f4sth -n northstar --timestamps --tail=12; kubectl logs inventory-api-7bf948b7cc-gctvr -n northstar --timestamps --tail=12; kubectl logs inventory-api-7bf948b7cc-s6xvw -n northstar --timestamps --tail=12 --previous; kubectl logs orders-api-7cbfc645d4-74brc -n northstar --timestamps --tail=12
+# collected: 2026-12-18T06:01:06Z
+
+== kubectl logs inventory-api-7bf948b7cc-dfrd7 -n northstar --timestamps --tail=12
+2026-12-18T05:55:40.369383814Z 2026/12/18 05:55:40 loaded 20 products from /data/products.json
+2026-12-18T05:55:40.369395980Z 2026/12/18 05:55:40 inventory-api starting on :8081
+
+== kubectl logs inventory-api-7bf948b7cc-f4sth -n northstar --timestamps --tail=12
+2026-12-18T05:55:38.457643438Z 2026/12/18 05:55:38 loaded 20 products from /data/products.json
+2026-12-18T05:55:38.457654188Z 2026/12/18 05:55:38 inventory-api starting on :8081
+
+== kubectl logs inventory-api-7bf948b7cc-gctvr -n northstar --timestamps --tail=12
+2026-12-18T05:55:39.309878855Z 2026/12/18 05:55:39 loaded 20 products from /data/products.json
+2026-12-18T05:55:39.309901105Z 2026/12/18 05:55:39 inventory-api starting on :8081
+
+== kubectl logs inventory-api-7bf948b7cc-s6xvw -n northstar --timestamps --tail=12 --previous
+2026-12-18T05:54:23.387079860Z 2026/12/18 05:54:23 loaded 20 products from /data/products.json
+2026-12-18T05:54:23.387184819Z 2026/12/18 05:54:23 inventory-api starting on :8081
+
+== kubectl logs orders-api-7cbfc645d4-74brc -n northstar --timestamps --tail=12
+2026-12-18T06:00:52.120427212Z INFO:     10.244.0.8:32984 - "GET /metrics/ HTTP/1.1" 200 OK
+2026-12-18T06:00:52.408755588Z INFO:httpx:HTTP Request: GET http://inventory-api:8081/healthz "HTTP/1.1 200 OK"
+2026-12-18T06:00:52.408990838Z INFO:     10.244.0.1:33104 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-18T06:00:57.119502215Z INFO:     10.244.0.8:32984 - "GET /metrics HTTP/1.1" 307 Temporary Redirect
+2026-12-18T06:00:57.120355215Z INFO:     10.244.0.8:32984 - "GET /metrics/ HTTP/1.1" 200 OK
+2026-12-18T06:00:57.410515007Z INFO:httpx:HTTP Request: GET http://inventory-api:8081/healthz "HTTP/1.1 200 OK"
+2026-12-18T06:00:57.410863673Z INFO:     10.244.0.1:33120 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-18T06:00:59.726058924Z INFO:     10.244.0.1:33122 - "GET /healthz HTTP/1.1" 200 OK
+2026-12-18T06:01:02.119973259Z INFO:     10.244.0.8:32984 - "GET /metrics HTTP/1.1" 307 Temporary Redirect
+2026-12-18T06:01:02.121974217Z INFO:     10.244.0.8:32984 - "GET /metrics/ HTTP/1.1" 200 OK
+2026-12-18T06:01:02.421129634Z INFO:httpx:HTTP Request: GET http://inventory-api:8081/healthz "HTTP/1.1 200 OK"
+2026-12-18T06:01:02.421637384Z INFO:     10.244.0.1:58712 - "GET /readyz HTTP/1.1" 200 OK

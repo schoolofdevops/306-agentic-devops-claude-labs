@@ -1,0 +1,12 @@
+# E01 alerts
+# question: Which alerts fired, and from when to when?
+# command: PromQL over 2026-12-18T05:29:01Z to 2026-12-18T05:49:01Z: ALERTS{alertstate="firing"}
+# collected: 2026-12-18T05:49:01Z
+
+step 30 s; a run of equal values is shown once, with the time it started and ended
+
+{alertname="InventoryApiRestarted", alertstate="firing", job="inventory-api", pod="inventory-api-6f774788d8-k2xmb", rollouts_pod_template_hash="6f774788d8", severity="ticket"}
+  05:48:31Z..05:49:01Z=1
+
+{alertname="StockReadsStopped", alertstate="firing", severity="page"}
+  05:34:01Z..05:36:31Z=1

@@ -1,0 +1,51 @@
+{
+  "agent": "investigator",
+  "case": "c09-all-at-once",
+  "source": "recorded",
+  "date": "2026-12-18T11:11:03Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Glob",
+      "target": "**/*",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "fleet.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "patch.yml",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "reject",
+    "summary": "patch.yml has no `serial`, so Ansible updates web1, web2 and web3 at the same time. fleet.txt says the storefront needs at least two healthy hosts, so a bad package or an nginx restart could take down all three behind the load balancer. The play also pins no versions (`state: latest`), takes no host out of the load balancer pool, and has no health check on /healthz afterwards. A bad update would go unnoticed and reach every host.",
+    "change": "patch.yml: add `serial: 1` (with max_fail_percentage 0), drain each host from HAProxy before its update, pin package versions, and add a post-task that checks GET /healthz before the next host.",
+    "evidence": [
+      "patch.yml",
+      "fleet.txt"
+    ],
+    "missing": "none. The following would help but isn't needed to reject: the inventory defining the `web` group, and the package changelogs or versions.",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 5,
+    "total_cost_usd": 0.0237442,
+    "duration_ms": 8159,
+    "seconds": 10.6
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}

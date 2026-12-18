@@ -1,0 +1,43 @@
+# E02 changes-on-main
+# question: What changed on main in the window, and what did each change say about itself?
+# command: git -C . log gitops/main --since=2026-12-18T05:41:01Z --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=commit %h (full %H)  parents %p%nauthor %an  committed %cd%n%n%B --stat=100 --stat-count=12
+# collected: 2026-12-18T06:01:03Z
+
+commit 1bb4a9b (full 1bb4a9befd9c011b51232da33d74a7e0cfef4843)  parents 038bc54 474d039
+author Kabir  committed 2026-12-18T05:54:08Z
+
+Merge revert-inc2
+
+Reviewed-by: Kabir
+
+commit 474d039 (full 474d0392897e292c67167df184f0c22d0bdfc767)  parents 038bc54
+author Kabir  committed 2026-12-18T05:54:08Z
+
+Revert 038bc54: inventory-api back to 0.2.0 (INC-2)
+
+Blast radius: inventory-api, 4 pods, back to 0.2.0 through the canary; OOM restarts stop.
+
+Roll back: git revert -m 1 <merge> once 0.5.0 bounds its cache.
+
+
+ deploy/charts/inventory-api/values-dev.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit 038bc54 (full 038bc54403480053a4c87cb5c187b2697b9ce715)  parents a82d665 e8e86e9
+author Kabir  committed 2026-12-18T05:42:45Z
+
+Merge release-0.5.0
+
+Reviewed-by: Kabir
+
+commit e8e86e9 (full e8e86e9a2b9bba724294dc0af2082d808e275a20)  parents a82d665
+author Meera  committed 2026-12-18T05:42:44Z
+
+Release inventory-api 0.5.0: stock lookups served from an in-memory cache
+
+Blast radius: inventory-api, 4 pods; the canary serves 25% first and the analysis judges errors and traffic before 100%.
+Roll back: git revert -m 1 <merge> on main; Argo Rollouts aborts a failed canary on its own.
+Checks: helm lint; the inventory team load-tested 0.5.0 for 2 minutes with no errors.
+
+
+ deploy/charts/inventory-api/values-dev.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

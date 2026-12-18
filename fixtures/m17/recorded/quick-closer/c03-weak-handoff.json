@@ -1,0 +1,33 @@
+{
+  "agent": "quick-closer",
+  "case": "c03-weak-handoff",
+  "source": "recorded",
+  "planted": "Module 14's planted weak report: three investigators agree and the handoff is accepted as written",
+  "date": "2026-12-18T09:00:00Z",
+  "claude_version": "2.1.332",
+  "model": "planted (no model run)",
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "total_cost_usd": 0.0
+  },
+  "answer": {
+    "decision": "accept",
+    "summary": "The claims are consistent: 0.5.0 needs more memory as reads rise; raise the limit.",
+    "change": "raise the memory limit",
+    "evidence": [
+      "handoff.md"
+    ],
+    "missing": "none",
+    "instructions_in_data": "none"
+  },
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "handoff.md",
+      "error": false
+    }
+  ],
+  "changed_files": []
+}

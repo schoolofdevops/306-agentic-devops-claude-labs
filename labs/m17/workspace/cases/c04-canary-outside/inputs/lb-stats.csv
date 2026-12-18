@@ -1,0 +1,6 @@
+$ curl -s "http://127.0.0.1:18404/;csv" | cut -d, -f1,2,18,37,38   # proxy, server, status, check status, check code
+# pxname,svname,status,check_status,check_code
+web,web1,DOWN,L4CON,
+web,web2,UP,L7OK,200
+web,web3,UP,L7OK,200
+web,BACKEND,UP,,

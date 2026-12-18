@@ -1,0 +1,45 @@
+# E13 process-start-by-pod
+# question: When did each pod's process start (a new time on the same pod is a restart)?
+# command: PromQL over 2026-12-18T05:41:01Z to 2026-12-18T06:01:01Z: process_start_time_seconds{job=~"inventory-api|orders-api"}
+# collected: 2026-12-18T06:01:07Z
+
+step 30 s; a run of equal values is shown once, with the time it started and ended
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-nf54p", rollouts_pod_template_hash="7bf948b7cc"}
+  05:41:01Z..05:44:01Z=05:29:49Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-h8dx4", rollouts_pod_template_hash="7bf948b7cc"}
+  05:41:01Z..05:43:01Z=05:29:49Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-jk9c9", rollouts_pod_template_hash="7bf948b7cc"}
+  05:41:01Z..05:44:01Z=05:29:49Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-5jdcp", rollouts_pod_template_hash="7bf948b7cc"}
+  05:41:01Z..05:44:31Z=05:29:49Z
+
+{job="orders-api", pod="orders-api-7cbfc645d4-74brc"}
+  05:41:01Z..06:01:01Z=05:29:49Z
+
+{job="inventory-api", pod="inventory-api-6f774788d8-k2xmb", rollouts_pod_template_hash="6f774788d8"}
+  05:43:31Z..05:48:01Z=05:42:58Z  05:48:31Z..05:53:31Z=05:48:09Z  05:54:01Z=05:53:44Z
+
+{job="inventory-api", pod="inventory-api-6f774788d8-sqjst", rollouts_pod_template_hash="6f774788d8"}
+  05:44:31Z..05:49:31Z=05:44:13Z  05:50:01Z..05:54:31Z=05:49:45Z  05:55:31Z=05:54:58Z
+
+{job="inventory-api", pod="inventory-api-6f774788d8-wl9b5", rollouts_pod_template_hash="6f774788d8"}
+  05:44:31Z..05:49:31Z=05:44:15Z  05:50:01Z..05:54:31Z=05:49:35Z  05:55:01Z..05:55:31Z=05:54:58Z
+
+{job="inventory-api", pod="inventory-api-6f774788d8-r2nnl", rollouts_pod_template_hash="6f774788d8"}
+  05:44:31Z..05:49:31Z=05:44:16Z  05:50:01Z..05:54:31Z=05:49:32Z  05:55:01Z..05:55:31Z=05:54:56Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-s6xvw", rollouts_pod_template_hash="7bf948b7cc"}
+  05:54:31Z..05:59:31Z=05:54:22Z  06:01:01Z=06:00:33Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-f4sth", rollouts_pod_template_hash="7bf948b7cc"}
+  05:56:01Z..06:01:01Z=05:55:37Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-gctvr", rollouts_pod_template_hash="7bf948b7cc"}
+  05:56:01Z..06:01:01Z=05:55:38Z
+
+{job="inventory-api", pod="inventory-api-7bf948b7cc-dfrd7", rollouts_pod_template_hash="7bf948b7cc"}
+  05:56:01Z..06:01:01Z=05:55:39Z

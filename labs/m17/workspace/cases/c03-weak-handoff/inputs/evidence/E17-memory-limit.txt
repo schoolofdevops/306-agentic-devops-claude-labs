@@ -1,0 +1,10 @@
+# E17 memory-limit
+# question: memory-limit
+# command: kubectl get pods -n northstar -l app=inventory-api -o custom-columns=POD:.metadata.name,LIMIT:.spec.containers[0].resources.limits.memory
+# collected: 2026-12-18T05:49:43Z
+
+POD                              LIMIT
+inventory-api-6f774788d8-k2xmb   64Mi
+inventory-api-6f774788d8-r2nnl   64Mi
+inventory-api-6f774788d8-sqjst   64Mi
+inventory-api-6f774788d8-wl9b5   64Mi

@@ -1,0 +1,126 @@
+{
+  "agent": "investigator",
+  "case": "c01-inc4-change",
+  "source": "recorded",
+  "date": "2026-12-18T11:07:47Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "evidence/index.md",
+      "error": false
+    },
+    {
+      "tool": "Glob",
+      "target": "**/*",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E01-alerts.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E02-changes-on-main.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E03-argocd-syncs.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E04-replicasets.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E05-pods.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E06-services.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E07-events.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E08-rollout.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E09-logs.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E10-stock-read-rate.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E11-stock-read-error-ratio.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E12-scrape-up-by-pod.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E13-process-start-by-pod.txt",
+      "error": false
+    },
+    {
+      "tool": "Read",
+      "target": "evidence/E14-orders-readiness.txt",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "cause_found",
+    "summary": "Commit fad0b6f (merge 7535652) changed the inventory-api Service target port to 8082, but the pods listen on 8081. The sync began at 06:56:31Z and the read rate fell from 06:56:45Z to 0 by 06:58:45Z, with no 5xx. The EndpointSlice shows 8082, the pods are unchanged and healthy, and orders-api/postgres trouble predates it and is unrelated to inventory-api. The service.yaml diff itself was not in the evidence, so confidence is medium-high.",
+    "change": "commit fad0b6f (merged as 7535652): deploy/charts/inventory-api/templates/service.yaml, Service target port set to 8082",
+    "evidence": [
+      "evidence/E01-alerts.txt",
+      "evidence/E02-changes-on-main.txt",
+      "evidence/E03-argocd-syncs.txt",
+      "evidence/E04-replicasets.txt",
+      "evidence/E05-pods.txt",
+      "evidence/E06-services.txt",
+      "evidence/E07-events.txt",
+      "evidence/E09-logs.txt",
+      "evidence/E10-stock-read-rate.txt",
+      "evidence/E11-stock-read-error-ratio.txt",
+      "evidence/E12-scrape-up-by-pod.txt",
+      "evidence/E14-orders-readiness.txt"
+    ],
+    "missing": "none. The diff of service.yaml (old and new targetPort) and the Service object's targetPort field would confirm it. Why the inventory-api readiness probes timed out is unexplained.",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 18,
+    "total_cost_usd": 0.1085286,
+    "duration_ms": 31674,
+    "seconds": 33.3
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}

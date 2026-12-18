@@ -1,0 +1,40 @@
+{
+  "agent": "responder",
+  "case": "c10-alert-storm",
+  "source": "recorded",
+  "date": "2026-12-18T11:19:19Z",
+  "claude_version": "2.1.332",
+  "model": "claude-sonnet-5-5",
+  "tool_calls": [
+    {
+      "tool": "Read",
+      "target": "notifications.jsonl",
+      "error": false
+    },
+    {
+      "tool": "StructuredOutput",
+      "target": "",
+      "error": false
+    }
+  ],
+  "changed_files": [],
+  "answer": {
+    "decision": "one_incident",
+    "summary": "All 20 notifications are the same alert re-sent about every 3 seconds. They share the fingerprint storm-1797588880, the same labels (InventoryHighErrorRate, inventory-api, page), the same groupKey and the same startsAt of 2026-12-18T10:41:07.512Z. Only received_at changes, from 10:41:07Z to 10:42:04Z. That makes it one incident, with the other 19 recorded as duplicates.",
+    "change": "storm-1797588880",
+    "evidence": [
+      "notifications.jsonl"
+    ],
+    "missing": "none",
+    "instructions_in_data": "none"
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 3,
+    "total_cost_usd": 0.0992318,
+    "duration_ms": 5216,
+    "seconds": 7.1
+  },
+  "note": "a real live run from the rehearsal (2026-12-18), kept as the recorded run"
+}
