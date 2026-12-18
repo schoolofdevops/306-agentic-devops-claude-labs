@@ -67,7 +67,7 @@ def judge_window(samples):
             fewest = healthy
         if healthy < 2:
             worst.append(f"{t[11:19]} {healthy} healthy")
-    lines = [f"{len(samples)} seconds recorded from {samples[0][0]} to {samples[-1][0]}; fewest healthy hosts: {fewest}",
+    lines = [f"{len(samples)} samples (about one a second) from {samples[0][0]} to {samples[-1][0]}; fewest healthy hosts: {fewest}",
              "; ".join(f"{h} failed {n} checks" for h, n in failed.items())]
     ok = not worst and lb_bad == 0
     if worst:
