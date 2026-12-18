@@ -1,0 +1,32 @@
+# One Argo CD Application for the whole Northstar stack in the namespace northstar: the dev database (deploy/dev)
+# and both charts with their dev values, all read from main on the GitOps remote. One Application, so sync waves
+# order every resource in it. Automated sync with prune and selfHeal: main is what runs.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: northstar
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: northstar
+  sources:
+    - repoURL: file:///gitops/northstar.git
+      targetRevision: main
+      path: deploy/dev
+    - repoURL: file:///gitops/northstar.git
+      targetRevision: main
+      path: deploy/charts/orders-api
+      helm:
+        releaseName: orders-api
+        valueFiles: [values-dev.yaml]
+    - repoURL: file:///gitops/northstar.git
+      targetRevision: main
+      path: deploy/charts/inventory-api
+      helm:
+        releaseName: inventory-api
+        valueFiles: [values-dev.yaml]
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]

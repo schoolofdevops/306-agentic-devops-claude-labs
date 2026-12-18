@@ -1,0 +1,36 @@
+reverted
+merged var-strict2
+NAME        SYNC STATUS   HEALTH STATUS
+northstar   Synced        Healthy
+len(result) > 0 && result[0] < 0.144
+NAME            DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+inventory-api   4         4         4            4           11m
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+loadgen   0/0     0            0           8h
+merged 03:31:01
+--- 03:31:11 Healthy step=4 msg= stable=7bf948b7cc canary=7bf948b7cc
+{"n":"inventory-api-7ddc6f4fd-5-2","phase":"Error","m":[{"name":"canary-error-ratio","phase":"Error","v":[null,null,null,null,null]}]}
+--- 03:31:21 Paused step=1 msg=CanaryPauseStep stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-5-2","phase":"Error","m":[{"name":"canary-error-ratio","phase":"Error","v":[null,null,null,null,null]}]}
+--- 03:31:32 Paused step=1 msg=CanaryPauseStep stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-5-2","phase":"Error","m":[{"name":"canary-error-ratio","phase":"Error","v":[null,null,null,null,null]}]}
+--- 03:31:42 Progressing step=2 msg=more replicas need to be updated stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-7-2","phase":"Running","m":[{"name":"canary-error-ratio","phase":"Running","v":["[NaN]"]}]}
+--- 03:31:52 Progressing step=2 msg=more replicas need to be updated stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-7-2","phase":"Running","m":[{"name":"canary-error-ratio","phase":"Running","v":["[NaN]"]}]}
+--- 03:32:03 Degraded step=0 msg=RolloutAborted: Rollout aborted update to revision 7: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1) stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-7-2","phase":"Failed","m":[{"name":"canary-error-ratio","phase":"Failed","v":["[NaN]","[NaN]"]}]}
+--- 03:32:13 Degraded step=0 msg=RolloutAborted: Rollout aborted update to revision 7: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1) stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-7-2","phase":"Failed","m":[{"name":"canary-error-ratio","phase":"Failed","v":["[NaN]","[NaN]"]}]}
+--- 03:32:23 Degraded step=0 msg=RolloutAborted: Rollout aborted update to revision 7: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1) stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-7-2","phase":"Failed","m":[{"name":"canary-error-ratio","phase":"Failed","v":["[NaN]","[NaN]"]}]}
+--- 03:32:33 Degraded step=0 msg=RolloutAborted: Rollout aborted update to revision 7: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1) stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-7-2","phase":"Failed","m":[{"name":"canary-error-ratio","phase":"Failed","v":["[NaN]","[NaN]"]}]}
+--- 03:32:44 Degraded step=0 msg=RolloutAborted: Rollout aborted update to revision 7: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1) stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-7-2","phase":"Failed","m":[{"name":"canary-error-ratio","phase":"Failed","v":["[NaN]","[NaN]"]}]}
+--- 03:32:54 Degraded step=0 msg=RolloutAborted: Rollout aborted update to revision 7: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1) stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-7-2","phase":"Failed","m":[{"name":"canary-error-ratio","phase":"Failed","v":["[NaN]","[NaN]"]}]}
+--- 03:33:04 Degraded step=0 msg=RolloutAborted: Rollout aborted update to revision 7: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1) stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-7-2","phase":"Failed","m":[{"name":"canary-error-ratio","phase":"Failed","v":["[NaN]","[NaN]"]}]}
+
+[exited with code 0]

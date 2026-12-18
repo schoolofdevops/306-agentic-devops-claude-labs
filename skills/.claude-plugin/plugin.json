@@ -1,7 +1,7 @@
 {
   "name": "northstar-ops",
   "displayName": "Northstar ops skills pack",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Northstar's skills pack: how the team does operations work, written down as skills an agent loads when the job matches.",
   "author": {
     "name": "School of DevOps"
@@ -24,7 +24,11 @@
     "observability",
     "prometheus",
     "grafana",
-    "slo"
+    "slo",
+    "gitops",
+    "argo-cd",
+    "canary",
+    "argo-rollouts"
   ],
   "skills": [
     "./house-rules",
@@ -32,6 +36,7 @@
     "./containerise-and-chart",
     "./terraform-house-style",
     "./pipeline-builder",
-    "./observability-setup"
+    "./observability-setup",
+    "./gitops-and-canary"
   ]
 }

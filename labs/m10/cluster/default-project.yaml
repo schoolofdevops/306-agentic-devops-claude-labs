@@ -1,0 +1,15 @@
+# The "default" AppProject the orders-api Application names. In a full Argo CD install the API server creates it
+# on start; the core install has no API server, so it is created here (the same open settings as upstream's default).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+  namespace: argocd
+spec:
+  sourceRepos: ["*"]
+  destinations:
+    - server: "*"
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

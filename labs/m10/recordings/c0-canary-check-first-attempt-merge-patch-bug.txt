@@ -1,0 +1,17 @@
+  scratch namespace m10-check: inventory-api 0.1.0, 4 pods, its own load; waiting for it to be ready ...
+      canary-error-ratio: isNaN(result[0]) || result[0] < 0.144
+  1/3 release 0.2.0 (good) with traffic ...
+      aborted after 81 s; canary-error-ratio Error None, None, None, None, None
+  2/3 release 0.3.0 (bad build: 40% of reads fail) with traffic ...
+      aborted after 81 s; canary-error-ratio Error None, None, None, None, None
+  load stopped; waiting 70 s for the last minute of traffic to leave rate() ...
+  3/3 release 0.3.0 again with no traffic ...
+      aborted after 81 s; canary-error-ratio Error None, None, None, None, None
+NOT yet  a good build reaches 100%, a bad one rolls back, a quiet canary is not promoted
+        - the good release (0.2.0, with traffic) did not reach 100%: aborted
+        - bad build 0.3.0 with traffic: aborted after 81 s (RolloutAborted: Rollout aborted update to revision 4: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Error due to consecutiveError); 4 ready pods on 0.2.0
+        - bad build 0.3.0 with no traffic: aborted after 81 s (RolloutAborted: Rollout aborted update to revision 6: Step-based analysis phase error/failed: Metric "canary-error-ratio" assessed Error due to consecutiveError); 4 ready pods on 0.2.0
+m10 canary: NOT yet
+.venv/bin/python -m checkers.m10.check canary --repo ~/c306/m10/northstar  3.44s user 1.85s system 1% cpu 6:02.09 total
+
+[exited with code 0]

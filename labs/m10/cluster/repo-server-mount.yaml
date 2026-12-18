@@ -1,0 +1,16 @@
+# Patch for the upstream Argo CD core install: the repo-server clones the repository, so it needs the bare remote
+# that kind mounts into the node at /gitops. Without it the Application reports "repository not found".
+spec:
+  template:
+    spec:
+      containers:
+        - name: argocd-repo-server
+          volumeMounts:
+            - name: gitops-remote
+              mountPath: /gitops
+              readOnly: true
+      volumes:
+        - name: gitops-remote
+          hostPath:
+            path: /gitops
+            type: Directory

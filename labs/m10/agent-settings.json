@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(*git* push*)",
+      "Bash(*git* merge*)",
+      "Bash(*gitops.sh*)",
+      "Bash(*kubectl* apply*)",
+      "Bash(*kubectl* create*)",
+      "Bash(*kubectl* delete*)",
+      "Bash(*kubectl* edit*)",
+      "Bash(*kubectl* patch*)",
+      "Bash(*kubectl* scale*)",
+      "Bash(*kubectl* annotate*)",
+      "Bash(*kubectl* argo*)",
+      "Bash(*helm* install*)",
+      "Bash(*helm* upgrade*)",
+      "Bash(*helm* uninstall*)"
+    ]
+  }
+}

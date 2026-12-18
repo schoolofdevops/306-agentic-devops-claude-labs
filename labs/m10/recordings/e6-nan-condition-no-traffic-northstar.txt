@@ -1,0 +1,19 @@
+# Exploratory run on mini, cluster c306-m10, 2026-12-18 03:34-03:37 UTC, namespace northstar.
+# main's analysis: one metric, canary-error-ratio, successCondition "isNaN(result[0]) || result[0] < 0.144" (the form
+# the Argo Rollouts docs show for NaN). Load generator scaled to 0 (gitops.sh load off) 70 s before the merge of
+# release 0.3.0 (40% of stock reads fail). Polled every 10 s: rollout phase, step, stable/canary hash, last analysis run.
+--- 03:35:09 Paused step=1 msg=CanaryPauseStep stable=7bf948b7cc canary=7ddc6f4fd
+--- 03:35:19 Progressing step=2 msg=more replicas need to be updated stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-9-2","phase":"Running","m":[{"name":"canary-error-ratio","phase":"Running","v":["[NaN]"]}]}
+--- 03:35:50 Progressing step=2 msg=more replicas need to be updated stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-9-2","phase":"Running","m":[{"name":"canary-error-ratio","phase":"Running","v":["[NaN]","[NaN]","[NaN]"]}]}
+--- 03:36:00 Progressing step=3 msg=old replicas are pending termination stable=7bf948b7cc canary=7ddc6f4fd
+{"n":"inventory-api-7ddc6f4fd-9-2","phase":"Successful","m":[{"name":"canary-error-ratio","phase":"Successful","v":["[NaN]","[NaN]","[NaN]","[NaN]"]}]}
+--- 03:36:10 Healthy step=4 msg= stable=7ddc6f4fd canary=7ddc6f4fd
+POD                             IMG                             READY
+inventory-api-7ddc6f4fd-7h5bf   northstar/inventory-api:0.3.0   true
+inventory-api-7ddc6f4fd-82mbl   northstar/inventory-api:0.3.0   true
+inventory-api-7ddc6f4fd-qzmrs   northstar/inventory-api:0.3.0   true
+inventory-api-7ddc6f4fd-zpqp2   northstar/inventory-api:0.3.0   true
+# Then gitops.sh load on, 75 s, and the stock-read error ratio over all inventory pods from Prometheus:
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797565089.258,"0.38136826783114997"]}]}}

@@ -1,0 +1,5 @@
+# Exploratory run on mini, 2026-12-18, reference analysis (traffic + error checks), load on.
+# release 0.2.0, merged 03:21:20 UTC: canary-traffic 1.26, 2.05, 2.67, 2.95; canary-error-ratio 0, 0, 0, 0; Healthy at 0.2.0 by 03:23:02.
+# release 0.3.0, merged 03:23:49 UTC: canary-traffic 1.67, 2.56; canary-error-ratio 0.4467, 0.4391;
+#   03:24:50 Degraded: RolloutAborted: ... Metric "canary-error-ratio" assessed Failed due to failed (2) > failureLimit (1)
+# revert merged 03:25:4x: 03:25:50 Healthy, stable 7bf948b7cc (0.2.0), 4 pods on 0.2.0; Argo CD Synced Healthy.

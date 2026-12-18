@@ -1,0 +1,29 @@
+# Steady customer traffic for the canary to be judged on: stock reads of four products, about 10 a second in all,
+# each with a 2-second timeout (without one, a read can hang on a pod that is being replaced, and the traffic
+# stops exactly during a rollout). gitops.sh load off scales it to 0; load on scales it back to 1.
+apiVersion: v1
+kind: Namespace
+metadata: {name: loadgen}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: loadgen, namespace: loadgen}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: loadgen}}
+  template:
+    metadata: {labels: {app: loadgen}}
+    spec:
+      containers:
+        - name: loadgen
+          image: curlimages/curl:8.11.1
+          command: [/bin/sh, -c]
+          args:
+            - |
+              while true; do
+                for id in PROD-001 PROD-002 PROD-003 PROD-004; do
+                  curl -s -m 2 -o /dev/null http://inventory-api.northstar:8081/api/v1/products/$id
+                done
+                sleep 0.3
+              done
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 32Mi}}

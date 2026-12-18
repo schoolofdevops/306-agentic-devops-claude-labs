@@ -1,0 +1,9 @@
+# One node, the GitOps remote mounted in. gitops.sh replaces __REMOTE__ with the remote's real path (under $HOME:
+# Docker Desktop and Rancher Desktop share $HOME into their VM; a path under /tmp mounts as an empty folder).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: __REMOTE__
+        containerPath: /gitops/northstar.git

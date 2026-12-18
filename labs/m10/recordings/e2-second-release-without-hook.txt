@@ -1,0 +1,16 @@
+# Exploratory run on mini, cluster c306-m10, 2026-12-17/18. main had no waves (solution/m9 charts as they are).
+# A reviewed merge set orders-api's image.tag to 0.1.1 (the same image, retagged) and Argo CD was asked to refresh.
+# Copied from the terminal (kubectl get application northstar -o jsonpath=... and the syncResult), shortened with ...
+OutOfSync Healthy Running
+one or more synchronization tasks completed unsuccessfully, reason: error when patching "/dev/shm/175457588": Job.batch "orders-api-migrate-1" is invalid: spec.template: Invalid value: {...,"Image":"northstar/orders-api:0.1.1",...}: field is immutable. Retrying attempt #2 at 2026-12-17T19:34:20Z.
+...
+Deployment/orders-api Synced deployment.apps/orders-api unchanged
+...
+Job/orders-api-migrate-1 SyncFailed error when patching "/dev/shm/175457588": Job.batch "orders-api-migrate-1" is invalid: spec.template: ... field is immutable
+NAME                                 READY   STATUS      RESTARTS   AGE
+pod/inventory-api-5b9f587464-hk8cs   1/1     Running     0          2m59s
+pod/orders-api-7777bf6574-n4h99      1/1     Running     0          25s
+pod/orders-api-migrate-1-nwzqm       0/1     Completed   3          2m59s
+pod/postgres-0                       1/1     Running     0          2m59s
+# orders-api-7777bf6574 is the new version (0.1.1), started 25 s earlier; the migration Job still ran 0.1.0's run from
+# the first sync. "Deployment/orders-api ... unchanged" is the second attempt's line: the first attempt had applied it.

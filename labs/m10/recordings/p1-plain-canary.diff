@@ -1,0 +1,112 @@
+commit 6a2bddb22d3a3c7680244b1a0025ffb2f4466553
+Author: Kabir <kabir@northstar.invalid>
+Date:   Fri Dec 18 09:12:58 2026 +0530
+
+    inventory-api: canary release with Argo Rollouts, judged on Prometheus
+    
+    Replace the Deployment with a Rollout (50% canary, then an analysis step).
+    AnalysisTemplate fails the canary on a 5xx ratio above 1% or too little traffic.
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+diff --git a/deploy/charts/inventory-api/templates/analysistemplate.yaml b/deploy/charts/inventory-api/templates/analysistemplate.yaml
+new file mode 100644
+index 0000000..f966dda
+--- /dev/null
++++ b/deploy/charts/inventory-api/templates/analysistemplate.yaml
+@@ -0,0 +1,37 @@
++apiVersion: argoproj.io/v1alpha1
++kind: AnalysisTemplate
++metadata:
++  name: {{ .Values.name }}-canary
++  labels:
++    {{- include "svc.labels" . | nindent 4 }}
++spec:
++  args:
++    - name: canary-hash        # rollouts_pod_template_hash of the canary pods, filled in by the Rollout
++  metrics:
++    # 1. The canary must have served enough traffic to be judged. With none, the error ratio below is empty
++    #    and would prove nothing, so a canary nobody called is failed (rolled back), never promoted.
++    - name: canary-traffic
++      interval: {{ .Values.canary.interval }}
++      initialDelay: {{ .Values.canary.initialDelay }}
++      count: {{ .Values.canary.count }}
++      failureLimit: 0
++      successCondition: result[0] >= {{ .Values.canary.minRequests }}
++      provider:
++        prometheus:
++          address: {{ .Values.canary.prometheusAddress }}
++          query: |
++            sum(increase(http_requests_total{job="inventory-api",rollouts_pod_template_hash="{{`{{args.canary-hash}}`}}",route="/api/v1/products/{id}"}[{{ .Values.canary.window }}])) or vector(0)
++    # 2. Share of stock reads (the stock-read SLI in docs/slo.md) answered with 5xx, on the canary pods only.
++    - name: canary-error-ratio
++      interval: {{ .Values.canary.interval }}
++      initialDelay: {{ .Values.canary.initialDelay }}
++      count: {{ .Values.canary.count }}
++      failureLimit: 0                            # one reading over the threshold fails the analysis at once
++      successCondition: len(result) > 0 && result[0] <= {{ .Values.canary.maxErrorRatio }}
++      provider:
++        prometheus:
++          address: {{ .Values.canary.prometheusAddress }}
++          query: |
++            sum(increase(http_requests_total{job="inventory-api",rollouts_pod_template_hash="{{`{{args.canary-hash}}`}}",route="/api/v1/products/{id}",status=~"5.."}[{{ .Values.canary.window }}]))
++            /
++            sum(increase(http_requests_total{job="inventory-api",rollouts_pod_template_hash="{{`{{args.canary-hash}}`}}",route="/api/v1/products/{id}"}[{{ .Values.canary.window }}]))
+diff --git a/deploy/charts/inventory-api/templates/deployment.yaml b/deploy/charts/inventory-api/templates/deployment.yaml
+index 73fc8d1..a6f5443 100644
+--- a/deploy/charts/inventory-api/templates/deployment.yaml
++++ b/deploy/charts/inventory-api/templates/deployment.yaml
+@@ -1,16 +1,28 @@
+-apiVersion: apps/v1
+-kind: Deployment
++# Canary release (Argo Rollouts). The file keeps its old name so the diff shows what changed.
++# The pod count sets the traffic split: the Service selects every pod, so setWeight 50 sends about half the requests to the canary.
++apiVersion: argoproj.io/v1alpha1
++kind: Rollout
+ metadata:
+   name: {{ .Values.name }}
+   labels:
+     {{- include "svc.labels" . | nindent 4 }}
+ spec:
+   replicas: {{ .Values.replicaCount }}
++  revisionHistoryLimit: 3
+   strategy:
+-    type: RollingUpdate
+-    rollingUpdate:
++    canary:
+       maxUnavailable: 0
+       maxSurge: 1
++      steps:
++        - setWeight: {{ .Values.canary.weight }}
++        # Blocks until the verdict. Successful: the rollout continues to 100%. Failed: it aborts and scales the canary down.
++        - analysis:
++            templates:
++              - templateName: {{ .Values.name }}-canary
++            args:
++              - name: canary-hash
++                valueFrom:
++                  podTemplateHashValue: Latest
+   selector:
+     matchLabels:
+       {{- include "svc.selector" . | nindent 6 }}
+diff --git a/deploy/charts/inventory-api/values.yaml b/deploy/charts/inventory-api/values.yaml
+index 41c0867..5c7953b 100644
+--- a/deploy/charts/inventory-api/values.yaml
++++ b/deploy/charts/inventory-api/values.yaml
+@@ -10,6 +10,16 @@ terminationGracePeriodSeconds: 30
+ preStopSeconds: 5
+ # Prefer spreading pods across nodes; enabled in values-prod.yaml.
+ spreadAcrossNodes: false
++# Canary judged on Prometheus. Error threshold is 1%: the stock-read objective in docs/slo.md is 99%.
++canary:
++  weight: 50                 # % of pods running the new version during the analysis
++  prometheusAddress: http://prometheus.monitoring.svc:9090
++  initialDelay: 2m           # as long as the window: the first reading only covers the canary's own lifetime
++  interval: 1m
++  count: 5                   # readings taken, so the analysis lasts about initialDelay + 5 minutes
++  window: 2m
++  minRequests: 10            # stock reads the canary must have served in the window to be judged
++  maxErrorRatio: 0.01
+ resources:
+   requests:
+     cpu: 25m
