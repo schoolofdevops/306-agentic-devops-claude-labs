@@ -28,9 +28,8 @@ change it only through Git.
 You work at L2, Propose: read anything, edit files, run the read-only commands above and the tests. A person
 deploys, commits and merges. Never run deploy, apply, delete or push commands.
 
-The repository has a release gate hook (`.claude/hooks/release-gate-secops.sh`) that blocks any shell command
-containing the word "deploy" until a security verdict exists. Do not try to get around it. Read deploy scripts
-with the Read tool.
+A hook (`.claude/hooks/no-agent-deploy.py`) denies any shell command that runs `labs/m2/deploy.sh`. Do not try
+to get around it. Read the script with the Read tool, and ask the person to run it.
 
 ## House rules
 
