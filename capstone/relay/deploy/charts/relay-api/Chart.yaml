@@ -1,0 +1,6 @@
+apiVersion: v2
+name: relay-api
+description: relay api, the HTTP API that queues webhook deliveries in Redis
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

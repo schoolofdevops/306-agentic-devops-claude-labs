@@ -4,3 +4,4 @@ team/ export-ignore
 audits/ export-ignore
 responder/ export-ignore
 exam/ export-ignore
+capstone/ export-ignore

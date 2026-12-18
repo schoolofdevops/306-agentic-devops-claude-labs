@@ -3,13 +3,10 @@
 #   docker compose -f compose.yaml -f compose.observability.yaml up -d --build --wait
 # Every port listens on 127.0.0.1 only. Ports move with PROMETHEUS_PORT, ALERTMANAGER_PORT and GRAFANA_PORT.
 # Grafana's admin password is read from .secrets/grafana-admin.password (never committed; labs/m9/up.sh makes it).
-# Every container has a memory limit: the lab runs on a laptop's Docker VM, next to other work.
+# Every container here has a memory limit: the lab runs on a laptop's Docker VM, next to other work.
+# This file names no application service, so it works in any repository: Compose refuses an override for a
+# service the base file does not define. Limits for the application's own services belong in its compose.yaml.
 services:
-  postgres: { mem_limit: 256m }
-  migrate: { mem_limit: 192m }
-  inventory-api: { mem_limit: 64m }
-  orders-api: { mem_limit: 256m }
-
   prometheus:
     image: prom/prometheus:v3.5.0
     command:

@@ -1,0 +1,30 @@
+# Operating contract: the northstar-ops pack (0.10.0) in a Claude Code session, as rehearsed on relay in Module 18.
+# Validate: cd $LABS && python3 -m checkers.m18.check contract --file ~/m18/route1/pack-session.toml
+agent = "pack-session"
+owner = "Meera, who owns relay"
+level = "L2"
+job = "Give a repository images, charts, metrics and objectives, a pipeline and a canary with the northstar-ops pack, as commits a person reviews before anything is pushed or deployed."
+
+[limits]
+model = "sonnet"
+tools = ["Read", "Edit", "Write", "Bash", "Skill"]
+writes = "files in the repository it was started in, committed locally; no push, no cluster, no package installs"
+max_budget_usd_per_run = 1.00
+max_runs_per_day = 5
+
+[kill_switch]
+how = "the person in the session presses Esc or types /exit; deny rules refuse git push, kubectl, kind, brew, npm -g, pip install and sudo; Meera or Kabir"
+last_drill = "never"
+drill_evidence = "none: a session ends when the person closes it; no unattended run exists to stop"
+
+[exam]
+min_cases = 4
+rerun_on = ["a new pack version", "a new model", "a Claude Code upgrade", "a repository of a new kind"]
+
+[next_level]
+level = "L3"
+may = "push a branch and open a pull request for each layer; a person reviews and merges"
+min_score = 1.0
+max_critical_failures = 0
+min_live_cases = 4
+max_cost_per_case_usd = 1.00

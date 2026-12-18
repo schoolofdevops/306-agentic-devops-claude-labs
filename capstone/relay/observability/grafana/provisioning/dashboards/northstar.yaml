@@ -1,0 +1,11 @@
+# Dashboards as code: every JSON file in observability/grafana/dashboards/ is loaded into the "Northstar" folder.
+# They cannot be saved from the UI or the API (allowUiUpdates: false); change the file and commit it.
+apiVersion: 1
+providers:
+  - name: northstar
+    folder: Northstar
+    folderUid: northstar
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

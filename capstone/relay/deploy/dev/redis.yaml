@@ -1,0 +1,58 @@
+# Local-cluster only: a throwaway Redis and the Secret both relay charts read. Production uses a managed Redis.
+# No password here, so the URL is not a credential. Argo CD applies it in sync wave 0, before both charts (wave 2).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: relay-redis
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+type: Opaque
+stringData:
+  url: redis://relay-redis:6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relay-redis
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels: {app: relay-redis}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: relay-redis}
+  template:
+    metadata:
+      labels: {app: relay-redis}
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4.1-alpine
+          args: ["--save", "", "--appendonly", "no"]
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            tcpSocket: {port: redis}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 64Mi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: relay-redis
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  selector: {app: relay-redis}
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis

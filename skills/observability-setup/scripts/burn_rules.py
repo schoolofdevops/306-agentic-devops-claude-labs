@@ -19,6 +19,12 @@ The four alerts per objective follow the multi-window, multi-burn-rate table in 
     ticket    -      1d           2h            3       10%
     ticket    -      3d           6h            1       10%
 
+A queue has a fifth alert, only for an objective that states `max_age_seconds` (the longest a job may wait, taken
+from the objective, e.g. "99% of deliveries leave within 60 s") and `age` (the gauge of the oldest waiting item's age):
+
+    page      backlog  age > max_age_seconds for the fast-burn short window   (a stopped worker: the age only grows)
+    page      backlog  the age gauge is absent for that window               (the process that exports it is gone)
+
 `time_scale` divides every window (12 turns 1h into 5m) so a lab can watch an alert fire in minutes. It is a
 LAB setting: in production it is 1. The rules file says which scale made it.
 
@@ -92,10 +98,19 @@ def load_spec_text(text):
             raise SpecError(f"{label}: objective {obj} is outside 0.9 to 0.9999 (1.0 leaves no error budget)")
         if obj > 0.9999:
             raise SpecError(f"{label}: objective {obj} is above 0.9999; nothing here can measure it")
+        if ("age" in slo) != ("max_age_seconds" in slo):
+            raise SpecError(f"{label}: age (the selector of the oldest-item-age gauge) and max_age_seconds (the longest "
+                            f"a job may wait, from the objective) go together: give both or neither")
+        if "max_age_seconds" in slo:
+            m = slo["max_age_seconds"]
+            if isinstance(m, bool) or not isinstance(m, (int, float)) or m <= 0:
+                raise SpecError(f"{label}: max_age_seconds must be a positive number of seconds")
+            if not str(slo["age"]).strip():
+                raise SpecError(f"{label}: age is empty")
         if ("errors" in slo) == ("good" in slo):
             raise SpecError(f"{label}: give errors or good (one of them): errors counts failed events, good counts "
                             f"events that met the objective (a latency bucket)")
-        for key in ("total", "errors", "good"):
+        for key in ("total", "errors", "good", "age"):
             if key not in slo:
                 continue
             sel = slo[key]
@@ -199,6 +214,40 @@ def render_rules(spec, source):
                 f"          windows: \"{a['prod_long']} and {a['prod_short']} in production; {lw} and {sw} at lab time "
                 f"scale {scale}\"",
             ]
+        if "age" in slo:
+            hold = fmt_duration(TABLE[0][3] / scale)  # the fast-burn short window
+            limit = num(slo["max_age_seconds"])
+            base = camel(slo["name"])
+            common = [
+                "        labels:",
+                "          severity: page",
+                "          burn: backlog",
+                f"          slo: {slo['name']}",
+                f"          service: {slo['service']}",
+            ]
+            notes = [
+                f"          user_action: \"{slo['user_action']}\"",
+                f"          code_path: \"{slo['code_path']}\"",
+                f"          objective: \"no job waits longer than {limit}s\"",
+            ]
+            lines += [
+                f"      - alert: {base}BacklogStale",
+                f"        # the oldest waiting item is older than {limit}s (max_age_seconds) for {hold}: the consumer is stopped or stuck",
+                f"        expr: max({slo['age']}) > {limit}",
+                f"        for: {hold}",
+                *common,
+                "        annotations:",
+                f"          summary: \"{slo['name']}: the oldest waiting item is older than {limit}s\"",
+                *notes,
+                f"      - alert: {base}BacklogUnmeasured",
+                f"        # nothing exports the age gauge for {hold}: the backlog is not being measured",
+                f"        expr: absent({slo['age']})",
+                f"        for: {hold}",
+                *common,
+                "        annotations:",
+                f"          summary: \"{slo['name']}: the backlog age is not exported\"",
+                *notes,
+            ]
     return "\n".join(lines) + "\n"
 
 
@@ -219,6 +268,10 @@ def explain(spec, error_rate=None):
             line = (f"  {a['severity']:<8} {a['burn']:<5} {a['factor']:>6g}  {a['threshold']:>9.2%}  {win:<12}  "
                     f"{prod:<13}  {a['budget_spent']:.0%}")
             out.append(line)
+        if "age" in slo:
+            hold = fmt_duration(TABLE[0][3] / spec["time_scale"])
+            out.append(f"  backlog: page when the oldest waiting item is older than {num(slo['max_age_seconds'])}s "
+                       f"for {hold} (max_age_seconds), or when the age gauge is absent for {hold}")
         if error_rate is not None:
             fast = alert_plan(slo, spec)[0]
             t = seconds_to_fire(fast, error_rate)
@@ -255,7 +308,8 @@ def main(argv=None):
         if args.out:
             Path(args.out).parent.mkdir(parents=True, exist_ok=True)
             Path(args.out).write_text(text)
-            print(f"wrote {args.out}: {len(spec['slo'])} objectives, {4 * len(spec['slo'])} alerts")
+            print(f"wrote {args.out}: {len(spec['slo'])} objectives, "
+                  f"{sum(4 + 2 * ('age' in s) for s in spec['slo'])} alerts")
         else:
             sys.stdout.write(text)
         return 0

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: relay-worker
+description: relay worker, the queue worker that posts deliveries to their targets, with retries
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

@@ -26,6 +26,33 @@ attempts that were fast enough instead: `good` is the histogram bucket at the th
 which must be a bucket boundary the service really exports) and `total` is the histogram's `..._count` with the same
 labels. The script turns `good` into `1 - good/total`.
 
+## A queue's freshness objective
+
+An outcome objective on a worker counts jobs that end, so a stopped worker leaves it silent: nothing ends, so no
+error ratio burns. Bound the backlog in an entry of its own with two more fields:
+
+```toml
+[[slo]]
+name = "delivery-freshness"
+service = "relay-worker"
+user_action = "a queued delivery leaves relay promptly"
+code_path = "src/worker.ts:runOnce"
+objective = 0.99
+total = '...'                 # the outcome counter, as above (still required)
+errors = '...'
+age = 'relay_backlog_oldest_age_seconds{job="relay-api"}'   # a gauge from a process that outlives the worker
+max_age_seconds = 60          # the longest a job may wait: the person's promise
+why = "..."
+```
+
+`age` and `max_age_seconds` go together. `max_age_seconds` is the number the person gives for "how long may a job wait
+before the customer notices": ask for it, say in `why` where it comes from, and do not pick it from the backoff or
+the poll interval. The script adds two alerts, both `severity: page`, `burn: backlog`, held for the fast-burn short
+window (5m in production, 25s at `time_scale = 12`):
+
+- `<Name>BacklogStale`: `max(age) > max_age_seconds`. A stopped or stuck worker pages through this.
+- `<Name>BacklogUnmeasured`: `absent(age)`. The process that exports the gauge is gone or cannot read the queue.
+
 ## Choosing, in this order
 
 1. **The user action.** What does a customer do that the business cannot afford to fail? Find the route that serves

@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.m18/
+.secrets/

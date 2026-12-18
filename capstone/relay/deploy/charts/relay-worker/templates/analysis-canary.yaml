@@ -1,0 +1,4 @@
+{{- /* Generated file, included verbatim: Helm must not template it ({{args.canary-hash}} is for Argo Rollouts).
+       Regenerate with canary_analysis.py; never edit analysis/canary.yaml by hand. It has no sync-wave, so it
+       applies in wave 0, before the Rollout in wave 2 that names it. */ -}}
+{{ .Files.Get "analysis/canary.yaml" }}
