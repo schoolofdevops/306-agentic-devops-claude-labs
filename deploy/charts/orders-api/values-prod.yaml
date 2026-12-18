@@ -1,0 +1,19 @@
+replicaCount: 2
+# Soft spread across nodes: a one-node cluster still schedules.
+spreadAcrossNodes: true
+image:
+  # Placeholder: replace with the real registry before install.
+  repository: REGISTRY_HOST/northstar/orders-api
+  pullPolicy: IfNotPresent
+secrets:
+  # Must exist in the namespace before install (created out-of-band).
+  existingSecret: northstar-secrets
+database:
+  # Placeholder: managed database host, supplied by the platform team.
+  host: MANAGED_DB_HOST
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 384Mi
