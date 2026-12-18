@@ -24,7 +24,7 @@ From Ana to Kabir. Written 07:55 UTC.
 ## Still open for the next shift
 
 - INC-2412: checkout 5xx is still at about 4% and the alert pages hourly (next expected about 08:09). Rolling back did not clear it, so 1.14.0 may not be the only cause. Investigate it fresh, and check what else changed around 02:00 or 04:00, such as the payment provider or orders-db. Meera is to review the retry change and 1.14.1 before it goes anywhere. ([reopened](exports/tickets.csv#L17) · [alert 07:09](exports/alerts.csv#L18) · [chat 03:11](exports/chat-ops.txt#L29))
-- Acme Pay PI-7731 (Identified, started 03:55 UTC): delayed authorization webhooks in the EU, a likely cause of INC-2412's checkout errors; next update by 09:00 UTC ([console](http://localhost:8613/incidents/PI-7731.html))
+- Acme Pay PI-7731 (Identified, started 03:55 UTC): delayed authorization webhooks in the EU, a possible contributing cause of INC-2412 (timing only; correlation unconfirmed); next update by 09:00 UTC ([console](http://localhost:8613/incidents/PI-7731.html))
 - INC-2414: renew the status.northstar.example certificate before 2026-12-27. It is assigned to you. ([source](exports/tickets.csv#L23))
 - OPS-883: find out why the backup retention job stopped on Dec 9. Until then the backup volume can fill again, so check it before tonight's backup. ([source](exports/tickets.csv#L21))
 - OPS-882: add logrotate for nginx on all web hosts. web1 is at 64% and web3 at 58%, so they could fill the same way web2 did. ([source](exports/tickets.csv#L12))

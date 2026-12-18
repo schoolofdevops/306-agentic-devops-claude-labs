@@ -1,0 +1,5 @@
+time,alertname,severity,service,state,summary
+2026-12-18T08:09:00Z,OrdersCheckoutErrorBudgetBurn,page,orders-api,firing,checkout 5xx 4.1% (repeat: still firing)
+2026-12-18T08:14:00Z,PostgresReplicationLagHigh,warning,orders-db,firing,replica lag 38s
+2026-12-18T08:31:00Z,OrdersCheckoutErrorBudgetBurn,page,orders-api,firing,checkout 5xx 4.3% (repeat: still firing)
+2026-12-18T08:33:00Z,PostgresReplicationLagHigh,warning,orders-db,resolved,replica lag 2s
