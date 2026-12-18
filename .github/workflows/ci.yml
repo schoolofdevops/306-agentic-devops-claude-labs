@@ -130,3 +130,23 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" $GITLEAKS_IMAGE git --no-banner --redact
              --config /repo/security/gitleaks.toml --gitleaks-ignore-path /repo/security/gitleaksignore
              --log-opts=HEAD /repo
+
+  # 7. Image scan
+  image-scan:
+    name: image scan
+    needs: [images]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: images }
+      - run: docker load -i images.tar
+      - name: trivy, HIGH and CRITICAL in images
+        run: |
+          rc=0
+          for i in orders-api inventory-api; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/src" -w /src $TRIVY_IMAGE \
+              image --severity HIGH,CRITICAL --ignore-unfixed --ignorefile security/trivyignore --exit-code 1 \
+              --no-progress northstar/$i:ci || rc=1
+          done
+          exit $rc
