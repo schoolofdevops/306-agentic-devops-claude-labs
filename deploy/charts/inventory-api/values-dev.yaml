@@ -1,4 +1,5 @@
 # kind
-replicaCount: 1
+# 4 pods so one canary pod is 25% of traffic (no service mesh)
+replicaCount: 4
 image:
   pullPolicy: IfNotPresent

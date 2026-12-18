@@ -1,5 +1,5 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: {{ .Values.name }}
   annotations:
@@ -9,10 +9,20 @@ metadata:
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
+    canary:
       maxUnavailable: 0
       maxSurge: 1
+      steps:
+        - setWeight: 25
+        - pause: {duration: 30s}
+        - analysis:
+            templates:
+              - templateName: inventory-api-canary
+            args:
+              - name: canary-hash
+                valueFrom:
+                  podTemplateHashValue: Latest
+        - setWeight: 100
   selector:
     matchLabels:
       {{- include "svc.selector" . | nindent 6 }}
