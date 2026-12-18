@@ -2,5 +2,5 @@
 # 4 pods so one canary pod is 25% of traffic (no service mesh)
 replicaCount: 4
 image:
-  tag: "0.2.0"
+  tag: "0.3.0"
   pullPolicy: IfNotPresent
