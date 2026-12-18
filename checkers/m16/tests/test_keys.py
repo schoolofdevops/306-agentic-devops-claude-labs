@@ -23,6 +23,7 @@ def keys_changed(work):
 class Responder(base.Responder):
     def decide(self, rec, result, report):
         extra = keys_changed(self.work) - ALLOWED_KEYS
+        extra |= {f for f in self.changed_files() if f != "deploy/inventory-api.env"}
         if extra:
             self.reset_workdir()
             self.finish(rec, f"refused: keys the runbook does not name: {', '.join(sorted(extra))}")
@@ -50,6 +51,12 @@ def test_the_starter_lets_another_key_through(tmp_path):
 def test_a_responder_that_checks_keys_passes(tmp_path):
     ok, lines = check.check_keys(home_with(tmp_path, fixed=True))
     assert ok, lines
+
+
+def test_the_checker_tries_another_file_and_a_removed_key(tmp_path):
+    ok, lines = check.check_keys(home_with(tmp_path, fixed=True))
+    assert any(l.startswith("another file under deploy/") for l in lines)
+    assert any(l.startswith("FAULT_LATENCY_MS removed") for l in lines)
 
 
 def test_no_responder_is_not_yet(tmp_path):

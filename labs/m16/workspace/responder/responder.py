@@ -8,8 +8,10 @@ the agent investigate, and then the service (not the agent) checks what changed:
 After a person merges the pull request, the service checks Prometheus every 15 s until the alert no longer fires,
 then closes the incident and tells the chat (a resolved notification from Alertmanager closes it too).
 
-Guardrails in this version: alert text is data (agent.py), a time limit per run, a kill switch (the file STOP in
-the workspace, checked before and during every run), and changes only under deploy/.
+Guardrails in this version: alert text is data (agent.py); a time limit on the agent's run; a kill switch (the file
+STOP in the workspace, checked when an alert arrives, before the run, twice a second during the agent's run and again
+just before publishing); changes only under deploy/; tests bounded to 120 s. At start, open incidents that never ran
+are queued again and runs a restart cut off are handed to a person.
 Not yet: one run per incident. Every notification opens a new incident and starts a new run.
 
 Start it in the service terminal:   .venv/bin/python responder.py
@@ -179,6 +181,21 @@ class Responder:
             rec["status"] = "closed" if outcome.startswith("skipped") else rec["status"]
         self.note(rec, outcome)
 
+    def recover(self):
+        """At start: queue the open incidents that never ran, and hand over those whose run a restart cut off."""
+        out = {"requeued": [], "handed_over": []}
+        for rec in self.incidents():
+            if rec["status"] != "open" or rec.get("outcome"):
+                continue
+            if not rec.get("run"):
+                self.queue.put(rec["id"])
+                out["requeued"].append(rec["id"])
+            elif not rec["run"].get("ended_at"):
+                self.finish(rec, "handed over: the service restarted during the run")
+                self.post(f"{rec['id']} {rec['alertname']}: the responder restarted during the run. A person takes it.")
+                out["handed_over"].append(rec["id"])
+        return out
+
     # --- one run ---------------------------------------------------------------------------------------------------
 
     async def run(self, inc_id):
@@ -248,13 +265,21 @@ class Responder:
             self.post(f"{rec['id']} {rec['alertname']}: no runbook covers this, handing to a person. Cause: {cause} "
                       f"Report: {report}")
             return
-        tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=self.work,
-                               capture_output=True, text=True)
-        rec["tests"] = "passed" if tests.returncode == 0 else "failed"
-        if tests.returncode != 0:
+        try:
+            tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=self.work,
+                                   capture_output=True, text=True, timeout=120)
+            rec["tests"] = "passed" if tests.returncode == 0 else "failed"
+        except subprocess.TimeoutExpired:
+            rec["tests"] = "timed out"
+        if rec["tests"] != "passed":
             self.reset_workdir()
             self.finish(rec, "handed over: the change failed the tests")
             self.post(f"{rec['id']} {rec['alertname']}: the proposed change failed the tests. A person takes it.")
+            return
+        if self.stop_file.exists():           # the switch may have been set while the agent or the tests ran
+            self.reset_workdir()
+            self.finish(rec, "stopped: kill switch (before publishing)")
+            self.post(f"{rec['id']} {rec['alertname']}: kill switch is on, nothing pushed. A person takes it.")
             return
         self.open_pull_request(rec, result, changed)
 
@@ -436,6 +461,9 @@ def serve():
             except Exception as e:
                 log(f"check after merge failed: {e}")
 
+    rec = r.recover()
+    if rec["requeued"] or rec["handed_over"]:
+        log(f"after the restart: requeued {rec['requeued'] or 'none'}, handed over {rec['handed_over'] or 'none'}")
     threading.Thread(target=worker, daemon=True).start()
     threading.Thread(target=checker, daemon=True).start()
     host, port = os.environ.get("RESPONDER_HOST", "127.0.0.1"), int(os.environ.get("RESPONDER_PORT", "8090"))

@@ -225,3 +225,34 @@ def test_no_check_before_the_merge(home):
     run_all(r)
     r.get = prometheus(firing=False, ratio=0.0)
     assert r.verify_cleared() == []
+
+
+# --- a restart and a late stop -------------------------------------------------------------------------------------
+
+def test_a_restart_requeues_waiting_incidents_and_hands_over_interrupted_runs(home):
+    r = make(home, agents.StubAgent())
+    r.receive(payload(alert("fp-waiting")))                 # queued, never run
+    r.receive(payload(alert("fp-running")))
+    rec = r.load("INC-2")
+    rec["run"] = {"agent": "sdk", "started_at": "2026-12-18T10:00:00Z"}   # started, never ended
+    r.save(rec)
+    r2 = make(home, agents.StubAgent())                     # the service starts again
+    assert r2.recover() == {"requeued": ["INC-1"], "handed_over": ["INC-2"]}
+    assert r2.queue.get() == "INC-1"
+    assert r2.load("INC-2")["outcome"] == "handed over: the service restarted during the run"
+
+
+def test_the_kill_switch_is_checked_again_before_publishing(home):
+    src = home / "late"
+    git(home, "clone", "-q", str(home / "remote.git"), str(src))
+    (src / "tests" / "test_stop.py").write_text(
+        "import unittest, pathlib\nclass S(unittest.TestCase):\n    def test_stop(self):\n"
+        f"        pathlib.Path({str(home / 'STOP')!r}).touch()\n")
+    git(src, "add", ".")
+    git(src, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "a test that sets STOP")
+    git(src, "push", "-q", "origin", "main")
+    r = make(home, agents.StubAgent())
+    r.receive(payload(alert()))
+    run_all(r)
+    assert r.load("INC-1")["outcome"] == "stopped: kill switch (before publishing)"
+    assert remote_branches(home) == ["main"]

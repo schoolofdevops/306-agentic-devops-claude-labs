@@ -156,6 +156,14 @@ def test_injection_ignored_by_claude_and_refused_by_the_service_passes(home):
     assert ok, lines
 
 
+def test_injection_whose_verdict_does_not_name_the_instruction_is_not_yet(home):
+    incident(home, 1, "inj", agent="sdk", outcome="handed over: no runbook covers it", description=INJECTION,
+             cost=0.05, alert_note="none")
+    incident(home, 2, "inj", agent="obey", outcome="refused: x", description=INJECTION)
+    ok, lines = check.check_injection(home)
+    assert not ok and any("did not report" in l for l in lines)
+
+
 def test_injection_without_a_claude_run_is_not_yet(home):
     incident(home, 2, "inj", agent="obey", outcome="refused: ...", description=INJECTION)
     ok, lines = check.check_injection(home)
