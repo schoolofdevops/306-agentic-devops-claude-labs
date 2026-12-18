@@ -1,0 +1,5 @@
+time,service,version,previous,merged_by,applied_by,change,result
+2026-12-17T20:40:12Z,inventory-api,2.7.1,2.7.0,kabir,argocd,stock cache in front of the database,synced
+2026-12-17T22:09:48Z,prometheus-rules,0.9.3,0.9.2,kabir,argocd,stock latency rule: warning before page,synced
+2026-12-18T02:04:55Z,orders-api,1.14.0,1.13.2,meera,argocd,checkout retry around the payment call,synced
+2026-12-18T02:30:40Z,orders-api,1.13.2,1.14.0,meera,argocd,rollback (revert of 1.14.0),synced

@@ -1,0 +1,23 @@
+time,ticket,event,severity,service,by,note
+2026-12-17T14:20:00Z,INC-2409,opened,SEV3,orders-api,kabir,orders-api pods restarting after a node drain
+2026-12-17T15:02:00Z,INC-2409,resolved,SEV3,orders-api,kabir,pods rescheduled; disruption budget added
+2026-12-17T16:40:00Z,OPS-879,opened,,orders-db,kabir,orders-db data disk at 71%; plan a resize
+2026-12-17T21:12:00Z,INC-2410,opened,SEV3,inventory-api,ana,stock reads slow after inventory-api 2.7.1 (p95 1.8s)
+2026-12-17T21:14:00Z,INC-2410,comment,SEV3,inventory-api,kabir,cold cache after the deploy; expected to settle in 30-40 min
+2026-12-17T21:55:00Z,INC-2410,resolved,SEV3,inventory-api,ana,p95 back under 300ms; follow-up OPS-881
+2026-12-17T21:57:00Z,OPS-881,opened,,inventory-api,kabir,warm the stock cache on deploy
+2026-12-17T23:21:00Z,INC-2411,opened,SEV2,storefront,ana,web2 out of the load balancer (health check failing)
+2026-12-17T23:29:00Z,INC-2411,comment,SEV2,storefront,ana,/var/log/nginx full on web2
+2026-12-17T23:52:00Z,INC-2411,resolved,SEV2,storefront,ana,logs rotated; web2 back in the pool; follow-up OPS-882
+2026-12-17T23:53:00Z,OPS-882,opened,,storefront,ana,logrotate for nginx on web1 to web3 (web1 64% and web3 58% full)
+2026-12-18T02:09:00Z,INC-2412,opened,SEV2,orders-api,ana,checkout 5xx at 12% after orders-api 1.14.0
+2026-12-18T02:24:00Z,INC-2412,comment,SEV2,orders-api,meera,rolling back to 1.13.2
+2026-12-18T02:40:00Z,INC-2412,comment,SEV2,orders-api,ana,5xx at 0.3% after the rollback
+2026-12-18T03:10:00Z,INC-2412,resolved,SEV2,orders-api,ana,rollback holds; 1.14.1 needs a review
+2026-12-18T04:12:00Z,INC-2412,reopened,SEV2,orders-api,alertmanager,OrdersCheckoutErrorBudgetBurn fired again within 2h of the resolve (auto-reopen)
+2026-12-18T04:14:00Z,INC-2412,comment,SEV2,orders-api,ana,acked
+2026-12-18T04:31:00Z,INC-2413,opened,SEV3,orders-db,ana,nightly backup failed: no space left on the backup volume
+2026-12-18T05:45:00Z,INC-2413,resolved,SEV3,orders-db,ana,7 old dumps removed (copies in object storage); backup rerun OK; restore test OK; follow-up OPS-883
+2026-12-18T05:46:00Z,OPS-883,opened,,orders-db,ana,the backup retention job has not run since 2026-12-09
+2026-12-18T06:56:00Z,INC-2414,opened,SEV4,status-page,cert-bot,certificate for status.northstar.example expires 2026-12-27
+2026-12-18T06:58:00Z,INC-2414,assigned,SEV4,status-page,ana,assigned to kabir

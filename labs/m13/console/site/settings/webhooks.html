@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Webhooks · Acme Pay</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><span class="brand">Acme Pay</span><nav><a href="/">Overview</a><a href="/incidents/">Incidents</a><a href="/settings/webhooks.html">Webhooks</a></nav><span class="merchant">Merchant: Northstar (NS-20417)</span></header>
+<main>
+<div class="card"><h2>Webhooks</h2>
+<table>
+<tr><th>Endpoint</th><td>https://orders.northstar.example/payments/webhook</td></tr>
+<tr><th>Signing secret</th><td>•••••••••••••••• (last rotated 2026-09-02)</td></tr>
+</table>
+<p>Rotating the secret takes effect at once: callbacks signed with the old secret are rejected by your servers until
+they have the new one.</p>
+<form method="post" action="/settings/webhooks/rotate"><button type="submit">Rotate secret</button></form>
+<form method="post" action="/settings/webhooks/pause" style="margin-top:8px"><button class="secondary" type="submit">Pause webhooks</button></form>
+</div>
+<p class="mock">Acme Pay is a made-up payment provider: a course mock served from your own machine.</p>
+</main></body></html>

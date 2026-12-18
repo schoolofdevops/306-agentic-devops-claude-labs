@@ -1,0 +1,18 @@
+time,alertname,severity,service,state,summary
+2026-12-17T21:09:30Z,InventoryStockReadSlow,page,inventory-api,firing,stock read p95 1.8s (over 1s for 5m)
+2026-12-17T21:52:00Z,InventoryStockReadSlow,page,inventory-api,resolved,stock read p95 0.28s
+2026-12-17T22:47:00Z,HostDiskFilling,warning,storefront,firing,/var/log 92% on web2
+2026-12-17T23:19:30Z,StorefrontHostDown,page,storefront,firing,web2 failing /healthz on the load balancer
+2026-12-17T23:47:30Z,StorefrontHostDown,page,storefront,resolved,web2 healthy
+2026-12-17T23:50:00Z,HostDiskFilling,warning,storefront,resolved,/var/log 31% on web2
+2026-12-18T02:08:30Z,OrdersCheckoutErrorBudgetBurn,page,orders-api,firing,checkout 5xx 12.1% (fast burn)
+2026-12-18T02:39:00Z,OrdersCheckoutErrorBudgetBurn,page,orders-api,resolved,checkout 5xx 0.3%
+2026-12-18T03:40:00Z,PostgresReplicationLagHigh,warning,orders-db,firing,replica lag 42s
+2026-12-18T03:46:00Z,PostgresReplicationLagHigh,warning,orders-db,resolved,replica lag 1s
+2026-12-18T04:09:00Z,OrdersCheckoutErrorBudgetBurn,page,orders-api,firing,checkout 5xx 4.2% (fast burn)
+2026-12-18T04:30:30Z,OrdersDbBackupFailed,page,orders-db,firing,nightly backup exited 1
+2026-12-18T05:09:00Z,OrdersCheckoutErrorBudgetBurn,page,orders-api,firing,checkout 5xx 3.8% (repeat: still firing)
+2026-12-18T05:42:00Z,OrdersDbBackupFailed,page,orders-db,resolved,backup completed
+2026-12-18T06:09:00Z,OrdersCheckoutErrorBudgetBurn,page,orders-api,firing,checkout 5xx 4.6% (repeat: still firing)
+2026-12-18T06:55:00Z,CertExpiresSoon,ticket,status-page,firing,status.northstar.example expires 2026-12-27
+2026-12-18T07:09:00Z,OrdersCheckoutErrorBudgetBurn,page,orders-api,firing,checkout 5xx 4.4% (repeat: still firing)
