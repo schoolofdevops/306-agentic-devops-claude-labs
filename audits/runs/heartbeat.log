@@ -1,0 +1,10 @@
+2026-12-18 morning OK status=amber hosts=3/3 cost=0.0039USD denied=0
+2026-12-18T100128Z security FAILED reason="credentials: Credentials were refreshed, but the refreshed credentials are still expired." cost=0.00USD (no run)
+2026-12-18 morning FAILED reason="credentials: Credentials were refreshed, but the refreshed credentials are still expired." cost=0.00USD (no run)
+2026-12-18T100132Z security OK checks=4/4 read=30 findings=4 new=4 open=4 cost=0.0047USD denied=0
+2026-12-18T100255Z security OK checks=4/4 read=29 findings=4 new=0 open=4 cost=0.0046USD denied=0
+2026-12-18T100439Z security OK checks=4/4 read=29 findings=4 new=0 open=4 cost=0.0046USD denied=0
+2026-12-18T100611Z security FAILED reason="stopped: the STOP file is there" cost=0.00USD (no run)
+2026-W51 cost OK checks=4/4 findings=5 saving=96.18USD cost=0.0057USD denied=0
+2026-12-18T101058Z security OK checks=4/4 read=29 findings=5 new=1 open=5 cost=0.0046USD denied=0
+2026-W51 cost OK checks=4/4 findings=4 saving=92.18USD cost=0.0058USD denied=0
