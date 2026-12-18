@@ -1,0 +1,3 @@
+# Written by labs/m12/fleet.sh up for your machine (paths to its SSH keys)
+inventory.ini
+audit.ini
