@@ -10,6 +10,8 @@ wrappers). Only the results are kept; the wrappers and the account come from `la
   was filed by the optional night.
 - `reports/savings-2026-W51-before-rules.md`: the core weekly report (96.18 USD a month, the kept volume counted);
   `savings-2026-W51.md`: after the rule (92.18, the kept volume named, not counted).
+- `decision.md`: the reference answer to "can't the nightly run remove the policy itself?" (`check decision`
+  PASS in the review run, 2026-12-18).
 - `.claude/skills/*/SKILL.md`: the two skills with the rule each that Claude added in the optional section.
 
 Resource IDs are Floci's for that run; yours differ. `audits/` is `export-ignore`, so `git archive` leaves it out.
