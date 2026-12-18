@@ -1,0 +1,16 @@
+groups:
+  - name: inventory-api
+    rules:
+      - alert: InventoryHighErrorRate
+        # more than 5% of stock reads failed over the last minute, for 30 seconds
+        expr: |
+          sum(rate(inventory_api_requests_total{job="inventory-api",path=~"/api/.*",status=~"5.."}[1m]))
+            / sum(rate(inventory_api_requests_total{job="inventory-api",path=~"/api/.*"}[1m])) > 0.05
+        for: 30s
+        labels:
+          severity: page
+          service: inventory-api
+        annotations:
+          summary: "inventory-api: more than 5% of stock reads fail"
+          description: "{{ $value | humanizePercentage }} of inventory-api requests answered 5xx over the last minute."
+          runbook: runbooks/inventory-api-errors.md

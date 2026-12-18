@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# post-receive: a new branch under responder/ opens a pull request, recorded as pulls/PR-<n>.json next to this
+# remote (the way a push can open a merge request on a Git server). platform.sh review and merge read the records.
+set -uo pipefail
+ZERO=0000000000000000000000000000000000000000
+PULLS="$(cd "$(git rev-parse --git-dir)/.." && pwd)/pulls"
+mkdir -p "$PULLS"
+while read -r old new ref; do
+  case "$ref" in refs/heads/responder/*) ;; *) continue ;; esac
+  [ "$new" = "$ZERO" ] && continue
+  branch="${ref#refs/heads/}"
+  if grep -lq "\"branch\": \"$branch\"" "$PULLS"/PR-*.json 2>/dev/null; then continue; fi
+  n=$(( $(ls "$PULLS" | sed -n 's/^PR-\([0-9]*\)\.json$/\1/p' | sort -n | tail -1) + 1 ))
+  python3 - "$PULLS/PR-$n.json" "PR-$n" "$branch" "$new" <<'PY'
+import json, subprocess, sys
+from datetime import datetime, timezone
+path, pr, branch, sha = sys.argv[1:5]
+msg = subprocess.run(["git", "log", "-1", "--format=%B", sha], capture_output=True, text=True).stdout
+trailers = dict(l.split(": ", 1) for l in msg.splitlines() if ": " in l and l.split(": ", 1)[0] in
+                ("Incident", "Alert-Fingerprint", "Opened-by"))
+json.dump({"id": pr, "branch": branch, "sha": sha, "title": msg.splitlines()[0] if msg else branch,
+           "incident": trailers.get("Incident", ""), "fingerprint": trailers.get("Alert-Fingerprint", ""),
+           "state": "open", "opened_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "merged_at": None, "reviewed_by": None}, open(path, "w"), indent=2)
+PY
+  echo "remote: opened PR-$n for $branch" >&2
+done
+exit 0

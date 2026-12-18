@@ -1,0 +1,40 @@
+# Northstar's alert path for Module 16: inventory-api with steady traffic, Prometheus with one alert rule, and
+# Alertmanager sending that alert to the responder's webhook on your machine.
+#   start: labs/m16/platform.sh up      stop: labs/m16/platform.sh down
+# Ports listen on 127.0.0.1 and move with INVENTORY_API_PORT, PROMETHEUS_PORT and ALERTMANAGER_PORT.
+# inventory-api reads its settings from deploy/inventory-api.env: a change to that file reaches the running service
+# only when a person merges it and platform.sh deploys main.
+name: m16
+services:
+  inventory-api:
+    image: northstar/inventory-api:m16
+    pull_policy: never
+    env_file: deploy/inventory-api.env
+    ports: ["127.0.0.1:${INVENTORY_API_PORT:-8081}:8081"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/healthz"], interval: 3s, retries: 20 }
+    mem_limit: 64m
+
+  traffic:
+    # about five stock reads a second, so an error ratio means something
+    image: curlimages/curl:8.11.1
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do for id in 1 2 3 4 5; do curl -s -o /dev/null http://inventory-api:8081/api/v1/products/$$id; done; sleep 1; done"]
+    depends_on: { inventory-api: { condition: service_healthy } }
+    mem_limit: 32m
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=1d"]
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    volumes: ["./observability:/etc/prometheus:ro"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"], interval: 3s, retries: 30 }
+    mem_limit: 256m
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
+    ports: ["127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"]
+    volumes: ["${M16_AM_CONFIG:-./observability/alertmanager.yml}:/etc/alertmanager/alertmanager.yml:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9093/-/ready"], interval: 3s, retries: 30 }
+    mem_limit: 64m

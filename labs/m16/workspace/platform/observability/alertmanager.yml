@@ -1,0 +1,13 @@
+# Every page goes to the alert responder's webhook on your machine (port 8090 unless RESPONDER_PORT moved it;
+# platform.sh up writes the port in). send_resolved tells the responder when the alert clears.
+route:
+  receiver: responder
+  group_by: [alertname, service]
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 4h
+receivers:
+  - name: responder
+    webhook_configs:
+      - url: http://host.docker.internal:8090/alert
+        send_resolved: true
