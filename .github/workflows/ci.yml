@@ -103,3 +103,30 @@ jobs:
       - name: semgrep, blocking findings
         run: docker run --rm -v "$PWD:/src" -w /src $SEMGREP_IMAGE
              semgrep scan --metrics=off --config p/python --config p/golang --severity ERROR --error .
+
+  # 6. Secret scan, two scanners: gitleaks (rules, plus a rule for Northstar's key format) and detect-secrets
+  #    (entropy), because gitleaks' default rules missed `NAME: str = "..."`.
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: gitleaks, the files in this commit
+        run: docker run --rm -v "$PWD:/repo" $GITLEAKS_IMAGE dir --no-banner --redact --verbose
+             --config /repo/security/gitleaks.toml /repo
+      - uses: actions/setup-python@v5
+        if: always()
+        with: { python-version: "3.13" }
+      - name: detect-secrets, high-entropy strings (a second opinion)
+        if: always()
+        run: |
+          pip install -q detect-secrets==$DETECT_SECRETS_VERSION
+          detect-secrets scan --disable-plugin KeywordDetector --disable-plugin BasicAuthDetector . > ds.json
+          jq -r '.results | to_entries[] | .key as $f | .value[] | "\($f):\(.line_number) \(.type)"' ds.json
+          jq -e '.results == {}' ds.json > /dev/null
+      - name: gitleaks, the whole history (nightly and by hand)
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: docker run --rm -v "$PWD:/repo" $GITLEAKS_IMAGE git --no-banner --redact
+             --config /repo/security/gitleaks.toml --gitleaks-ignore-path /repo/security/gitleaksignore
+             --log-opts=HEAD /repo
