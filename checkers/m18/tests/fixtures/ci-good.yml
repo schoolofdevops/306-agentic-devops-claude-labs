@@ -1,0 +1,64 @@
+name: ci
+on: [push, pull_request]
+permissions: {contents: read}
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.63.0
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1
+  SEMGREP_IMAGE: semgrep/semgrep:1.139.0
+jobs:
+  images:
+    name: build images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t relay/relay:ci .
+      - run: docker save relay/relay:ci -o images.tar
+  unit:
+    name: unit tests (relay)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm ci
+      - run: npm test
+  integration:
+    name: integration tests
+    needs: images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --no-build --wait
+      - run: npm ci && npm run test:integration
+  sca:
+    name: dependency scan (SCA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/src" ${{ env.TRIVY_IMAGE }} fs --exit-code 1 --severity HIGH,CRITICAL /src
+  sast:
+    name: static analysis (SAST)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/src" -w /src ${{ env.SEMGREP_IMAGE }} semgrep scan --config p/typescript --config p/javascript --severity ERROR --error
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/repo" ${{ env.GITLEAKS_IMAGE }} detect --source /repo --no-git -v
+  image-scan:
+    name: image scan
+    needs: images
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker load -i images.tar
+      - run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ${{ env.TRIVY_IMAGE }} image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed relay/relay:ci
+  gate:
+    name: release gate
+    if: always()
+    needs: [images, unit, integration, sca, sast, secrets, image-scan]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo '${{ toJSON(needs) }}' | jq -e 'all(.[]; .result == "success")'
