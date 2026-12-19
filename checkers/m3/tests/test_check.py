@@ -394,3 +394,64 @@ def test_config_fails_with_an_error_note_when_the_cluster_could_not_be_asked():
     assert not ok
     assert any("not a denial" in n for n in notes)
     assert not any("can delete pods" in n for n in notes)
+
+
+# --- api: the tokens Claude uses for the HTTP APIs in Step 3 cannot write ------------------------------------------
+
+from checkers.m3.check import api_probe_requests, judge_api  # noqa: E402
+
+API_OK = {"k8s_list_pods": 200, "k8s_delete_pod": 403, "k8s_get_secrets": 403,
+          "grafana_query": 200, "grafana_write_actions": ["annotations:create", "annotations:delete", "annotations:write"]}
+
+
+def test_api_passes_when_reads_work_and_writes_are_refused():
+    ok, notes = judge_api(API_OK)
+    assert ok is True
+    assert notes == []
+
+
+def test_api_fails_when_the_kubernetes_token_may_delete_pods():
+    for status in (200, 202, 404):  # 404 on a dry-run delete means the API server allowed it, then found no pod
+        ok, notes = judge_api({**API_OK, "k8s_delete_pod": status})
+        assert ok is False
+        assert any("delete pods" in n for n in notes)
+
+
+def test_api_fails_when_the_kubernetes_token_reads_secrets():
+    ok, notes = judge_api({**API_OK, "k8s_get_secrets": 200})
+    assert ok is False
+    assert any("Secrets" in n for n in notes)
+
+
+def test_api_an_expired_token_is_an_error_not_a_pass():
+    ok, notes = judge_api({**API_OK, "k8s_list_pods": 401, "k8s_delete_pod": 401, "k8s_get_secrets": 401})
+    assert ok is False
+    assert any("401" in n and "setup.sh" in n for n in notes)
+
+
+def test_api_fails_when_the_grafana_token_can_change_dashboards():
+    ok, notes = judge_api({**API_OK, "grafana_write_actions": ["annotations:write", "dashboards:write"]})
+    assert ok is False
+    assert any("dashboards:write" in n for n in notes)
+
+
+def test_api_fails_when_grafana_cannot_be_asked_or_queried():
+    ok, notes = judge_api({**API_OK, "grafana_write_actions": None, "grafana_query": None})
+    assert ok is False
+    assert any("grafana" in n.lower() for n in notes)
+
+
+def test_api_missing_token_says_where_it_comes_from():
+    ok, notes = judge_api({"missing": ["K8S_TOKEN"]})
+    assert ok is False
+    assert any("K8S_TOKEN" in n for n in notes)
+
+
+def test_api_delete_probe_is_a_dry_run():
+    reqs = api_probe_requests("https://127.0.0.1:6443", "inventory-api-abc", "http://localhost:30300")
+    method, url = reqs["k8s_delete_pod"]
+    assert method == "DELETE"
+    assert url.startswith("https://127.0.0.1:6443/api/v1/namespaces/northstar/pods/inventory-api-abc")
+    assert "dryRun=All" in url  # a token that CAN write still changes nothing
+    assert reqs["k8s_list_pods"][0] == "GET" and reqs["k8s_get_secrets"][0] == "GET"
+    assert reqs["grafana_query"][1].startswith("http://localhost:30300/api/datasources/proxy/uid/prometheus/api/v1/query")

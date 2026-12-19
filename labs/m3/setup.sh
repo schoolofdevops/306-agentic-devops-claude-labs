@@ -111,6 +111,9 @@ contexts:
     context: {cluster: $CLUSTER, user: claude-readonly, namespace: $NS}
 current-context: claude-readonly
 KCFG
+# The same identity for Step 3, where Claude calls the Kubernetes API with curl: the bearer token and the cluster's CA.
+printf '%s\n' "$token" > "$SECRETS/claude-readonly.token"
+printf '%s' "$ca" | base64 -d > "$SECRETS/cluster-ca.crt"
 unset token
 
 gpass="$($K -n monitoring get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d)"
@@ -138,4 +141,5 @@ echo "ready: cluster $CLUSTER, namespace $NS"
 echo "  Prometheus  http://localhost:$PROMETHEUS_PORT"
 echo "  Grafana     http://localhost:$GRAFANA_PORT  (Viewer token in $SECRETS/grafana-viewer.token)"
 echo "  kubeconfigs $SECRETS/claude-readonly.kubeconfig (read-only), $SECRETS/admin.kubeconfig (admin: for you, not Claude)"
+echo "  API token   $SECRETS/claude-readonly.token (read-only), CA $SECRETS/cluster-ca.crt"
 echo "something changed in the cluster at about $started UTC; the shop's catalogue has been failing since"

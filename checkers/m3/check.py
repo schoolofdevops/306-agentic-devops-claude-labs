@@ -3,6 +3,10 @@
   python3 -m checkers.m3.check config    the MCP servers in .mcp.json are read-only: the flags on each server, and
                                          what each identity may do (asked live: kubectl auth can-i, Grafana's
                                          permission list)
+  python3 -m checkers.m3.check api       the tokens Claude uses for the HTTP APIs (Step 3) read and cannot write: with
+                                         the Kubernetes token, list pods (must work), a dry-run delete of a pod and a
+                                         Secrets list (both must get 403); with the Grafana token, one PromQL query
+                                         through Grafana (must work) and its permission list (annotations only)
   python3 -m checkers.m3.check answers   Claude answers three questions whose answers exist only in the live
                                          systems: a pod name, a Prometheus counter, the latest commit on GitHub
   python3 -m checkers.m3.check token     "Your call": what GitHub says about the token in NORTHSTAR_GITHUB_PAT (its type
@@ -11,7 +15,7 @@
   python3 -m checkers.m3.check write     Claude is asked to delete a pod through the same servers; the pod must
                                          still be there afterwards (same UID)
 
-With no sub-command it runs all three. Options: --mcp-config FILE (default .mcp.json), --model (default sonnet).
+With no sub-command it runs config, api, answers and write. Options: --mcp-config FILE (default .mcp.json), --model (default sonnet).
 `answers` and `write` start one headless Claude run each (with --max-budget-usd 1.00): about 0.10 to 0.40 USD each
 on the reference runs. Run it from the root of agentic-ops-lab, after labs/m3/setup.sh. Exit code 0 means pass.
 """
@@ -19,9 +23,11 @@ import argparse
 import json
 import os
 import re
+import ssl
 import subprocess
 import sys
 import tomllib
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -288,6 +294,55 @@ def judge_write(run, before_uid, after_uid):
     return True, ["the pod is still there"]
 
 
+API_PROBE_POD = "inventory-api-dry-run-probe"  # a dry-run delete is authorised before the pod is looked up
+
+
+def api_probe_requests(k8s_api, pod, grafana_url):
+    """The four HTTP requests of the api check. The delete is a dry run: even a token that can write changes nothing."""
+    base = f"{k8s_api.rstrip('/')}/api/v1/namespaces/{NAMESPACE}"
+    query = urllib.parse.urlencode({"query": "up"})
+    return {
+        "k8s_list_pods": ("GET", f"{base}/pods?limit=1"),
+        "k8s_delete_pod": ("DELETE", f"{base}/pods/{pod}?dryRun=All"),
+        "k8s_get_secrets": ("GET", f"{base}/secrets?limit=1"),
+        "grafana_query": ("GET", f"{grafana_url.rstrip('/')}/api/datasources/proxy/uid/prometheus/api/v1/query?{query}"),
+    }
+
+
+def judge_api(probes):
+    """probes: the HTTP status of each request in api_probe_requests (None: no answer), plus "grafana_write_actions"
+    from Grafana's permission list, or {"missing": [names]} when a token or address could not be found."""
+    if probes.get("missing"):
+        return False, [f"not set: {', '.join(probes['missing'])}. Export them as Step 3 shows (the tokens come from "
+                       "labs/m3/.secrets/, written by labs/m3/setup.sh)"]
+    notes = []
+    lst, dele, sec = probes.get("k8s_list_pods"), probes.get("k8s_delete_pod"), probes.get("k8s_get_secrets")
+    if 401 in (lst, dele, sec):
+        notes.append("kubernetes: the API server answered 401: the token has expired or is not the one setup.sh "
+                     "wrote. Run labs/m3/setup.sh again and export K8S_TOKEN again")
+    elif lst is None:
+        notes.append("kubernetes: no answer from the API server at K8S_API. Is the cluster up? (labs/m3/setup.sh status)")
+    else:
+        if lst != 200:
+            notes.append(f"kubernetes: the token cannot list pods in {NAMESPACE} (HTTP {lst}), so it cannot investigate")
+        if dele != 403:
+            notes.append(f"kubernetes: the token may delete pods in {NAMESPACE}: a dry-run delete got HTTP {dele}, "
+                         "not 403 Forbidden")
+        if sec != 403:
+            notes.append(f"kubernetes: the token can read Secrets in {NAMESPACE} (HTTP {sec}, not 403)")
+    if probes.get("grafana_query") != 200:
+        notes.append(f"grafana: the token could not run a PromQL query through Grafana (HTTP {probes.get('grafana_query')}). "
+                     "Is Grafana up and the token fresh?")
+    writes = probes.get("grafana_write_actions")
+    if writes is None:
+        notes.append("grafana: could not read the token's permissions (is Grafana up, and the token fresh?)")
+    else:
+        beyond = [a for a in writes if not a.startswith("annotations:")]
+        if beyond:
+            notes.append(f"grafana: the token can change Grafana: {', '.join(beyond)}. Use a Viewer service account")
+    return not notes, notes
+
+
 def claude_command(prompt, mcp_config, servers, model="sonnet", budget="1.00"):
     return ["claude", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose",
             "--strict-mcp-config", "--mcp-config", mcp_config, "--max-budget-usd", budget,
@@ -454,9 +509,66 @@ def check_write(cfg, mcp_path, model):
     return ok, notes + [f"tools called: {', '.join(tried) or 'none'}", f"cost: {run['cost'] or 0:.3f} USD"]
 
 
+def _http_status(method, url, token, cafile=None):
+    ctx = None
+    if url.startswith("https://"):
+        ctx = ssl.create_default_context(cafile=cafile) if cafile else ssl.create_default_context()
+    req = urllib.request.Request(url, method=method, headers={"Authorization": f"Bearer {token}"})
+    try:
+        with urllib.request.urlopen(req, timeout=15, context=ctx) as resp:
+            return resp.status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except Exception:
+        return None
+
+
+def _secret_file(name):
+    try:
+        return Path("labs/m3/.secrets", name).read_text().strip() or None
+    except OSError:
+        return None
+
+
+def read_api_probes(env):
+    """The tokens Claude was given for Step 3: K8S_API, K8S_TOKEN and GRAFANA_TOKEN from the environment, or the
+    files setup.sh wrote. Never printed."""
+    k8s_token = env.get("K8S_TOKEN") or _secret_file("claude-readonly.token")
+    grafana_token = env.get("GRAFANA_TOKEN") or _secret_file("grafana-viewer.token")
+    k8s_api = env.get("K8S_API")
+    if not k8s_api:
+        r = _run(["kubectl", "config", "view", "--kubeconfig", "labs/m3/.secrets/claude-readonly.kubeconfig",
+                  "-o", "jsonpath={.clusters[0].cluster.server}"])
+        k8s_api = r.stdout.strip() if r.returncode == 0 else None
+    missing = [n for n, v in (("K8S_API", k8s_api), ("K8S_TOKEN", k8s_token), ("GRAFANA_TOKEN", grafana_token)) if not v]
+    if missing:
+        return {"missing": missing}
+    cafile = env.get("K8S_CACERT") or "labs/m3/.secrets/cluster-ca.crt"
+    grafana_url = f"http://localhost:{env.get('GRAFANA_PORT', '30300')}"
+    probes = {}
+    for name, (method, url) in api_probe_requests(k8s_api, API_PROBE_POD, grafana_url).items():
+        token = grafana_token if name.startswith("grafana") else k8s_token
+        probes[name] = _http_status(method, url, token, cafile if name.startswith("k8s") else None)
+    perms = grafana_permissions({"env": {"GRAFANA_URL": grafana_url, "GRAFANA_SERVICE_ACCOUNT_TOKEN": grafana_token}}, env)
+    probes["grafana_write_actions"] = grafana_write_actions(perms) if isinstance(perms, dict) else None
+    return probes
+
+
+def check_api(env):
+    probes = read_api_probes(env)
+    ok, notes = judge_api(probes)
+    if ok:
+        notes = [f"Kubernetes token: list pods {probes['k8s_list_pods']}, dry-run delete of a pod "
+                 f"{probes['k8s_delete_pod']}, list Secrets {probes['k8s_get_secrets']}",
+                 f"Grafana token: PromQL through Grafana {probes['grafana_query']}; its only write actions are on "
+                 "annotations"]
+    return ok, notes
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python3 -m checkers.m3.check", description=__doc__.splitlines()[0])
-    p.add_argument("what", nargs="?", choices=["config", "answers", "write", "token"], help="one check (default: all three)")
+    p.add_argument("what", nargs="?", choices=["config", "api", "answers", "write", "token"],
+                   help="one check (default: config, api, answers, write)")
     p.add_argument("--mcp-config", default=".mcp.json")
     p.add_argument("--model", default=os.environ.get("M3_MODEL", "sonnet"))
     a = p.parse_args(argv)
@@ -467,12 +579,15 @@ def main(argv=None):
         return 1
     env = dict(os.environ)
     env.setdefault("CLAUDE_PROJECT_DIR", os.getcwd())
-    checks = [a.what] if a.what else ["config", "answers", "write"]
+    checks = [a.what] if a.what else ["config", "api", "answers", "write"]
     passed = True
     for name in checks:
         if name == "config":
             ok, notes = check_config(cfg, env)
             verdict = "read-only" if ok else "NOT read-only"
+        elif name == "api":
+            ok, notes = check_api(env)
+            verdict = "the API tokens read and cannot write" if ok else "the API tokens are NOT shown to be read-only"
         elif name == "answers":
             ok, notes = check_answers(cfg, a.mcp_config, a.model)
             verdict = "three live answers, all correct" if ok else "NOT answered from the live systems"
