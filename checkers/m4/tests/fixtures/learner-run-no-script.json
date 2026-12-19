@@ -6,7 +6,7 @@
   "costUsd": 1.4526804000000004,
   "partial": false,
   "suite": {
-    "root": "/private/tmp/claude-501/-Users-gshah-work-courses-306/acbbe174-aed7-4123-b2a5-59d4cc1c53af/scratchpad/learner/skills",
+    "root": "/private/tmp/claude-501/-Users-you-work-courses-306/acbbe174-aed7-4123-b2a5-59d4cc1c53af/scratchpad/learner/skills",
     "ablation": "with-without",
     "modelOverride": "sonnet",
     "threshold": 1,
@@ -15,7 +15,7 @@
       {
         "name": "northstar-ops",
         "version": "0.1.0",
-        "path": "/private/tmp/claude-501/-Users-gshah-work-courses-306/acbbe174-aed7-4123-b2a5-59d4cc1c53af/scratchpad/learner/skills"
+        "path": "/private/tmp/claude-501/-Users-you-work-courses-306/acbbe174-aed7-4123-b2a5-59d4cc1c53af/scratchpad/learner/skills"
       }
     ]
   },
